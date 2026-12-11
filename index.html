@@ -146,7 +146,9 @@ textarea{min-height:64px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pannello);border:1px solid var(--bordo-forte);
   border-left:4px solid var(--verde);color:var(--testo);padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw}
 .toast.on{opacity:1}
-.nascosto{filter:blur(9px);user-select:none}
+.tot{filter:blur(7px);cursor:pointer;user-select:none;transition:filter .15s;border-radius:4px}
+.tot.vis{filter:none}
+.tot-hint{font-size:11.5px;color:var(--testo-3);margin:-4px 4px 10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -310,6 +312,7 @@ const ICO = {
   next:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   lista:'<svg class="ico" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>'
 };
+const T = x => `<span class="tot" title="Tocca per vedere">${x}</span>`;
 const kpi = (k, ico, l, v, sub) => `<div class="kpi" style="--k:${k}"><div class="kpi-chip">${ico}</div><div><div class="kpi-etichetta">${l}</div><div class="kpi-valore">${v}</div>${sub ? `<div class="kpi-sub">${sub}</div>` : ""}</div></div>`;
 function instRow(d, i, withDebt = true){
   const late = isLate(i), dd = daysTo(i.due);
@@ -327,7 +330,7 @@ function loanCard(d){
   const lp = lastPaid(d);
   let dati;
   if (d.type === "libero"){
-    dati = `<div><small>Prestito</small><b>${eur(tot)}</b></div><div><small>Restituito</small><b>${eur(pag)}</b></div><div><small>Scadenze</small><b>Libere</b></div>`;
+    dati = `<div><small>Prestito</small><b>${T(eur(tot))}</b></div><div><small>Restituito</small><b>${T(eur(pag))}</b></div><div><small>Scadenze</small><b>Libere</b></div>`;
   } else {
     const L = live(d), n = nextInst(d), paidN = L.filter(i => i.status === "pagata").length, last = L[L.length - 1];
     dati = `<div><small>Rate</small><b>${paidN} di ${L.length}</b></div>
@@ -336,7 +339,7 @@ function loanCard(d){
   }
   return `<div class="prestito" data-debt="${d.id}" style="--c:${d.color}">
     <div class="p-testa"><div><div class="p-nome">${esc(d.name)}</div><div class="p-canale">${esc(d.channel)}</div></div>
-    <div class="p-res"><span>Mancano</span><b>${eur(residuo(d))}</b></div></div>
+    <div class="p-res"><span>Mancano</span><b>${T(eur(residuo(d)))}</b></div></div>
     <div class="barra"><i style="width:${pct}%"></i></div>
     <div class="p-dati">${dati}</div>
     <div class="p-ultimo">${d.archived ? "Chiuso" + (d.closedOn ? " il " + fmtD(d.closedOn) : "") : lp ? `Ultimo pagamento: ${fmtD(lp.date)} · ${eur(lp.amount)} · pagato ${Math.round(pct)}%` : "Nessun pagamento ancora"}</div></div>`;
@@ -357,12 +360,12 @@ function vHome(){
   if (late.length) h += `<div class="pannello avviso"><div class="pannello-testa"><h3>${late.length === 1 ? "1 rata da registrare" : late.length + " rate da registrare"}</h3>
     <span class="nota">Scadute: segna se le hai pagate</span></div><div class="lista" style="margin:0">${late.map(x => instRow(x.d, x.i)).join("")}</div></div>`;
   h += `<div class="kpi-riga">
-    ${kpi("#0a84ff", ICO.cal, "Rate di " + MESI[new Date().getMonth()], eur(meseTot), `${mese.length} rate`)}
-    ${kpi("#30d158", ICO.ok, "Già pagate", eur(mesePag), `${mese.filter(x => x.i.status === "pagata").length} di ${mese.length}`)}
+    ${kpi("#0a84ff", ICO.cal, "Rate di " + MESI[new Date().getMonth()], T(eur(meseTot)), `${mese.length} rate`)}
+    ${kpi("#30d158", ICO.ok, "Già pagate", T(eur(mesePag)), `${mese.filter(x => x.i.status === "pagata").length} di ${mese.length}`)}
     ${kpi("#ff9f0a", ICO.next, "Prossima", nx ? eur(nx.i.amount) : "—", nx ? `${fmtD(nx.i.due)} · ${esc(nx.d.name)}` : "")}
-    ${kpi("#bf5af2", ICO.lista, "Prestiti attivi", act.length, "")}</div>`;
+    ${kpi("#bf5af2", ICO.lista, "Prestiti attivi", act.length, "")}</div><div class="tot-hint">I totali sono nascosti: tocca una cifra sfocata per vederla.</div>`;
   h += `<div class="etichetta"><span>I tuoi prestiti</span></div><div class="prestiti">${act.sort((a,b)=>residuo(b)-residuo(a)).map(loanCard).join("") || `<div class="pannello vuoto">Nessun prestito attivo</div>`}</div>`;
-  h += `<div class="etichetta"><span>Prossimi 30 giorni</span><span>${eur(in30.reduce((a,x)=>a + +x.i.amount,0))}</span></div>` +
+  h += `<div class="etichetta"><span>Prossimi 30 giorni</span><span>${T(eur(in30.reduce((a,x)=>a + +x.i.amount,0)))}</span></div>` +
     (in30.length ? `<div class="lista">${in30.map(x => instRow(x.d, x.i)).join("")}</div>` : `<div class="pannello vuoto">Nessuna scadenza nei prossimi 30 giorni</div>`);
   // rate al mese nei prossimi 12 mesi
   const now = new Date(); const months = [];
@@ -370,9 +373,9 @@ function vHome(){
     months.push({m, v: r2(S.debts.filter(d => d.type === "piano" && !d.archived).flatMap(d => live(d)).filter(i => i.due.slice(0,7) === m).reduce((a,i)=>a + +i.amount, 0))}); }
   const mx = Math.max(...months.map(x => x.v), 1);
   h += `<div class="etichetta"><span>Rate al mese, prossimi 12 mesi</span></div><div class="pannello">
-    <div class="grafico">${months.map(x => `<div title="${fmtM(x.m + "-01")}: ${eur(x.v)}" style="height:${Math.max(2, x.v / mx * 100)}%"></div>`).join("")}</div>
+    <div class="grafico">${months.map(x => `<div style="height:${Math.max(2, x.v / mx * 100)}%"></div>`).join("")}</div>
     <div class="grafico-l"><span>${fmtMs(months[0].m + "-01")}</span><span>${fmtMs(months[11].m + "-01")}</span></div>
-    <div class="nota" style="margin-top:8px">${months.slice(0,6).map(x => `${MESI[parse(x.m + "-01").getMonth()].slice(0,3)} <b style="color:var(--testo)">${eur(x.v)}</b>`).join(" · ")}</div></div>`;
+    <div class="nota" style="margin-top:8px">${months.slice(0,6).map(x => `${MESI[parse(x.m + "-01").getMonth()].slice(0,3)} <b style="color:var(--testo)">${T(eur(x.v))}</b>`).join(" · ")}</div></div>`;
   if (S.reminders.length) h += `<div class="etichetta"><span>Promemoria fissi</span></div><div class="lista">${S.reminders.map(r => `<div class="riga" style="cursor:default"><span class="punto" style="--c:var(--testo-3)"></span><div class="main"><div class="t">${esc(r.title)}</div><div class="s">${r.day === "last" ? "Ultimo giorno del mese" : "Il " + r.day + " del mese"}</div></div></div>`).join("")}</div>`;
   return h;
 }
@@ -382,7 +385,7 @@ function vScad(){
   const by = {}; open.forEach(x => { const k = isLate(x.i) ? "0" : x.i.due.slice(0,7); (by[k] ||= []).push(x); });
   return Object.keys(by).sort().slice(0, 40).map(k => {
     const items = by[k]; const tot = r2(items.reduce((a,x)=>a + +x.i.amount, 0));
-    return `<div class="etichetta"><span>${k === "0" ? "In ritardo" : fmtM(k + "-01")}</span><span>${eur(tot)}</span></div>
+    return `<div class="etichetta"><span>${k === "0" ? "In ritardo" : fmtM(k + "-01")}</span><span>${T(eur(tot))}</span></div>
       <div class="lista">${items.map(x => instRow(x.d, x.i)).join("")}</div>`;
   }).join("");
 }
@@ -411,9 +414,8 @@ function vSet(){
     <div class="etichetta"><span>Backup su iCloud</span></div><div class="pannello"><div class="nota">I dati sono salvati su questo iPhone. Ogni tanto fai un backup: “Salva su File” → iCloud Drive.</div>
     <div class="gruppo" style="margin-top:10px"><button class="btn btn-blu" data-act="backup">Backup</button><button class="btn btn-grigio" data-act="restore">Ripristina</button></div></div>
     <div class="etichetta"><span>Totale complessivo</span></div><div class="pannello">
-    <div class="nota">Nascosto di proposito. Tocca per vederlo.</div>
-    <div class="grande ${st.showTotal ? "" : "nascosto"}" id="totVal">${st.showTotal ? eur(tot) : "00.000,00 €"}</div>
-    <button class="btn btn-grigio btn-piccolo" data-act="toggleTot">${st.showTotal ? "Nascondi" : "Mostra"}</button></div>
+    <div class="nota">Nascosto di proposito: tocca la cifra per vederla.</div>
+    <div class="grande">${T(eur(tot))}</div></div>
     <div class="etichetta"><span>Dati</span></div><div class="pannello"><button class="btn btn-rosso pieno" data-act="reset">Ricarica i dati iniziali</button>
     <div class="nota" style="margin-top:8px">Cancella tutto e rimette i prestiti di partenza (11 dicembre 2026).</div></div>`;
 }
@@ -443,7 +445,8 @@ function openInst(did, iid){
     <div class="etichetta"><span>Modifica rata</span></div><div class="due"><div><label>Importo</label><input type="number" step="0.01" id="eAmt" value="${i.amount}"></div>
     <div><label>Scadenza</label><input type="date" id="eDue" value="${i.due}"></div></div>
     <button class="btn btn-grigio pieno" id="bSave">Salva modifiche</button>
-    <button class="btn btn-grigio pieno" data-debt="${d.id}">Apri il prestito</button>`, bg => {
+    <button class="btn btn-grigio pieno" data-debt="${d.id}">Apri il prestito</button>
+    <button class="btn btn-rosso pieno" id="bDel">Elimina questa rata</button>`, bg => {
     const q = s => bg.querySelector(s);
     const pd = () => q("#payDate")?.value || todayIso();
     if (q("#bPaid")) q("#bPaid").onclick = () => { i.status = "pagata"; i.paidOn = pd(); checkClosed(d); save(); close(); render(); toast("Pagamento registrato ✓"); };
@@ -453,6 +456,9 @@ function openInst(did, iid){
       i.skipped = true; i.status = "saltata";
       save(); close(); render(); toast("Rata spostata in fondo al piano"); };
     if (q("#bUndo")) q("#bUndo").onclick = () => { i.status = "da pagare"; i.paidOn = null; if (d.archived && residuo(d) > 0){ d.archived = false; d.closedOn = null; } save(); close(); render(); };
+    q("#bDel").onclick = () => {
+      if (!ask("Elimino questa rata dal piano?" + (S.calendar[i.id] ? " Toglila anche dal Calendario." : ""))) return;
+      d.installments = d.installments.filter(x => x.id !== i.id); delete S.calendar[i.id]; checkClosed(d); save(); close(); render(); toast("Rata eliminata"); };
     q("#bSave").onclick = () => {
       const a = parseFloat(q("#eAmt").value), du = q("#eDue").value;
       if (!(a >= 0) || !du) return toast("Controlla importo e data");
@@ -464,7 +470,7 @@ function openDebt(id){
   const d = getDebt(id); if (!d) return;
   const lp = lastPaid(d);
   let body = `<div class="kpi-riga" style="grid-template-columns:1fr 1fr">
-    ${kpi(d.color, ICO.next, "Mancano", eur(residuo(d)), "")}${kpi("#30d158", ICO.ok, "Pagato", eur(pagato(d)), "di " + eur(totale(d)))}</div>
+    ${kpi(d.color, ICO.next, "Mancano", T(eur(residuo(d))), "")}${kpi("#30d158", ICO.ok, "Pagato", T(eur(pagato(d))), "di " + T(eur(totale(d))))}</div>
     <div class="pannello"><div class="nota">${esc(d.channel)}</div>${lp ? `<div style="margin-top:4px">Ultimo pagamento: <b>${fmtD(lp.date)}</b> · ${eur(lp.amount)}</div>` : ""}
     ${d.notes ? `<div class="nota" style="margin-top:6px">${esc(d.notes)}</div>` : ""}</div>`;
   if (d.type === "libero"){
@@ -477,8 +483,9 @@ function openDebt(id){
   } else {
     const L = live(d); const open = L.filter(i => i.status !== "pagata"), paid = L.filter(i => i.status === "pagata");
     body += `<button class="btn btn-blu pieno" data-act="calDebt" data-arg="${d.id}">Aggiungi le scadenze al Calendario</button>
-      <div class="etichetta"><span>Da pagare (${open.length})</span><span>${eur(residuo(d))}</span></div><div class="lista">${open.map(i => instRow(d, i, false)).join("") || `<div class="vuoto">Niente</div>`}</div>
-      <div class="etichetta"><span>Già pagate (${paid.length})</span><span>${eur(pagato(d))}</span></div><div class="lista">${paid.slice().reverse().map(i => instRow(d, i, false)).join("") || `<div class="vuoto">Ancora nessuna</div>`}</div>`;
+      <button class="btn btn-grigio pieno" data-act="addInst" data-arg="${d.id}">Aggiungi rate al piano</button>
+      <div class="etichetta"><span>Da pagare (${open.length})</span><span>${T(eur(residuo(d)))}</span></div><div class="lista">${open.map(i => instRow(d, i, false)).join("") || `<div class="vuoto">Niente</div>`}</div>
+      <div class="etichetta"><span>Già pagate (${paid.length})</span><span>${T(eur(pagato(d)))}</span></div><div class="lista">${paid.slice().reverse().map(i => instRow(d, i, false)).join("") || `<div class="vuoto">Ancora nessuna</div>`}</div>`;
   }
   body += `<div class="etichetta"><span>Gestione</span></div><button class="btn btn-grigio pieno" data-act="editDebt" data-arg="${d.id}">Modifica nome, canale e note</button>
     ${d.archived ? `<button class="btn btn-grigio pieno" data-act="unarchive" data-arg="${d.id}">Riporta tra i prestiti attivi</button>`
@@ -589,7 +596,15 @@ const ACT = {
   newDebt: () => openDebtForm(),
   editDebt: id => openDebtForm(id),
   closeSheet: () => close(),
-  toggleTot: () => { S.settings.showTotal = !S.settings.showTotal; save(); render(); },
+  addInst: id => { const d = getDebt(id); const L = live(d); const last = L[L.length - 1];
+    sheet("Aggiungi rate", `<div class="due"><div><label>Importo</label><input type="number" step="0.01" id="aAmt" value="${last ? last.amount : ""}"></div>
+      <div><label>Quante rate</label><input type="number" min="1" id="aN" value="1"></div></div>
+      <label>Prima scadenza</label><input type="date" id="aDue" value="${last ? addMonths(last.due, 1) : todayIso()}">
+      <button class="btn btn-blu pieno" id="aOk">Aggiungi</button>`, bg => bg.querySelector("#aOk").onclick = () => {
+        const a = +bg.querySelector("#aAmt").value, n = parseInt(bg.querySelector("#aN").value), f = bg.querySelector("#aDue").value;
+        if (!(a > 0) || !(n > 0) || !f) return toast("Compila importo, numero e data");
+        d.installments.push(...plan(f, n, a)); d.installments.sort((x,y) => x.due.localeCompare(y.due));
+        if (d.archived){ d.archived = false; d.closedOn = null; } save(); render(); openDebt(d.id); toast("Rate aggiunte: ricorda il Calendario"); }); },
   calDebt: id => { const d = getDebt(id); addToCal(live(d).map(i => ({d, i})), `rate-${d.name.replace(/[^\w]+/g,"-").toLowerCase()}.ics`); },
   calAll: () => { readSet(); addToCal(allOpen(), "rate-scadenze.ics"); },
   calAllForce: () => { readSet(); if (!ask("Rigenero tutte le scadenze da pagare. Se le avevi già aggiunte, sul Calendario le troveresti doppie: prima cancella quelle vecchie. Continuo?")) return; addToCal(allOpen(), "rate-scadenze.ics", true); },
@@ -642,6 +657,7 @@ function route(){
   if (m){ history.replaceState(null, "", location.pathname); go("home"); openInst(m[1], m[2]); }
 }
 window.addEventListener("hashchange", route);
+document.addEventListener("click", e => { const t = e.target.closest(".tot"); if (t){ e.stopPropagation(); e.preventDefault(); t.classList.toggle("vis"); } }, true);
 
 load(); render(); route();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
