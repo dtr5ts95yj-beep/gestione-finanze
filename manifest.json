@@ -1,2 +1,2 @@
-{"name":"Gestione Rate","short_name":"Rate","start_url":"./","scope":"./","display":"standalone","background_color":"#1c1c1e","theme_color":"#1c1c1e","lang":"it",
+{"name":"Gestione Rate","short_name":"Rate","start_url":"./","scope":"./","display":"standalone","background_color":"#140b26","theme_color":"#140b26","lang":"it",
 "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
