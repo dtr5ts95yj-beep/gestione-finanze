@@ -147,6 +147,26 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 .icone-scelta{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
 .campo label.btn{font-size:14px;color:var(--testo);font-weight:600;display:flex}
 .ic{height:44px;border-radius:12px;border:1px solid var(--bordo);background:var(--fondo);color:var(--tenue);display:grid;place-items:center}.ic.on{border-color:var(--rosa);color:var(--rosa);box-shadow:0 0 0 2px color-mix(in srgb,var(--rosa) 30%,transparent)}
+.eroe.per{align-items:stretch;gap:12px}.eroe.per>*{position:relative}
+.conto{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.conto b{font-size:26px;font-weight:900;line-height:1}.conto span{font-size:11px;color:var(--tenue)}
+.giorni{height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}.giorni i{display:block;height:100%;background:#e6dcff;opacity:.6}
+.grande-cifra{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 2px}
+.grande-cifra span{font-size:13px;color:#e6dcff;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.grande-cifra b{font-size:46px;font-weight:900;letter-spacing:-.03em;line-height:1.1;background:linear-gradient(90deg,#fff,#ffd1ec 50%,#e2c6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grande-cifra small{font-size:13px;color:var(--tenue)}
+.dueparti{display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.08);gap:2px}
+.dueparti .pag{background:var(--verde)}.dueparti .res{background:linear-gradient(90deg,var(--a1),var(--a2))}
+.legenda{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--tenue);flex-wrap:wrap}
+.legenda span{display:flex;align-items:center;gap:6px}.legenda i{width:10px;height:10px;border-radius:3px;display:inline-block}.legenda b{color:var(--testo)}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chips div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:9px 10px;display:flex;flex-direction:column}
+.chips span{font-size:11px;color:var(--tenue);font-weight:600}.chips b{font-size:15px;font-weight:800;white-space:nowrap}
+.resta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;color:#fff;border:0;text-align:left;
+  background:linear-gradient(90deg,#1f7a4d,#2fb97a);box-shadow:0 10px 24px rgba(47,185,122,.25)}
+.resta.neg{background:linear-gradient(90deg,#a3233f,#e0475f);box-shadow:0 10px 24px rgba(224,71,95,.25)}
+.resta div{display:flex;flex-direction:column}.resta span{font-weight:700}.resta small{font-size:12px;opacity:.85}.resta b{font-size:26px;font-weight:900;white-space:nowrap}
+.resta.vuota{background:rgba(255,255,255,.06);box-shadow:none;border:1px dashed var(--bordo);color:var(--tenue);font-size:14px;justify-content:center}
 .colori{display:flex;flex-wrap:wrap;gap:10px}.col{width:34px;height:34px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px var(--bordo)}.col.on{border-color:#fff}
 .voce .corpo .pill{margin-top:4px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -429,20 +449,30 @@ function vScad(){
   const uscito = r2(pagateP.reduce((a,i)=>a + +i.amount, 0));
   const fisse = fisseNel(t, P.end); const fisseTot = r2(fisse.reduce((a,x)=>a + +x.r.amount, 0));
   const gg = daysTo(P.next); const stip = +S.settings.salary || 0;
+  const giaFisse = r2(fisseNel(P.start, addDays(t,-1)).reduce((a,x)=>a + +x.r.amount,0));
+  const totP = r2(uscito + giaFisse + daUscire + fisseTot), pctP = totP ? (uscito + giaFisse) / totP * 100 : 100;
+  const resta = r2(stip - totP);
+  const durata = daysTo(P.next) + daysTo(t) - daysTo(P.start); const passati = -daysTo(P.start);
   let h = `<div class="riga-titolo"><div><div class="sopra">Da oggi fino allo stipendio</div><h1>Scadenze</h1></div></div>
-    <div class="eroe" style="align-items:stretch"><div class="eroe-testa"><div><div class="sopra" style="color:#e6dcff">Prossimo stipendio</div><h1>${fmtDb(P.next)}</h1></div>
-      <span class="pill rosa">${gg === 1 ? "domani" : "tra " + gg + " giorni"}</span></div>
-      <div class="tre" style="position:relative"><div><span>Rate da pagare</span><strong>${nelPeriodo.length}</strong><small>fino al ${fmtDb(P.end)}</small></div>
-        <div><span>Escono ancora</span><strong>${eur(daUscire + fisseTot)}</strong><small>${fisseTot ? "rate " + eur(daUscire) + " + fisse " + eur(fisseTot) : "solo rate"}</small></div>
-        <div><span>Già pagate</span><strong>${eur(uscito)}</strong><small>dal ${fmtDb(P.start)} · ${pagateP.length} rate</small></div></div>
-      ${stip ? `<div class="stampa" style="cursor:default"><span><small>Stipendio ${eur(stip)} − rate e uscite fisse del periodo</small>Ti restano circa</span><b>${eur(stip - uscito - daUscire - fisseTot - (r2(fisseNel(P.start, addDays(t,-1)).reduce((a,x)=>a + +x.r.amount,0))))}</b></div>` : ""}</div>`;
-  h += `<h2><span>Fino al ${fmtDb(P.end)}</span><span>${nelPeriodo.length} ${nelPeriodo.length === 1 ? "rata" : "rate"}</span></h2>` +
+    <div class="eroe per">
+      <div class="eroe-testa"><div><div class="sopra" style="color:#e6dcff">Fino allo stipendio del</div><h1>${parse(P.next).getDate()} ${MESI[parse(P.next).getMonth()]}</h1></div>
+        <div class="conto"><b>${gg}</b><span>${gg === 1 ? "giorno" : "giorni"}</span></div></div>
+      <div class="giorni"><i style="width:${Math.min(100, passati / Math.max(1, durata) * 100)}%"></i></div>
+      <div class="grande-cifra"><span>Escono ancora</span><b>${eur(daUscire + fisseTot)}</b>
+        <small>${nelPeriodo.length} ${nelPeriodo.length === 1 ? "rata" : "rate"}${fisse.length ? " + " + fisse.length + (fisse.length === 1 ? " uscita fissa" : " uscite fisse") : ""} fino al ${fmtDb(P.end)}</small></div>
+      <div class="dueparti"><i class="pag" style="width:${pctP}%"></i><i class="res" style="width:${100 - pctP}%"></i></div>
+      <div class="legenda"><span><i style="background:var(--verde)"></i>Già uscito <b>${eur(uscito + giaFisse)}</b></span><span><i style="background:linear-gradient(90deg,var(--a1),var(--a2))"></i>Totale mese <b>${eur(totP)}</b></span></div>
+      <div class="chips"><div><span>Rate</span><b>${eur(daUscire)}</b></div><div><span>Uscite fisse</span><b>${eur(fisseTot)}</b></div><div><span>Pagate</span><b>${pagateP.length}</b></div></div>
+      ${stip ? `<div class="resta ${resta < 0 ? "neg" : ""}"><div><span>Stipendio ${eur(stip)}</span><small>meno tutte le uscite del periodo</small></div><b>${resta < 0 ? "−" : ""}${eur(Math.abs(resta))}</b></div>`
+        : `<button class="resta vuota" data-act="goSet"><span>Inserisci lo stipendio in Opzioni per vedere quanto ti resta</span></button>`}
+    </div>`;
+  h += `<h2><span>Fino al ${fmtDb(P.end)}</span><span>${eur(daUscire + fisseTot)}</span></h2>` +
     (nelPeriodo.length || fisse.length ? `<div class="lista">${nelPeriodo.map(x => instRow(x.d, x.i)).join("")}${fisse.map(x => `<div class="voce"><span class="punto" style="--c:var(--tenue)"></span><span class="corpo"><b class="taglia">${esc(x.r.title)}</b><small>${fmtD(x.date)} · uscita fissa</small></span><span class="imp">${eur(x.r.amount)}</span></div>`).join("")}</div>`
       : `<div class="carta vuoto-msg">Nessuna rata fino allo stipendio 🎉</div>`);
   if (!dopo.length) return h;
   const by = {}; dopo.forEach(x => { const k = x.i.due.slice(0,7); (by[k] ||= []).push(x); });
   return h + `<h2 style="margin-top:18px"><span>Dopo lo stipendio</span></h2>` + Object.keys(by).sort().slice(0, 40).map(k =>
-    `<h2><span>${fmtM(k + "-01")}</span><span>${by[k].length} ${by[k].length === 1 ? "rata" : "rate"}</span></h2><div class="lista">${by[k].map(x => instRow(x.d, x.i)).join("")}</div>`).join("");
+    `<h2><span>${fmtM(k + "-01")}</span><span>${by[k].length} ${by[k].length === 1 ? "rata" : "rate"} · ${eur(by[k].reduce((a,x)=>a + +x.i.amount,0))}</span></h2><div class="lista">${by[k].map(x => instRow(x.d, x.i)).join("")}</div>`).join("");
 }
 function vDebiti(){
   const act = S.debts.filter(d => !d.archived), arc = S.debts.filter(d => d.archived);
@@ -480,7 +510,7 @@ function vSet(){
     <h2><span>Backup su iCloud</span></h2><div class="carta"><span class="tenue">I dati sono su questo iPhone. Ogni tanto fai un backup: “Salva su File” → iCloud Drive.</span>
     <div class="affianca"><button class="btn secondario" data-act="backup">Backup</button><button class="btn vuoto" data-act="restore">Ripristina</button></div></div>
     <h2><span>Dati</span></h2><button class="btn pericolo" data-act="reset">Ricarica i dati iniziali</button>
-    <span class="tenue" style="text-align:center">Versione 8 · 11 dicembre 2026</span>`;
+    <span class="tenue" style="text-align:center">Versione 9 · 11 dicembre 2026</span>`;
 }
 
 /* ---------- foglio ---------- */
@@ -736,6 +766,7 @@ const ACT = {
   newDebt: () => openDebtForm(),
   editDebt: id => openDebtForm(id),
   closeSheet: () => close(),
+  goSet: () => go("set"),
   early: id => { const d = getDebt(id); const open = live(d).filter(i => i.status !== "pagata");
     sheet("Paga in anticipo", `<span class="tenue">Segna come pagate le prossime rate di “${esc(d.name)}”.</span>
       <div class="griglia2"><div class="campo"><label>Quante rate</label><input type="number" min="1" max="${open.length}" id="nE" value="1"></div>
