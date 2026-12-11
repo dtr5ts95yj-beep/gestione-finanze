@@ -434,9 +434,8 @@ function vSet(){
     <div class="griglia2"><div class="campo"><label>Giorni prima</label><input type="number" min="0" max="30" id="sDays" value="${st.alertDays}"></div>
     <div class="campo"><label>All'ora</label><input type="time" id="sTime" value="${st.alertTime}"></div></div>
     ${autoCal() ? "" : `<button class="btn secondario" data-act="calAll">Aggiungi scadenze al Calendario (a mano)</button><button class="btn vuoto" data-act="calRem">Aggiungi i promemoria fissi</button>`}</div>
-    <h2><span>Promemoria fissi</span></h2><div class="lista">${S.reminders.map(r => `<div class="voce"><span class="corpo"><b>${esc(r.title)}</b>
-      <small>${r.day === "last" ? "Ultimo giorno del mese" : "Il " + r.day + " del mese"}</small></span>
-      <button class="btn vuoto piccolo" data-act="delRem" data-arg="${r.id}">Elimina</button></div>`).join("") || `<div class="vuoto-msg">Nessuno</div>`}
+    <h2><span>Promemoria fissi</span><span>tocca per modificare</span></h2><div class="lista">${S.reminders.map(r => `<button class="voce" data-act="newRem" data-arg="${r.id}"><span class="corpo"><b>${esc(r.title)}</b>
+      <small>${r.day === "last" ? "Ultimo giorno del mese" : "Il " + r.day + " del mese"}</small></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join("") || `<div class="vuoto-msg">Nessuno</div>`}
       <button class="voce" data-act="newRem"><span class="corpo"><b style="color:var(--rosa)">+ Aggiungi promemoria fisso</b></span></button></div>
     <h2><span>Riepilogo</span></h2><div class="lista"><button class="voce" data-act="totali"><span class="corpo"><b>Totali dei prestiti</b><small>Quanto manca, prestito per prestito</small></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <h2><span>Backup su iCloud</span></h2><div class="carta"><span class="tenue">I dati sono su questo iPhone. Ogni tanto fai un backup: “Salva su File” → iCloud Drive.</span>
@@ -535,6 +534,8 @@ function openDebtForm(edit){
     const colori = COLORI.map(c => `<button type="button" class="col${c === d.color ? " on" : ""}" data-c="${c}" style="background:${c}" aria-label="Colore"></button>`).join("");
     return sheet("Modifica prestito", `<div class="campo"><label>Nome</label><input id="fName" value="${esc(d.name)}"></div>
       <div class="campo"><label>Creditore / canale</label><input id="fCh" value="${esc(d.channel)}"></div>
+      <div class="campo"><label>Nome sul calendario</label><input id="fCal" value="${esc(d.calName || "")}" placeholder="Rata – ${esc(d.name)}">
+        <span class="tenue">Il testo che compare negli eventi del Calendario. L'importo viene aggiunto da solo.</span></div>
       ${pickerHtml(d.icon, d.photo)}
       <div class="campo"><label>Colore</label><div class="colori" id="fCol">${colori}</div></div>
       ${d.type === "libero" ? `<div class="campo"><label>Totale del prestito</label><input type="number" step="0.01" id="fTot" value="${d.total}"></div>
@@ -550,7 +551,7 @@ function openDebtForm(edit){
       let col = d.color; const st = {icon: d.icon, photo: d.photo}; bindPicker(f, st);
       f.querySelectorAll(".col").forEach(b => b.onclick = () => { col = b.dataset.c; f.querySelectorAll(".col").forEach(x => x.classList.toggle("on", x === b)); });
       q("#fSave").onclick = () => {
-        d.name = q("#fName").value.trim() || d.name; d.channel = q("#fCh").value.trim(); d.notes = q("#fNotes").value.trim(); d.color = col; d.icon = st.icon; d.photo = st.photo;
+        d.name = q("#fName").value.trim() || d.name; d.channel = q("#fCh").value.trim(); d.notes = q("#fNotes").value.trim(); d.color = col; d.icon = st.icon; d.photo = st.photo; d.calName = q("#fCal").value.trim();
         if (d.type === "libero"){ const t = +q("#fTot").value; if (t > 0) d.total = r2(t); }
         else {
           const a = +q("#pAmt").value, n = Math.max(0, parseInt(q("#pN").value) || 0), du = q("#pDue").value, l = q("#pLast").value;
@@ -620,11 +621,12 @@ function evTimes(due){ const [h,m] = (S.settings.alertTime || "09:00").split(":"
 const ALARM0 = ["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Promemoria","TRIGGER:PT0M","END:VALARM"];
 function alarms(){ const n = +S.settings.alertDays || 0;
   return n > 0 ? ["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Rata in scadenza",`TRIGGER:-P${n}D`,"END:VALARM", ...ALARM0] : ALARM0; }
+const calTitle = d => d.calName || ("Rata – " + d.name);
 const link = (d, i) => `${appUrl()}#rata-${d.id}-${i.id}`;
 function vevent(d, i){
   const t = evTimes(i.due);
   return ["BEGIN:VEVENT", `UID:${i.id}@gestione-rate`, `DTSTAMP:${stamp()}`, `DTSTART:${t.s}`, `DTEND:${t.e}`,
-    `SUMMARY:${icsEsc("Rata – " + d.name + " " + eur(i.amount))}`,
+    `SUMMARY:${icsEsc(calTitle(d) + " " + eur(i.amount))}`,
     `DESCRIPTION:${icsEsc(`${d.name} · ${d.channel}\nImporto: ${eur(i.amount)}\nRegistra pagamento: ${link(d, i)}`)}`, `URL:${link(d, i)}`, ...alarms(), "END:VEVENT"];
 }
 function dailyEvents(d, i, nextDue){
@@ -633,7 +635,7 @@ function dailyEvents(d, i, nextDue){
   for (let day = from, k = 0; day <= until && k < 40; day = addDays(day, 1), k++){
     if (day === i.due) continue; const t = evTimes(day);
     out.push("BEGIN:VEVENT", `UID:${i.id}-${day}@gestione-rate`, `DTSTAMP:${stamp()}`, `DTSTART:${t.s}`, `DTEND:${t.e}`,
-      `SUMMARY:${icsEsc("Da pagare – " + d.name + " " + eur(i.amount))}`,
+      `SUMMARY:${icsEsc("Da pagare – " + (d.calName || d.name) + " " + eur(i.amount))}`,
       `DESCRIPTION:${icsEsc(`Scaduta il ${fmtD(i.due)}. Quando hai pagato, segnala qui: ${link(d, i)}`)}`, `URL:${link(d, i)}`, ...ALARM0, "END:VEVENT");
   }
   return out;
@@ -725,12 +727,15 @@ const ACT = {
     S.settings.gh.token = t; try { await sync(true); save(); render(); } catch(e){ S.settings.gh.token = ""; save(); render(); } },
   ghOff: () => { if (!ask("Scollego il calendario automatico? Le scadenze già nel calendario resteranno come sono.")) return; S.settings.gh.token = ""; save(); render(); },
   syncNow: () => sync(true).catch(()=>{}),
-  newRem: () => sheet("Promemoria fisso", `<div class="campo"><label>Testo</label><input id="rT" placeholder="Es. Ricarica Revolut 522 €"></div>
-    <div class="campo"><label>Giorno del mese</label><select id="rD"><option value="last">Ultimo giorno del mese</option>${Array.from({length:28},(_,k)=>`<option value="${k+1}">${k+1}</option>`).join("")}</select></div>
-    <button class="btn grad" id="rS">Salva</button>`, f => f.querySelector("#rS").onclick = () => {
+  newRem: id => { const r = S.reminders.find(x => x.id === id);
+    sheet(r ? "Modifica promemoria" : "Promemoria fisso", `<div class="campo"><label>Testo sul calendario</label><input id="rT" value="${esc(r ? r.title : "")}" placeholder="Es. Ricarica Revolut 522 €"></div>
+    <div class="campo"><label>Giorno del mese</label><select id="rD"><option value="last">Ultimo giorno del mese</option>${Array.from({length:28},(_,k)=>`<option value="${k+1}"${r && r.day === k+1 ? " selected" : ""}>${k+1}</option>`).join("")}</select></div>
+    <button class="btn grad" id="rS">Salva</button>${r ? `<button class="btn pericolo" data-act="delRem" data-arg="${r.id}">Elimina promemoria</button>` : ""}`, f => f.querySelector("#rS").onclick = () => {
       const t = f.querySelector("#rT").value.trim(); if (!t) return avviso("Scrivi il testo");
-      const dv = f.querySelector("#rD").value; S.reminders.push({id: uid(), title: t, day: dv === "last" ? "last" : +dv}); save(); close(); render(); avviso("Salvato"); }),
-  delRem: id => { if (!ask("Elimino il promemoria?")) return; S.reminders = S.reminders.filter(r => r.id !== id); save(); render(); },
+      const dv = f.querySelector("#rD").value, day = dv === "last" ? "last" : +dv;
+      if (r){ r.title = t; r.day = day; } else S.reminders.push({id: uid(), title: t, day});
+      save(); close(); render(); avviso("Salvato"); }); },
+  delRem: id => { if (!ask("Elimino il promemoria?")) return; S.reminders = S.reminders.filter(r => r.id !== id); save(); close(); render(); },
   editPay: arg => { const [did, pid] = arg.split(":"); const d = getDebt(did); const p = d.payments.find(x => x.id === pid); if (!p) return;
     sheet("Modifica pagamento", `<div class="griglia2"><div class="campo"><label>Importo</label><input type="number" step="0.01" id="pyA" value="${p.amount}"></div>
       <div class="campo"><label>Data</label><input type="date" id="pyD" value="${p.date}"></div></div>
