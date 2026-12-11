@@ -479,7 +479,8 @@ function vSet(){
     <h2><span>Riepilogo</span></h2><div class="lista"><button class="voce" data-act="totali"><span class="corpo"><b>Totali dei prestiti</b><small>Quanto manca, prestito per prestito</small></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <h2><span>Backup su iCloud</span></h2><div class="carta"><span class="tenue">I dati sono su questo iPhone. Ogni tanto fai un backup: “Salva su File” → iCloud Drive.</span>
     <div class="affianca"><button class="btn secondario" data-act="backup">Backup</button><button class="btn vuoto" data-act="restore">Ripristina</button></div></div>
-    <h2><span>Dati</span></h2><button class="btn pericolo" data-act="reset">Ricarica i dati iniziali</button>`;
+    <h2><span>Dati</span></h2><button class="btn pericolo" data-act="reset">Ricarica i dati iniziali</button>
+    <span class="tenue" style="text-align:center">Versione 8 · 11 dicembre 2026</span>`;
 }
 
 /* ---------- foglio ---------- */
@@ -834,7 +835,11 @@ setTimeout(() => $("#splash").classList.add("via"), sessionStorage.getItem("vist
 try { sessionStorage.setItem("visto", "1"); } catch(e){}
 setTimeout(() => $("#splash").remove(), 2000);
 route(); scheduleSync();
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+if ("serviceWorker" in navigator && location.protocol === "https:"){
+  navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(()=>{});
+  let ricaricata = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (ricaricata) return; ricaricata = true; location.reload(); });
+}
 }
 </script>
 </body>
