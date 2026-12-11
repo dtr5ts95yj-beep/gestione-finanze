@@ -200,7 +200,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "10";
+const VERSIONE = "11";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -280,6 +280,7 @@ function fix(){
   S.settings = Object.assign({alertDays:1, alertTime:"09:00", payday:10, salary:0}, S.settings || {});
   S.settings.gh = Object.assign({token:"", owner:"dtr5ts95yj-beep", repo:"gestione-finanze", path:"calendario.ics", last:null}, S.settings.gh || {});
   S.reminders ||= []; S.calendar ||= {};
+  S.reminders.forEach(r => { if (r.amount === undefined || r.amount === null || r.amount === "") r.amount = /revolut/i.test(r.title || "") ? 450.04 : 0; });
   S.debts.forEach((d, k) => { d.color ||= COLORI[k % COLORI.length]; d.icon ||= ({"Prestito Skoda":"auto","Prestito moto":"moto","Monitor":"monitor","Lavasciuga":"lavatrice","Casco":"casco","Scarpe Mr Running":"scarpe","Purple Disco Machine":"musica","Tastiera Corsair":"tastiera","Prestito cerchi":"cerchio"})[d.name] || "soldi"; d.payments ||= []; if (d.name === "Prestito Skoda" && d.daily === undefined) d.daily = true; });
 }
 function load(){
