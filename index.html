@@ -200,7 +200,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "11";
+const VERSIONE = "12";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -281,7 +281,18 @@ function fix(){
   S.settings.gh = Object.assign({token:"", owner:"dtr5ts95yj-beep", repo:"gestione-finanze", path:"calendario.ics", last:null}, S.settings.gh || {});
   S.reminders ||= []; S.calendar ||= {};
   S.reminders.forEach(r => { if (r.amount === undefined || r.amount === null || r.amount === "") r.amount = /revolut/i.test(r.title || "") ? 450.04 : 0; });
-  S.debts.forEach((d, k) => { d.color ||= COLORI[k % COLORI.length]; d.icon ||= ({"Prestito Skoda":"auto","Prestito moto":"moto","Monitor":"monitor","Lavasciuga":"lavatrice","Casco":"casco","Scarpe Mr Running":"scarpe","Purple Disco Machine":"musica","Tastiera Corsair":"tastiera","Prestito cerchi":"cerchio"})[d.name] || "soldi"; d.payments ||= []; if (d.name === "Prestito Skoda" && d.daily === undefined) d.daily = true; });
+  S.migr ||= {};
+  if (!S.migr.revolut){ S.migr.revolut = 1;
+    const r = S.reminders.find(x => /revolut/i.test(x.title || ""));
+    if (r && !S.debts.some(d => d.endless)){
+      const t = parse(todayIso()), first = iso(new Date(t.getFullYear(), t.getMonth() + 1, 0));
+      S.debts.push({id: uid(), type:"piano", endless:true, amount: +r.amount || 450.04, day:31, icon:"famiglia", photo:null, name:"Spese familiari Revolut",
+        channel:"Revolut · ricarica entro fine mese", calName:"Ricarica Revolut – spese familiari", notes:"Senza fine: ogni mese l'ultimo giorno. La rata della moto è a parte.",
+        color:"#ffd166", daily:false, archived:false, created: todayIso(), installments: [], payments: []});
+      S.reminders = S.reminders.filter(x => x !== r);
+    }
+  }
+  S.debts.forEach((d, k) => { d.color ||= COLORI[k % COLORI.length]; d.icon ||= ({"Prestito Skoda":"auto","Prestito moto":"moto","Monitor":"monitor","Lavasciuga":"lavatrice","Casco":"casco","Scarpe Mr Running":"scarpe","Purple Disco Machine":"musica","Tastiera Corsair":"tastiera","Prestito cerchi":"cerchio"})[d.name] || "soldi"; d.payments ||= []; if (d.name === "Prestito Skoda" && d.daily === undefined) d.daily = true; extend(d); });
 }
 function load(){
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){ S = null; }
@@ -292,6 +303,13 @@ function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){
 
 /* ---------- calcoli ---------- */
 const getDebt = id => S.debts.find(d => d.id === id);
+function extend(d){
+  if (!d.endless || d.archived) return;
+  const target = addMonths(todayIso(), 12, 1); d.installments ||= [];
+  let last = d.installments.reduce((m, i) => i.due > m ? i.due : m, "");
+  if (!last){ const t = parse(todayIso()); last = addMonths(iso(new Date(t.getFullYear(), t.getMonth(), 1)), 0, d.day); if (last < todayIso()) last = addMonths(last, 1, d.day); d.installments.push({id: uid(), due: last, amount: r2(d.amount), status:"da pagare", paidOn:null}); }
+  while (last < target){ last = addMonths(last, 1, d.day); d.installments.push({id: uid(), due: last, amount: r2(d.amount), status:"da pagare", paidOn:null}); }
+}
 const live = d => d.type === "piano" ? d.installments.filter(i => !i.skipped) : [];
 function residuo(d){
   if (d.type === "libero") return r2(d.total - d.payments.reduce((a,p)=>a + +p.amount, 0));
@@ -312,6 +330,7 @@ function allOpen(){
   return out.sort((a,b) => a.i.due.localeCompare(b.i.due));
 }
 function checkClosed(d){
+  if (d.endless){ extend(d); return; }
   if (!d.archived && residuo(d) <= 0.004){ d.archived = true; d.closedOn = todayIso(); avviso(`“${d.name}” è finito: spostato nell'archivio 🎉`); }
 }
 const autoCal = () => !!S.settings.gh.token;
@@ -394,6 +413,10 @@ function wid(d){
   }
   const L = live(d), paidN = L.filter(i => i.status === "pagata").length, n = nextInst(d), last = L[L.length - 1];
   const late = n && isLate(n);
+  if (d.endless) return `<button class="wid" data-debt="${d.id}" style="--c:${d.color}">${thumb(d)}<span class="wid-tit">${esc(d.name)}</span>
+    <strong>∞<small> ogni mese</small></strong>
+    <span class="wid-sotto">${n ? (late ? `<span style="color:var(--rosso);font-weight:700">da pagare dal ${fmtDb(n.due)}</span>` : `prossima ${fmtDb(n.due)} · ${eur(n.amount)}`) : ""}<br>senza fine</span>
+    <span class="mini-barra"><i style="width:100%"></i></span></button>`;
   return `<button class="wid" data-debt="${d.id}" style="--c:${d.color}">${thumb(d)}<span class="wid-tit">${esc(d.name)}</span>
     <strong>${paidN}<small>/${L.length}</small></strong>
     <span class="wid-sotto">${n ? (late ? `<span style="color:var(--rosso);font-weight:700">da pagare dal ${fmtDb(n.due)}</span>` : `prossima ${fmtDb(n.due)} · ${eur(n.amount)}`) : "finito"}<br>fine ${last ? fmtMs(last.due) : "—"}</span>
@@ -572,7 +595,17 @@ function openDebt(id){
       <small>${esc(p.note || "")}</small></span><span class="imp">${eur(p.amount)}</span></button>`).join("") || `<div class="vuoto-msg">Nessuno</div>`}</div>`;
   } else {
     const L = live(d), open = L.filter(i => i.status !== "pagata"), paid = L.filter(i => i.status === "pagata"), last = L[L.length - 1];
-    body = `<div class="tre"><div><span>Mancano</span><strong>${eur(residuo(d))}</strong><small>${open.length} rate</small></div>
+    if (d.endless) body = `<div class="tre"><div><span>Al mese</span><strong>${eur(d.amount)}</strong><small>${d.day >= 31 ? "ultimo giorno" : "il " + d.day}</small></div>
+        <div><span>Pagato</span><strong>${eur(pag)}</strong><small>${paid.length} rate</small></div>
+        <div><span>Finisce</span><strong>Mai</strong><small>senza fine</small></div></div>
+      <div class="tre"><div><span>Prossima</span><strong style="font-size:16px">${open[0] ? fmtD(open[0].due) : "—"}</strong></div>
+        <div><span>Ultimo pag.</span><strong style="font-size:16px">${lp ? fmtD(lp.date) : "—"}</strong></div><div><span>Da pagare</span><strong style="font-size:16px">${open.filter(i => i.due <= todayIso()).length}</strong></div></div>
+      ${open.length ? `<button class="btn grad" data-act="early" data-arg="${d.id}"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Paga in anticipo</button>` : ""}
+      <label class="carta interr"><span><b>Promemoria ogni giorno</b><br><span class="tenue">Dal giorno della scadenza finché non segni “Pagata”</span></span><input type="checkbox" id="dDaily" ${d.daily ? "checked" : ""}></label>
+      ${autoCal() ? "" : `<button class="btn secondario" data-act="calDebt" data-arg="${d.id}">Aggiungi le scadenze al Calendario</button>`}
+      <h2><span>Prossime</span><span>12 mesi</span></h2><div class="lista">${open.map(i => instRow(d, i, false)).join("") || `<div class="vuoto-msg">Niente</div>`}</div>
+      <h2><span>Già pagate</span><span>${paid.length}</span></h2><div class="lista">${paid.slice().reverse().map(i => instRow(d, i, false)).join("") || `<div class="vuoto-msg">Ancora nessuna</div>`}</div>`;
+    else body = `<div class="tre"><div><span>Mancano</span><strong>${eur(residuo(d))}</strong><small>${open.length} rate</small></div>
         <div><span>Pagato</span><strong>${eur(pag)}</strong><small>${paid.length} rate</small></div>
         <div><span>Totale</span><strong>${eur(tot)}</strong><small>${L.length} rate</small></div></div>
       <div class="barra"><div style="width:${pct}%"></div></div>
@@ -589,7 +622,7 @@ function openDebt(id){
   body = (d.photo ? `<div class="banner"><img src="${d.photo}" alt=""></div>` : `<div class="banner ic-b" style="--c:${d.color}">${icoSvg(d.icon)}</div>`) + body;
   body += `${d.notes ? `<div class="carta tenue">${esc(d.notes)}</div>` : ""}<h2><span>Gestione</span></h2><div class="azioni">
     <button class="btn secondario" data-act="editDebt" data-arg="${d.id}">Modifica prestito (nome, importi, rate, date)</button>
-    ${d.archived ? `<button class="btn vuoto" data-act="unarchive" data-arg="${d.id}">Riporta tra i prestiti attivi</button>`
+    ${d.endless && !d.archived ? `<button class="btn vuoto" data-act="stopEndless" data-arg="${d.id}">Interrompi (non pagare più)</button>` : d.archived ? `<button class="btn vuoto" data-act="unarchive" data-arg="${d.id}">Riporta tra i prestiti attivi</button>`
       : `<button class="btn vuoto" data-act="estingui" data-arg="${d.id}">Estingui tutto adesso</button>`}
     <button class="btn pericolo" data-act="delDebt" data-arg="${d.id}">Elimina prestito</button></div>`;
   sheet(d.name, body, f => {
@@ -612,7 +645,11 @@ function openDebtForm(edit){
         <span class="tenue">Il testo che compare negli eventi del Calendario. L'importo viene aggiunto da solo.</span></div>
       ${pickerHtml(d.icon, d.photo)}
       <div class="campo"><label>Colore</label><div class="colori" id="fCol">${colori}</div></div>
-      ${d.type === "libero" ? `<div class="campo"><label>Totale del prestito</label><input type="number" step="0.01" id="fTot" value="${d.total}"></div>
+      ${d.endless ? `<h2><span>Rata senza fine</span></h2>
+      <div class="griglia2"><div class="campo"><label>Importo al mese</label><input type="number" step="0.01" id="eAmt" value="${d.amount}"></div>
+      <div class="campo"><label>Giorno del mese</label><select id="eDay"><option value="31">Ultimo giorno</option>${Array.from({length:28},(_,k)=>`<option value="${k+1}"${d.day === k+1 ? " selected" : ""}>${k+1}</option>`).join("")}</select></div></div>
+      <span class="tenue">Cambia le rate non ancora pagate. Quelle pagate restano come sono.</span>` :
+      d.type === "libero" ? `<div class="campo"><label>Totale del prestito</label><input type="number" step="0.01" id="fTot" value="${d.total}"></div>
         <span class="tenue">I singoli pagamenti si modificano toccandoli nello storico del prestito.</span>` :
       `<h2><span>Piano delle rate da pagare</span></h2>
       <div class="griglia2"><div class="campo"><label>Importo rata</label><input type="number" step="0.01" id="pAmt" value="${base}"></div>
@@ -626,7 +663,16 @@ function openDebtForm(edit){
       f.querySelectorAll(".col").forEach(b => b.onclick = () => { col = b.dataset.c; f.querySelectorAll(".col").forEach(x => x.classList.toggle("on", x === b)); });
       q("#fSave").onclick = () => {
         d.name = q("#fName").value.trim() || d.name; d.channel = q("#fCh").value.trim(); d.notes = q("#fNotes").value.trim(); d.color = col; d.icon = st.icon; d.photo = st.photo; d.calName = q("#fCal").value.trim();
-        if (d.type === "libero"){ const t = +q("#fTot").value; if (t > 0) d.total = r2(t); }
+        if (d.endless){ const a = r2(+q("#eAmt").value), dy = +q("#eDay").value;
+          if (!(a > 0)) return avviso("Scrivi l'importo");
+          if (a !== d.amount || dy !== d.day){ d.amount = a; d.day = dy;
+            const open = d.installments.filter(x => x.status !== "pagata" && !x.skipped); open.forEach(x => delete S.calendar[x.id]);
+            const firstOpen = open.length ? open[0].due : todayIso();
+            d.installments = d.installments.filter(x => x.status === "pagata" || x.skipped);
+            let start = addMonths(firstOpen.slice(0,8) + "01", 0, dy); if (start < todayIso()) start = addMonths(start, 1, dy);
+            d.installments.push({id: uid(), due: start, amount: a, status:"da pagare", paidOn:null}); extend(d);
+            d.installments.sort((x,y) => x.due.localeCompare(y.due)); } }
+        else if (d.type === "libero"){ const t = +q("#fTot").value; if (t > 0) d.total = r2(t); }
         else {
           const a = +q("#pAmt").value, n = Math.max(0, parseInt(q("#pN").value) || 0), du = q("#pDue").value, l = q("#pLast").value;
           const changed = n !== open.length || (nx && (a !== nx.amount || du !== nx.due)) || String(l) !== String(lastDiff) || (!nx && n > 0);
@@ -645,7 +691,7 @@ function openDebtForm(edit){
     }, esc(d.channel));
   }
   let tipo = "piano";
-  sheet("Nuovo prestito", `<div class="segmenti" id="fType"><button aria-pressed="true" data-t="piano">A rate</button><button aria-pressed="false" data-t="libero">Prestito libero</button></div>
+  sheet("Nuovo prestito", `<div class="segmenti" id="fType"><button aria-pressed="true" data-t="piano">A rate</button><button aria-pressed="false" data-t="libero">Prestito libero</button><button aria-pressed="false" data-t="fissa">Senza fine</button></div>
     <div class="campo"><label>Nome</label><input id="fName" placeholder="Es. Televisore"></div>
     <div class="campo"><label>Creditore / canale</label><input id="fCh" placeholder="Es. PayPal, Cofidis, Findomestic"></div>
     ${pickerHtml("soldi", null)}
@@ -655,6 +701,9 @@ function openDebtForm(edit){
     <div class="campo"><label>Ultima rata diversa</label><input type="number" step="0.01" id="fLast" placeholder="facoltativa"></div></div>
     <div class="campo"><label>Rate già pagate</label><input type="number" min="0" id="fPaid" value="0"></div>
     <span class="tenue" id="fPrev"></span></div>
+    <div id="pFissa" class="azioni" hidden><div class="griglia2"><div class="campo"><label>Importo al mese</label><input type="number" step="0.01" id="xAmt"></div>
+    <div class="campo"><label>Giorno del mese</label><select id="xDay"><option value="31">Ultimo giorno</option>${Array.from({length:28},(_,k)=>`<option value="${k+1}">${k+1}</option>`).join("")}</select></div></div>
+    <span class="tenue">Una rata ogni mese, senza data di fine. La puoi interrompere quando vuoi.</span></div>
     <div id="pLib" hidden><div class="griglia2"><div class="campo"><label>Totale prestito</label><input type="number" step="0.01" id="fTot"></div>
     <div class="campo"><label>Già restituito</label><input type="number" step="0.01" id="fDone" value="0"></div></div></div>
     <div class="campo"><label>Note</label><textarea id="fNotes"></textarea></div>
@@ -662,7 +711,7 @@ function openDebtForm(edit){
     const q = s => f.querySelector(s); const st = {icon: "soldi", photo: null}; bindPicker(f, st);
     q("#fType").querySelectorAll("button").forEach(b => b.onclick = () => {
       tipo = b.dataset.t; q("#fType").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-      q("#pPiano").hidden = tipo !== "piano"; q("#pLib").hidden = tipo === "piano"; });
+      q("#pPiano").hidden = tipo !== "piano"; q("#pLib").hidden = tipo !== "libero"; q("#pFissa").hidden = tipo !== "fissa"; });
     const prev = () => { const a = +q("#fAmt").value, c = parseInt(q("#fCount").value), fi = q("#fFirst").value, l = q("#fLast").value;
       q("#fPrev").textContent = a > 0 && c > 0 && fi ? `Ultima rata a ${fmtM(addMonths(fi, c - 1, parse(fi).getDate()))}` : ""; };
     ["#fAmt","#fCount","#fFirst","#fLast"].forEach(s => q(s).oninput = prev);
@@ -673,6 +722,10 @@ function openDebtForm(edit){
         const a = +q("#fAmt").value, c = parseInt(q("#fCount").value), fi = q("#fFirst").value, p = Math.max(0, parseInt(q("#fPaid").value) || 0);
         if (!(a > 0) || !(c > 0) || !fi) return avviso("Compila importo, numero di rate e prima scadenza");
         nd = debtPiano({name, color, icon: st.icon, photo: st.photo, channel: q("#fCh").value.trim(), notes: q("#fNotes").value.trim(), first: fi, count: c, amount: a, lastAmount: q("#fLast").value, paid: Math.min(p, c)});
+      } else if (tipo === "fissa"){
+        const a = r2(+q("#xAmt").value), dy = +q("#xDay").value; if (!(a > 0)) return avviso("Scrivi l'importo al mese");
+        nd = {id: uid(), type:"piano", endless:true, amount:a, day:dy, name, color, icon: st.icon, photo: st.photo, channel: q("#fCh").value.trim(), notes: q("#fNotes").value.trim(), daily:false, archived:false, created: todayIso(), installments: [], payments: []};
+        extend(nd);
       } else {
         const t = +q("#fTot").value; if (!(t > 0)) return avviso("Scrivi il totale");
         nd = {id: uid(), type:"libero", name, color, icon: st.icon, photo: st.photo, channel: q("#fCh").value.trim(), notes: q("#fNotes").value.trim(), archived:false, created: todayIso(), total: r2(t), payments: []};
@@ -791,7 +844,7 @@ const ACT = {
         if (!(a > 0) || !(n > 0) || !fi) return avviso("Compila importo, numero e data");
         d.installments.push(...plan(fi, n, a)); d.installments.sort((x,y) => x.due.localeCompare(y.due));
         if (d.archived){ d.archived = false; d.closedOn = null; } save(); render(); openDebt(d.id); avviso("Rate aggiunte"); }); },
-  totali: () => { const act = S.debts.filter(d => !d.archived).sort((a,b) => residuo(b) - residuo(a));
+  totali: () => { const act = S.debts.filter(d => !d.archived && !d.endless).sort((a,b) => residuo(b) - residuo(a));
     const tot = r2(act.reduce((a,d)=>a + residuo(d), 0));
     sheet("Totali dei prestiti", `<div class="lista">${act.map(d => `<button class="voce" data-debt="${d.id}"><span class="punto" style="--c:${d.color}"></span><span class="corpo"><b>${esc(d.name)}</b><small>pagato ${eur(pagato(d))} di ${eur(totale(d))}</small></span><span class="imp">${eur(residuo(d))}</span></button>`).join("")}</div>
       <div class="carta"><span class="tenue">Totale ancora da restituire</span><strong style="font-size:28px">${eur(tot)}</strong></div>`); },
@@ -831,7 +884,10 @@ const ACT = {
         if (d.type === "piano") fut.forEach(i => { i.status = "pagata"; i.paidOn = todayIso(); i.early = true; });
         else { const r = residuo(d); if (r > 0) d.payments.push({id: uid(), date: todayIso(), amount: r, note: "Saldo"}); }
         d.archived = true; d.closedOn = todayIso(); save(); close(); render(); avviso("Prestito estinto 🎉"); }); },
-  unarchive: id => { const d = getDebt(id); d.archived = false; d.closedOn = null; save(); close(); render(); },
+  stopEndless: id => { const d = getDebt(id); if (!ask(`Interrompo “${d.name}”? Le rate future non pagate vengono tolte.`)) return;
+    d.installments.filter(i => i.status !== "pagata").forEach(i => delete S.calendar[i.id]);
+    d.installments = d.installments.filter(i => i.status === "pagata"); d.archived = true; d.closedOn = todayIso(); save(); close(); render(); avviso("Interrotta"); },
+  unarchive: id => { const d = getDebt(id); d.archived = false; d.closedOn = null; extend(d); save(); close(); render(); },
   delDebt: id => { const d = getDebt(id); if (!ask(`Elimino “${d.name}” e tutto il suo storico?`)) return;
     S.debts = S.debts.filter(x => x.id !== id); save(); close(); render(); avviso("Eliminato"); },
   backup: async () => {
