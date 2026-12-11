@@ -230,8 +230,8 @@ function seed(){
     ["2031-01-10", 40, false]
   ]);
   return {
-    settings: {alertDays: 1, alertTime: "09:00", gh: {token: "", owner: "dtr5ts95yj-beep", repo: "gestione-finanze", path: "calendario.ics", last: null}},
-    reminders: [{id: uid(), title: "Ricarica Revolut 522 € (rata moto + spese familiari)", day: "last"}],
+    settings: {alertDays: 1, alertTime: "09:00", payday: 10, salary: 0, gh: {token: "", owner: "dtr5ts95yj-beep", repo: "gestione-finanze", path: "calendario.ics", last: null}},
+    reminders: [{id: uid(), title: "Ricarica Revolut 522 € (rata moto + spese familiari)", day: "last", amount: 450.04}],
     calendar: {},
     debts: [
       debtPiano({icon:"auto", name:"Prestito Skoda", channel:"Genitori · bonifico da Intesa", color:"#7cc4ff", installments: skoda, daily: true,
@@ -254,7 +254,7 @@ function seed(){
 }
 let S;
 function fix(){
-  S.settings = Object.assign({alertDays:1, alertTime:"09:00"}, S.settings || {});
+  S.settings = Object.assign({alertDays:1, alertTime:"09:00", payday:10, salary:0}, S.settings || {});
   S.settings.gh = Object.assign({token:"", owner:"dtr5ts95yj-beep", repo:"gestione-finanze", path:"calendario.ics", last:null}, S.settings.gh || {});
   S.reminders ||= []; S.calendar ||= {};
   S.debts.forEach((d, k) => { d.color ||= COLORI[k % COLORI.length]; d.icon ||= ({"Prestito Skoda":"auto","Prestito moto":"moto","Monitor":"monitor","Lavasciuga":"lavatrice","Casco":"casco","Scarpe Mr Running":"scarpe","Purple Disco Machine":"musica","Tastiera Corsair":"tastiera","Prestito cerchi":"cerchio"})[d.name] || "soldi"; d.payments ||= []; if (d.name === "Prestito Skoda" && d.daily === undefined) d.daily = true; });
@@ -402,13 +402,47 @@ function vHome(){
   if (S.reminders.length) h += `<h2><span>Promemoria fissi</span></h2><div class="lista">${S.reminders.map(r => `<div class="voce"><span class="punto" style="--c:var(--tenue)"></span><span class="corpo"><b>${esc(r.title)}</b><small>${r.day === "last" ? "Ultimo giorno del mese" : "Il " + r.day + " del mese"}</small></span></div>`).join("")}</div>`;
   return h;
 }
+function periodo(){
+  const pd = Math.min(28, Math.max(1, +S.settings.payday || 10)), t = todayIso(), d = parse(t);
+  let start = iso(new Date(d.getFullYear(), d.getMonth(), pd));
+  if (t < start) start = iso(new Date(d.getFullYear(), d.getMonth() - 1, pd));
+  const next = addMonths(start, 1, pd);
+  return {start, next, end: addDays(next, -1)};
+}
+function fisseNel(a, b){
+  const out = []; let m = parse(a); m = new Date(m.getFullYear(), m.getMonth(), 1);
+  for (let k = 0; k < 3; k++){
+    const y = m.getFullYear(), mo = m.getMonth() + k;
+    S.reminders.filter(r => +r.amount > 0).forEach(r => {
+      const day = r.day === "last" ? new Date(y, mo + 1, 0).getDate() : Math.min(r.day, new Date(y, mo + 1, 0).getDate());
+      const dt = iso(new Date(y, mo, day)); if (dt >= a && dt <= b) out.push({r, date: dt});
+    });
+  }
+  return out.sort((x,y) => x.date.localeCompare(y.date));
+}
 function vScad(){
-  const open = allOpen();
-  let h = `<div class="riga-titolo"><div><div class="sopra">Tutte le rate da pagare</div><h1>Scadenze</h1></div></div>`;
-  if (!open.length) return h + `<div class="carta vuoto-msg">Nessuna rata da pagare</div>`;
-  const by = {}; open.forEach(x => { const k = isLate(x.i) ? "0" : x.i.due.slice(0,7); (by[k] ||= []).push(x); });
-  return h + Object.keys(by).sort().slice(0, 40).map(k =>
-    `<h2><span>${k === "0" ? "In ritardo" : fmtM(k + "-01")}</span><span>${by[k].length} ${by[k].length === 1 ? "rata" : "rate"}</span></h2><div class="lista">${by[k].map(x => instRow(x.d, x.i)).join("")}</div>`).join("");
+  const open = allOpen(); const P = periodo(), t = todayIso();
+  const nelPeriodo = open.filter(x => x.i.due <= P.end);
+  const dopo = open.filter(x => x.i.due > P.end);
+  const pagateP = S.debts.filter(d => d.type === "piano").flatMap(d => live(d).filter(i => i.status === "pagata" && (i.paidOn || i.due) >= P.start && (i.paidOn || i.due) <= P.end && i.amount > 0));
+  const daUscire = r2(nelPeriodo.reduce((a,x)=>a + +x.i.amount, 0));
+  const uscito = r2(pagateP.reduce((a,i)=>a + +i.amount, 0));
+  const fisse = fisseNel(t, P.end); const fisseTot = r2(fisse.reduce((a,x)=>a + +x.r.amount, 0));
+  const gg = daysTo(P.next); const stip = +S.settings.salary || 0;
+  let h = `<div class="riga-titolo"><div><div class="sopra">Da oggi fino allo stipendio</div><h1>Scadenze</h1></div></div>
+    <div class="eroe" style="align-items:stretch"><div class="eroe-testa"><div><div class="sopra" style="color:#e6dcff">Prossimo stipendio</div><h1>${fmtDb(P.next)}</h1></div>
+      <span class="pill rosa">${gg === 1 ? "domani" : "tra " + gg + " giorni"}</span></div>
+      <div class="tre" style="position:relative"><div><span>Rate da pagare</span><strong>${nelPeriodo.length}</strong><small>fino al ${fmtDb(P.end)}</small></div>
+        <div><span>Escono ancora</span><strong>${eur(daUscire + fisseTot)}</strong><small>${fisseTot ? "rate " + eur(daUscire) + " + fisse " + eur(fisseTot) : "solo rate"}</small></div>
+        <div><span>Già pagate</span><strong>${eur(uscito)}</strong><small>dal ${fmtDb(P.start)} · ${pagateP.length} rate</small></div></div>
+      ${stip ? `<div class="stampa" style="cursor:default"><span><small>Stipendio ${eur(stip)} − rate e uscite fisse del periodo</small>Ti restano circa</span><b>${eur(stip - uscito - daUscire - fisseTot - (r2(fisseNel(P.start, addDays(t,-1)).reduce((a,x)=>a + +x.r.amount,0))))}</b></div>` : ""}</div>`;
+  h += `<h2><span>Fino al ${fmtDb(P.end)}</span><span>${nelPeriodo.length} ${nelPeriodo.length === 1 ? "rata" : "rate"}</span></h2>` +
+    (nelPeriodo.length || fisse.length ? `<div class="lista">${nelPeriodo.map(x => instRow(x.d, x.i)).join("")}${fisse.map(x => `<div class="voce"><span class="punto" style="--c:var(--tenue)"></span><span class="corpo"><b class="taglia">${esc(x.r.title)}</b><small>${fmtD(x.date)} · uscita fissa</small></span><span class="imp">${eur(x.r.amount)}</span></div>`).join("")}</div>`
+      : `<div class="carta vuoto-msg">Nessuna rata fino allo stipendio 🎉</div>`);
+  if (!dopo.length) return h;
+  const by = {}; dopo.forEach(x => { const k = x.i.due.slice(0,7); (by[k] ||= []).push(x); });
+  return h + `<h2 style="margin-top:18px"><span>Dopo lo stipendio</span></h2>` + Object.keys(by).sort().slice(0, 40).map(k =>
+    `<h2><span>${fmtM(k + "-01")}</span><span>${by[k].length} ${by[k].length === 1 ? "rata" : "rate"}</span></h2><div class="lista">${by[k].map(x => instRow(x.d, x.i)).join("")}</div>`).join("");
 }
 function vDebiti(){
   const act = S.debts.filter(d => !d.archived), arc = S.debts.filter(d => d.archived);
@@ -430,12 +464,17 @@ function vSet(){
     : `<div class="campo"><label>Chiave GitHub (token)</label><input id="ghTok" type="password" autocomplete="off" placeholder="github_pat_…"></div>
       <button class="btn grad" data-act="ghOn">Collega</button>
       <span class="tenue">Si crea su GitHub → Settings → Developer settings → Fine-grained tokens, solo per il repository <b>${esc(gh.repo)}</b>, con permesso “Contents: Read and write”. Resta salvata solo su questo telefono.</span>`}</div>
+    <h2><span>Stipendio</span></h2><div class="carta">
+    <span class="tenue">In Scadenze vedi cosa esce da oggi fino al giorno dello stipendio. Se cambi lavoro, cambia qui il giorno.</span>
+    <div class="griglia2"><div class="campo"><label>Giorno dello stipendio</label><select id="sPay">${Array.from({length:28},(_,k)=>`<option value="${k+1}"${+st.payday === k+1 ? " selected" : ""}>${k+1} del mese</option>`).join("")}</select></div>
+    <div class="campo"><label>Stipendio netto</label><input type="number" step="1" id="sSal" value="${st.salary || ""}" placeholder="facoltativo"></div></div>
+    <span class="tenue">Con lo stipendio inserito, Scadenze ti mostra anche quanto ti resta dopo rate e uscite fisse.</span></div>
     <h2><span>Avvisi</span></h2><div class="carta">
     <div class="griglia2"><div class="campo"><label>Giorni prima</label><input type="number" min="0" max="30" id="sDays" value="${st.alertDays}"></div>
     <div class="campo"><label>All'ora</label><input type="time" id="sTime" value="${st.alertTime}"></div></div>
     ${autoCal() ? "" : `<button class="btn secondario" data-act="calAll">Aggiungi scadenze al Calendario (a mano)</button><button class="btn vuoto" data-act="calRem">Aggiungi i promemoria fissi</button>`}</div>
     <h2><span>Promemoria fissi</span><span>tocca per modificare</span></h2><div class="lista">${S.reminders.map(r => `<button class="voce" data-act="newRem" data-arg="${r.id}"><span class="corpo"><b>${esc(r.title)}</b>
-      <small>${r.day === "last" ? "Ultimo giorno del mese" : "Il " + r.day + " del mese"}</small></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join("") || `<div class="vuoto-msg">Nessuno</div>`}
+      <small>${r.day === "last" ? "Ultimo giorno del mese" : "Il " + r.day + " del mese"}${r.amount ? " · " + eur(r.amount) : ""}</small></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join("") || `<div class="vuoto-msg">Nessuno</div>`}
       <button class="voce" data-act="newRem"><span class="corpo"><b style="color:var(--rosa)">+ Aggiungi promemoria fisso</b></span></button></div>
     <h2><span>Riepilogo</span></h2><div class="lista"><button class="voce" data-act="totali"><span class="corpo"><b>Totali dei prestiti</b><small>Quanto manca, prestito per prestito</small></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <h2><span>Backup su iCloud</span></h2><div class="carta"><span class="tenue">I dati sono su questo iPhone. Ogni tanto fai un backup: “Salva su File” → iCloud Drive.</span>
@@ -729,11 +768,14 @@ const ACT = {
   syncNow: () => sync(true).catch(()=>{}),
   newRem: id => { const r = S.reminders.find(x => x.id === id);
     sheet(r ? "Modifica promemoria" : "Promemoria fisso", `<div class="campo"><label>Testo sul calendario</label><input id="rT" value="${esc(r ? r.title : "")}" placeholder="Es. Ricarica Revolut 522 €"></div>
+    <div class="campo"><label>Importo (facoltativo)</label><input type="number" step="0.01" id="rA" value="${r && r.amount ? r.amount : ""}" placeholder="0,00">
+      <span class="tenue">Serve per contarlo nelle uscite fino allo stipendio. Se dentro c'è già una rata dell'app, metti solo la parte in più (es. 522 − 71,96 = 450,04).</span></div>
     <div class="campo"><label>Giorno del mese</label><select id="rD"><option value="last">Ultimo giorno del mese</option>${Array.from({length:28},(_,k)=>`<option value="${k+1}"${r && r.day === k+1 ? " selected" : ""}>${k+1}</option>`).join("")}</select></div>
     <button class="btn grad" id="rS">Salva</button>${r ? `<button class="btn pericolo" data-act="delRem" data-arg="${r.id}">Elimina promemoria</button>` : ""}`, f => f.querySelector("#rS").onclick = () => {
       const t = f.querySelector("#rT").value.trim(); if (!t) return avviso("Scrivi il testo");
       const dv = f.querySelector("#rD").value, day = dv === "last" ? "last" : +dv;
-      if (r){ r.title = t; r.day = day; } else S.reminders.push({id: uid(), title: t, day});
+      const amount = r2(Math.max(0, +f.querySelector("#rA").value || 0));
+      if (r){ r.title = t; r.day = day; r.amount = amount; } else S.reminders.push({id: uid(), title: t, day, amount});
       save(); close(); render(); avviso("Salvato"); }); },
   delRem: id => { if (!ask("Elimino il promemoria?")) return; S.reminders = S.reminders.filter(r => r.id !== id); save(); close(); render(); },
   editPay: arg => { const [did, pid] = arg.split(":"); const d = getDebt(did); const p = d.payments.find(x => x.id === pid); if (!p) return;
@@ -775,7 +817,9 @@ $("#fileIn").onchange = e => {
     catch(_){ avviso("File di backup non valido"); } e.target.value = ""; };
   rd.readAsText(f);
 };
-document.addEventListener("change", e => { if (e.target.id === "sDays" || e.target.id === "sTime") readSet(); });
+document.addEventListener("change", e => { if (e.target.id === "sDays" || e.target.id === "sTime") readSet();
+  if (e.target.id === "sPay"){ S.settings.payday = +e.target.value; save(); avviso("Giorno dello stipendio: il " + e.target.value); }
+  if (e.target.id === "sSal"){ S.settings.salary = Math.max(0, +e.target.value || 0); save(); avviso("Stipendio salvato"); } });
 
 /* ---------- link dal calendario ---------- */
 function route(){
