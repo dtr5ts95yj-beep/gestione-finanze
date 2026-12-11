@@ -138,6 +138,15 @@ h2{margin:10px 0 0;font-size:12px;font-weight:600;color:var(--tenue);text-transf
 body.intro main>*{animation:comparsa .55s cubic-bezier(.2,.9,.3,1) both}
 body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(3){animation-delay:.16s}body.intro main>*:nth-child(4){animation-delay:.24s}body.intro main>*:nth-child(n+5){animation-delay:.32s}
 @keyframes comparsa{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.thumb{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:12px;overflow:hidden;z-index:1;display:grid;place-items:center}
+.thumb img{width:100%;height:100%;object-fit:cover}.ic-t{background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}.ic-t .ico{width:21px;height:21px}
+.wid .wid-tit{padding-right:44px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;min-height:2.5em}
+.banner{height:150px;border-radius:18px;overflow:hidden;border:1px solid var(--filo)}.banner img{width:100%;height:100%;object-fit:cover;display:block}
+.ic-b{display:grid;place-items:center;height:96px;background:radial-gradient(120% 120% at 50% 0%,color-mix(in srgb,var(--c) 35%,transparent),var(--scheda));color:var(--c)}.ic-b .ico{width:46px;height:46px;stroke-width:1.6}
+.anteprima{width:84px;height:84px;border-radius:18px;overflow:hidden;display:grid;place-items:center;background:var(--chip);color:var(--rosa)}.anteprima img{width:100%;height:100%;object-fit:cover}.anteprima .ico{width:38px;height:38px}
+.icone-scelta{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.campo label.btn{font-size:14px;color:var(--testo);font-weight:600;display:flex}
+.ic{height:44px;border-radius:12px;border:1px solid var(--bordo);background:var(--fondo);color:var(--tenue);display:grid;place-items:center}.ic.on{border-color:var(--rosa);color:var(--rosa);box-shadow:0 0 0 2px color-mix(in srgb,var(--rosa) 30%,transparent)}
 .colori{display:flex;flex-wrap:wrap;gap:10px}.col{width:34px;height:34px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px var(--bordo)}.col.on{border-color:#fff}
 .voce .corpo .pill{margin-top:4px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -209,7 +218,7 @@ function plan(first, count, amount, lastAmount, paidCount = 0){
 }
 const fromList = list => list.map(([due, amount, paid]) => ({id: uid(), due, amount, status: paid ? "pagata" : "da pagare", paidOn: paid ? due : null}));
 function debtPiano(o){
-  return {id: uid(), type:"piano", name:o.name, channel:o.channel || "", notes:o.notes || "", color:o.color, daily: !!o.daily, archived:false, created: todayIso(),
+  return {id: uid(), type:"piano", icon:o.icon || "soldi", photo:o.photo || null, name:o.name, channel:o.channel || "", notes:o.notes || "", color:o.color, daily: !!o.daily, archived:false, created: todayIso(),
     installments: o.installments || plan(o.first, o.count, o.amount, o.lastAmount, o.paid), payments: []};
 }
 function seed(){
@@ -225,20 +234,20 @@ function seed(){
     reminders: [{id: uid(), title: "Ricarica Revolut 522 € (rata moto + spese familiari)", day: "last"}],
     calendar: {},
     debts: [
-      debtPiano({name:"Prestito Skoda", channel:"Genitori · bonifico da Intesa", color:"#7cc4ff", installments: skoda, daily: true,
+      debtPiano({icon:"auto", name:"Prestito Skoda", channel:"Genitori · bonifico da Intesa", color:"#7cc4ff", installments: skoda, daily: true,
         notes:"12.000 € in tutto. Bonifico a mano il 10 del mese, dopo lo stipendio. Le rate passate sono riprese dal foglio Prestiti."}),
-      debtPiano({name:"Prestito moto", channel:"Revolut", color:"#b44dff", first:"2026-02-01", count:48, amount:71.96, paid:11,
+      debtPiano({icon:"moto", name:"Prestito moto", channel:"Revolut", color:"#b44dff", first:"2026-02-01", count:48, amount:71.96, paid:11,
         notes:"3.000 € in 48 rate. Ricaricare Revolut entro l'1 del mese."}),
-      debtPiano({name:"Monitor", channel:"PayPal", color:"#5eead4", first:"2026-10-02", count:24, amount:35.97, lastAmount:35.88, paid:3,
+      debtPiano({icon:"monitor", name:"Monitor", channel:"PayPal", color:"#5eead4", first:"2026-10-02", count:24, amount:35.97, lastAmount:35.88, paid:3,
         notes:"PayPal indicava 755,28 € da pagare dopo 3 rate: ultima rata 35,88 €."}),
-      debtPiano({name:"Lavasciuga", channel:"Cofidis", color:"#6ee7b7", first:"2027-01-01", count:18, amount:18.61, lastAmount:18.63,
+      debtPiano({icon:"lavatrice", name:"Lavasciuga", channel:"Cofidis", color:"#6ee7b7", first:"2027-01-01", count:18, amount:18.61, lastAmount:18.63,
         notes:"335 € in 18 rate. Prima rata stimata: se Cofidis parte a febbraio, sposta le date. Da dividere con la famiglia."}),
-      debtPiano({name:"Casco", channel:"Cofidis", color:"#ffb36b", first:"2026-09-01", count:10, amount:33.6, paid:4}),
-      debtPiano({name:"Scarpe Mr Running", channel:"PayPal", color:"#ff6fb5", first:"2026-12-18", count:6, amount:36.1}),
-      debtPiano({name:"Purple Disco Machine", channel:"PayPal Paga in 3 rate", color:"#7c5cff",
+      debtPiano({icon:"casco", name:"Casco", channel:"Cofidis", color:"#ffb36b", first:"2026-09-01", count:10, amount:33.6, paid:4}),
+      debtPiano({icon:"scarpe", name:"Scarpe Mr Running", channel:"PayPal", color:"#ff6fb5", first:"2026-12-18", count:6, amount:36.1}),
+      debtPiano({icon:"musica", name:"Purple Disco Machine", channel:"PayPal Paga in 3 rate", color:"#7c5cff",
         installments: fromList([["2026-11-30", 79.98, true], ["2026-12-26", 79.98, false], ["2027-01-26", 79.98, false]])}),
-      debtPiano({name:"Tastiera Corsair", channel:"Amazon", color:"#ffd166", first:"2026-09-21", count:5, amount:20, lastAmount:19.97, paid:3}),
-      {id: uid(), type:"libero", name:"Prestito cerchi", channel:"Compagna · senza scadenze", color:"#c9b6ff", notes:"", archived:false, created: todayIso(),
+      debtPiano({icon:"tastiera", name:"Tastiera Corsair", channel:"Amazon", color:"#ffd166", first:"2026-09-21", count:5, amount:20, lastAmount:19.97, paid:3}),
+      {id: uid(), type:"libero", icon:"cerchio", name:"Prestito cerchi", channel:"Compagna · senza scadenze", color:"#c9b6ff", notes:"", archived:false, created: todayIso(),
         total:1400, payments:[{id: uid(), date: todayIso(), amount:1150, note:"Già restituiti prima dell'app"}]}
     ]
   };
@@ -248,7 +257,7 @@ function fix(){
   S.settings = Object.assign({alertDays:1, alertTime:"09:00"}, S.settings || {});
   S.settings.gh = Object.assign({token:"", owner:"dtr5ts95yj-beep", repo:"gestione-finanze", path:"calendario.ics", last:null}, S.settings.gh || {});
   S.reminders ||= []; S.calendar ||= {};
-  S.debts.forEach((d, k) => { d.color ||= COLORI[k % COLORI.length]; d.payments ||= []; if (d.name === "Prestito Skoda" && d.daily === undefined) d.daily = true; });
+  S.debts.forEach((d, k) => { d.color ||= COLORI[k % COLORI.length]; d.icon ||= ({"Prestito Skoda":"auto","Prestito moto":"moto","Monitor":"monitor","Lavasciuga":"lavatrice","Casco":"casco","Scarpe Mr Running":"scarpe","Purple Disco Machine":"musica","Tastiera Corsair":"tastiera","Prestito cerchi":"cerchio"})[d.name] || "soldi"; d.payments ||= []; if (d.name === "Prestito Skoda" && d.daily === undefined) d.daily = true; });
 }
 function load(){
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){ S = null; }
@@ -282,6 +291,44 @@ function checkClosed(d){
   if (!d.archived && residuo(d) <= 0.004){ d.archived = true; d.closedOn = todayIso(); avviso(`“${d.name}” è finito: spostato nell'archivio 🎉`); }
 }
 const autoCal = () => !!S.settings.gh.token;
+
+const ICONE = {
+  auto:'<path d="M5 16l1.5-5h11L19 16"/><rect x="3" y="16" width="18" height="4" rx="1"/><circle cx="7.5" cy="20" r="1.5"/><circle cx="16.5" cy="20" r="1.5"/>',
+  cerchio:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
+  moto:'<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16l4-6h5l4 6M13 6h3l2 4"/>',
+  casa:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  famiglia:'<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M14 20c0-2.6 1.4-4.5 3-4.5s4 1.9 4 4.5"/>',
+  monitor:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  tastiera:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+  lavatrice:'<rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M8 6h.01M11 6h.01"/>',
+  casco:'<path d="M3 15a9 9 0 0 1 18 0v2H3z"/><path d="M12 6v5h9"/>',
+  scarpe:'<path d="M2 17h20v-2l-6-2-3-5H9l-1 4H2z"/><path d="M2 19h20"/>',
+  musica:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  telefono:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+  soldi:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>'
+};
+const icoSvg = k => `<svg class="ico" viewBox="0 0 24 24">${ICONE[k] || ICONE.soldi}</svg>`;
+function resizeImg(file){ return new Promise((ok, ko) => { const img = new Image(); const url = URL.createObjectURL(file);
+  img.onload = () => { const M = 520, k = Math.min(1, M / Math.max(img.width, img.height)); const c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", .8)); };
+  img.onerror = () => { URL.revokeObjectURL(url); ko(); }; img.src = url; }); }
+function pickerHtml(icon, photo){
+  return `<div class="campo"><label>Immagine</label>
+    <div class="anteprima" id="imgPrev">${photo ? `<img src="${photo}" alt="">` : icoSvg(icon)}</div>
+    <div class="icone-scelta" id="icoSel">${Object.keys(ICONE).map(k => `<button type="button" class="ic${!photo && k === icon ? " on" : ""}" data-i="${k}">${icoSvg(k)}</button>`).join("")}</div>
+    <div class="affianca"><label class="btn secondario piccolo" style="margin:0"><input type="file" accept="image/*" id="imgIn" hidden>Scegli o scatta foto</label>
+    <button type="button" class="btn vuoto piccolo" id="imgDel">Togli foto</button></div></div>`;
+}
+function bindPicker(f, st){
+  const prev = f.querySelector("#imgPrev");
+  const show = () => { prev.innerHTML = st.photo ? `<img src="${st.photo}" alt="">` : icoSvg(st.icon); f.querySelectorAll(".ic").forEach(b => b.classList.toggle("on", !st.photo && b.dataset.i === st.icon)); };
+  f.querySelectorAll(".ic").forEach(b => b.onclick = () => { st.icon = b.dataset.i; st.photo = null; show(); });
+  f.querySelector("#imgDel").onclick = () => { st.photo = null; show(); };
+  f.querySelector("#imgIn").onchange = async e => { const file = e.target.files[0]; if (!file) return;
+    try { st.photo = await resizeImg(file); show(); } catch(_){ avviso("Questa foto non si riesce ad aprire"); } };
+}
+const thumb = d => d.photo ? `<span class="thumb"><img src="${d.photo}" alt=""></span>` : `<span class="thumb ic-t" style="--c:${d.color}">${icoSvg(d.icon)}</span>`;
 
 /* ---------- navigazione ---------- */
 let view = "home";
@@ -317,13 +364,13 @@ function instRow(d, i, withDebt = true){
 function wid(d){
   if (d.type === "libero"){
     const pct = Math.round(pagato(d) / totale(d) * 100);
-    return `<button class="wid" data-debt="${d.id}" style="--c:${d.color}"><span class="wid-tit">${esc(d.name)}</span>
+    return `<button class="wid" data-debt="${d.id}" style="--c:${d.color}">${thumb(d)}<span class="wid-tit">${esc(d.name)}</span>
       <strong>${pct}<small>%</small></strong><span class="wid-sotto">restituito · senza scadenze</span>
       <span class="mini-barra"><i style="width:${pct}%"></i></span></button>`;
   }
   const L = live(d), paidN = L.filter(i => i.status === "pagata").length, n = nextInst(d), last = L[L.length - 1];
   const late = n && isLate(n);
-  return `<button class="wid" data-debt="${d.id}" style="--c:${d.color}"><span class="wid-tit">${esc(d.name)}</span>
+  return `<button class="wid" data-debt="${d.id}" style="--c:${d.color}">${thumb(d)}<span class="wid-tit">${esc(d.name)}</span>
     <strong>${paidN}<small>/${L.length}</small></strong>
     <span class="wid-sotto">${n ? (late ? `<span style="color:var(--rosso);font-weight:700">da pagare dal ${fmtDb(n.due)}</span>` : `prossima ${fmtDb(n.due)} · ${eur(n.amount)}`) : "finito"}<br>fine ${last ? fmtMs(last.due) : "—"}</span>
     <span class="mini-barra"><i style="width:${L.length ? paidN / L.length * 100 : 0}%"></i></span></button>`;
@@ -466,6 +513,7 @@ function openDebt(id){
       <button class="btn vuoto piccolo" data-act="addInst" data-arg="${d.id}">+ Aggiungi rate al piano</button>
       <h2><span>Già pagate</span><span>${paid.length}</span></h2><div class="lista">${paid.slice().reverse().map(i => instRow(d, i, false)).join("") || `<div class="vuoto-msg">Ancora nessuna</div>`}</div>`;
   }
+  body = (d.photo ? `<div class="banner"><img src="${d.photo}" alt=""></div>` : `<div class="banner ic-b" style="--c:${d.color}">${icoSvg(d.icon)}</div>`) + body;
   body += `${d.notes ? `<div class="carta tenue">${esc(d.notes)}</div>` : ""}<h2><span>Gestione</span></h2><div class="azioni">
     <button class="btn secondario" data-act="editDebt" data-arg="${d.id}">Modifica prestito (nome, importi, rate, date)</button>
     ${d.archived ? `<button class="btn vuoto" data-act="unarchive" data-arg="${d.id}">Riporta tra i prestiti attivi</button>`
@@ -487,6 +535,7 @@ function openDebtForm(edit){
     const colori = COLORI.map(c => `<button type="button" class="col${c === d.color ? " on" : ""}" data-c="${c}" style="background:${c}" aria-label="Colore"></button>`).join("");
     return sheet("Modifica prestito", `<div class="campo"><label>Nome</label><input id="fName" value="${esc(d.name)}"></div>
       <div class="campo"><label>Creditore / canale</label><input id="fCh" value="${esc(d.channel)}"></div>
+      ${pickerHtml(d.icon, d.photo)}
       <div class="campo"><label>Colore</label><div class="colori" id="fCol">${colori}</div></div>
       ${d.type === "libero" ? `<div class="campo"><label>Totale del prestito</label><input type="number" step="0.01" id="fTot" value="${d.total}"></div>
         <span class="tenue">I singoli pagamenti si modificano toccandoli nello storico del prestito.</span>` :
@@ -498,10 +547,10 @@ function openDebtForm(edit){
       <span class="tenue" id="pPrev">Le rate già pagate restano come sono. Per cambiare una sola rata, toccala nell'elenco del prestito.</span>`}
       <div class="campo"><label>Note</label><textarea id="fNotes">${esc(d.notes)}</textarea></div><button class="btn grad" id="fSave">Salva</button>`, f => {
       const q = s => f.querySelector(s);
-      let col = d.color;
+      let col = d.color; const st = {icon: d.icon, photo: d.photo}; bindPicker(f, st);
       f.querySelectorAll(".col").forEach(b => b.onclick = () => { col = b.dataset.c; f.querySelectorAll(".col").forEach(x => x.classList.toggle("on", x === b)); });
       q("#fSave").onclick = () => {
-        d.name = q("#fName").value.trim() || d.name; d.channel = q("#fCh").value.trim(); d.notes = q("#fNotes").value.trim(); d.color = col;
+        d.name = q("#fName").value.trim() || d.name; d.channel = q("#fCh").value.trim(); d.notes = q("#fNotes").value.trim(); d.color = col; d.icon = st.icon; d.photo = st.photo;
         if (d.type === "libero"){ const t = +q("#fTot").value; if (t > 0) d.total = r2(t); }
         else {
           const a = +q("#pAmt").value, n = Math.max(0, parseInt(q("#pN").value) || 0), du = q("#pDue").value, l = q("#pLast").value;
@@ -524,6 +573,7 @@ function openDebtForm(edit){
   sheet("Nuovo prestito", `<div class="segmenti" id="fType"><button aria-pressed="true" data-t="piano">A rate</button><button aria-pressed="false" data-t="libero">Prestito libero</button></div>
     <div class="campo"><label>Nome</label><input id="fName" placeholder="Es. Televisore"></div>
     <div class="campo"><label>Creditore / canale</label><input id="fCh" placeholder="Es. PayPal, Cofidis, Findomestic"></div>
+    ${pickerHtml("soldi", null)}
     <div id="pPiano" class="azioni"><div class="griglia2"><div class="campo"><label>Importo rata</label><input type="number" step="0.01" id="fAmt"></div>
     <div class="campo"><label>Numero di rate</label><input type="number" min="1" id="fCount"></div></div>
     <div class="griglia2"><div class="campo"><label>Prima scadenza</label><input type="date" id="fFirst" value="${todayIso()}"></div>
@@ -534,7 +584,7 @@ function openDebtForm(edit){
     <div class="campo"><label>Già restituito</label><input type="number" step="0.01" id="fDone" value="0"></div></div></div>
     <div class="campo"><label>Note</label><textarea id="fNotes"></textarea></div>
     <button class="btn grad" id="fSave">Salva</button>`, f => {
-    const q = s => f.querySelector(s);
+    const q = s => f.querySelector(s); const st = {icon: "soldi", photo: null}; bindPicker(f, st);
     q("#fType").querySelectorAll("button").forEach(b => b.onclick = () => {
       tipo = b.dataset.t; q("#fType").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
       q("#pPiano").hidden = tipo !== "piano"; q("#pLib").hidden = tipo === "piano"; });
@@ -547,10 +597,10 @@ function openDebtForm(edit){
       if (tipo === "piano"){
         const a = +q("#fAmt").value, c = parseInt(q("#fCount").value), fi = q("#fFirst").value, p = Math.max(0, parseInt(q("#fPaid").value) || 0);
         if (!(a > 0) || !(c > 0) || !fi) return avviso("Compila importo, numero di rate e prima scadenza");
-        nd = debtPiano({name, color, channel: q("#fCh").value.trim(), notes: q("#fNotes").value.trim(), first: fi, count: c, amount: a, lastAmount: q("#fLast").value, paid: Math.min(p, c)});
+        nd = debtPiano({name, color, icon: st.icon, photo: st.photo, channel: q("#fCh").value.trim(), notes: q("#fNotes").value.trim(), first: fi, count: c, amount: a, lastAmount: q("#fLast").value, paid: Math.min(p, c)});
       } else {
         const t = +q("#fTot").value; if (!(t > 0)) return avviso("Scrivi il totale");
-        nd = {id: uid(), type:"libero", name, color, channel: q("#fCh").value.trim(), notes: q("#fNotes").value.trim(), archived:false, created: todayIso(), total: r2(t), payments: []};
+        nd = {id: uid(), type:"libero", name, color, icon: st.icon, photo: st.photo, channel: q("#fCh").value.trim(), notes: q("#fNotes").value.trim(), archived:false, created: todayIso(), total: r2(t), payments: []};
         const done = +q("#fDone").value; if (done > 0) nd.payments.push({id: uid(), date: todayIso(), amount: r2(done), note: "Già restituiti"});
       }
       S.debts.push(nd); save(); go("debiti"); close();
