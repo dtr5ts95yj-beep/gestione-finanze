@@ -200,7 +200,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "12";
+const VERSIONE = "13";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -637,6 +637,7 @@ function openDebtForm(edit){
   if (d){
     const open = live(d).filter(x => x.status !== "pagata");
     const nx = open[0], lastO = open[open.length - 1];
+    const eDay = d.day || (nx && (parse(nx.due).getDate() === new Date(parse(nx.due).getFullYear(), parse(nx.due).getMonth() + 1, 0).getDate() ? 31 : parse(nx.due).getDate())) || 31;
     const base = nx ? nx.amount : "", lastDiff = lastO && nx && lastO.amount !== nx.amount && open.length > 1 ? lastO.amount : "";
     const colori = COLORI.map(c => `<button type="button" class="col${c === d.color ? " on" : ""}" data-c="${c}" style="background:${c}" aria-label="Colore"></button>`).join("");
     return sheet("Modifica prestito", `<div class="campo"><label>Nome</label><input id="fName" value="${esc(d.name)}"></div>
@@ -645,27 +646,31 @@ function openDebtForm(edit){
         <span class="tenue">Il testo che compare negli eventi del Calendario. L'importo viene aggiunto da solo.</span></div>
       ${pickerHtml(d.icon, d.photo)}
       <div class="campo"><label>Colore</label><div class="colori" id="fCol">${colori}</div></div>
-      ${d.endless ? `<h2><span>Rata senza fine</span></h2>
-      <div class="griglia2"><div class="campo"><label>Importo al mese</label><input type="number" step="0.01" id="eAmt" value="${d.amount}"></div>
-      <div class="campo"><label>Giorno del mese</label><select id="eDay"><option value="31">Ultimo giorno</option>${Array.from({length:28},(_,k)=>`<option value="${k+1}"${d.day === k+1 ? " selected" : ""}>${k+1}</option>`).join("")}</select></div></div>
-      <span class="tenue">Cambia le rate non ancora pagate. Quelle pagate restano come sono.</span>` :
-      d.type === "libero" ? `<div class="campo"><label>Totale del prestito</label><input type="number" step="0.01" id="fTot" value="${d.total}"></div>
+      ${d.type === "libero" ? `<div class="campo"><label>Totale del prestito</label><input type="number" step="0.01" id="fTot" value="${d.total}"></div>
         <span class="tenue">I singoli pagamenti si modificano toccandoli nello storico del prestito.</span>` :
-      `<h2><span>Piano delle rate da pagare</span></h2>
+      `<label class="carta interr"><span><b>Senza fine</b><br><span class="tenue">Una rata ogni mese, senza data di fine</span></span><input type="checkbox" id="eTog" ${d.endless ? "checked" : ""}></label>
+      <div id="eBox" ${d.endless ? "" : "hidden"}><h2><span>Rata senza fine</span></h2>
+      <div class="griglia2"><div class="campo"><label>Importo al mese</label><input type="number" step="0.01" id="eAmt" value="${d.amount || base}"></div>
+      <div class="campo"><label>Giorno del mese</label><select id="eDay"><option value="31">Ultimo giorno</option>${Array.from({length:28},(_,k)=>`<option value="${k+1}"${eDay === k+1 ? " selected" : ""}>${k+1}</option>`).join("")}</select></div></div>
+      <span class="tenue">Cambia le rate non ancora pagate. Quelle pagate restano come sono.</span></div>
+      <div id="pBox" ${d.endless ? "hidden" : ""}><h2><span>Piano delle rate da pagare</span></h2>
       <div class="griglia2"><div class="campo"><label>Importo rata</label><input type="number" step="0.01" id="pAmt" value="${base}"></div>
       <div class="campo"><label>Rate da pagare</label><input type="number" min="0" id="pN" value="${open.length}"></div></div>
       <div class="griglia2"><div class="campo"><label>Prossima scadenza</label><input type="date" id="pDue" value="${nx ? nx.due : todayIso()}"></div>
       <div class="campo"><label>Ultima rata diversa</label><input type="number" step="0.01" id="pLast" value="${lastDiff}" placeholder="facoltativa"></div></div>
-      <span class="tenue" id="pPrev">Le rate già pagate restano come sono. Per cambiare una sola rata, toccala nell'elenco del prestito.</span>`}
+      <span class="tenue" id="pPrev">Le rate già pagate restano come sono. Per cambiare una sola rata, toccala nell'elenco del prestito.</span></div>`}
       <div class="campo"><label>Note</label><textarea id="fNotes">${esc(d.notes)}</textarea></div><button class="btn grad" id="fSave">Salva</button>`, f => {
       const q = s => f.querySelector(s);
       let col = d.color; const st = {icon: d.icon, photo: d.photo}; bindPicker(f, st);
       f.querySelectorAll(".col").forEach(b => b.onclick = () => { col = b.dataset.c; f.querySelectorAll(".col").forEach(x => x.classList.toggle("on", x === b)); });
+      if (q("#eTog")) q("#eTog").onchange = () => { q("#eBox").hidden = !q("#eTog").checked; q("#pBox").hidden = q("#eTog").checked; };
       q("#fSave").onclick = () => {
         d.name = q("#fName").value.trim() || d.name; d.channel = q("#fCh").value.trim(); d.notes = q("#fNotes").value.trim(); d.color = col; d.icon = st.icon; d.photo = st.photo; d.calName = q("#fCal").value.trim();
-        if (d.endless){ const a = r2(+q("#eAmt").value), dy = +q("#eDay").value;
+        let wasEndless = false;
+        if (d.type === "piano" && !q("#eTog").checked && d.endless){ d.endless = false; wasEndless = true; }
+        if (d.type === "piano" && q("#eTog").checked){ const a = r2(+q("#eAmt").value), dy = +q("#eDay").value;
           if (!(a > 0)) return avviso("Scrivi l'importo");
-          if (a !== d.amount || dy !== d.day){ d.amount = a; d.day = dy;
+          if (!d.endless || a !== d.amount || dy !== d.day){ d.endless = true; d.amount = a; d.day = dy; if (d.archived){ d.archived = false; d.closedOn = null; }
             const open = d.installments.filter(x => x.status !== "pagata" && !x.skipped); open.forEach(x => delete S.calendar[x.id]);
             const firstOpen = open.length ? open[0].due : todayIso();
             d.installments = d.installments.filter(x => x.status === "pagata" || x.skipped);
@@ -675,7 +680,7 @@ function openDebtForm(edit){
         else if (d.type === "libero"){ const t = +q("#fTot").value; if (t > 0) d.total = r2(t); }
         else {
           const a = +q("#pAmt").value, n = Math.max(0, parseInt(q("#pN").value) || 0), du = q("#pDue").value, l = q("#pLast").value;
-          const changed = n !== open.length || (nx && (a !== nx.amount || du !== nx.due)) || String(l) !== String(lastDiff) || (!nx && n > 0);
+          const changed = wasEndless || n !== open.length || (nx && (a !== nx.amount || du !== nx.due)) || String(l) !== String(lastDiff) || (!nx && n > 0);
           if (changed){
             if (n > 0 && (!(a > 0) || !du)) return avviso("Controlla importo rata e prossima scadenza");
             open.forEach(x => delete S.calendar[x.id]);
