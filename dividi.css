@@ -72,3 +72,7 @@ textarea.dv-input{font-family:ui-monospace,Menlo,monospace;font-size:14px;resize
 .dv-mese-nav .dv-link{font-size:24px;line-height:1;padding:4px 12px}.dv-mese-nav .dv-link:disabled{opacity:.25}
 .dv-verdetto{font-size:14px;color:var(--tenue);padding-top:4px}.dv-verdetto b{color:var(--testo)}
 .dv-gruppi{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.dv-gruppi::-webkit-scrollbar{display:none}.dv-gruppi .chip-g{flex:0 0 auto}
+.dv-mesi{display:flex;flex-direction:column}
+.dv-mese-riga{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border:0;border-top:1px solid var(--linea);background:none;text-align:left;width:100%}
+.dv-mese-riga:first-child{border-top:0}.dv-mese-riga>span{display:flex;flex-direction:column;min-width:0}
+.dv-mese-riga small{font-size:12px;color:var(--tenue)}.dv-mese-riga>b{white-space:nowrap;font-size:16px}

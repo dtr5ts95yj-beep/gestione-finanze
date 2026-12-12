@@ -326,6 +326,7 @@ function lega(root){
   if (fA) fA.onchange = () => { ui.fA = fA.value; ridisegna(); };
 }
 const AZ = {
+  vaiMese: k => { ui.mese = k; ridisegna(); window.scrollTo(0, 0); },
   apriF: id => { ui.g = id; ridisegna(); window.scrollTo(0, 0); },
   apri: id => { ui.g = id; ui.tab = "spese"; ui.fP = ""; ui.fT = "tutto"; ridisegna(); window.scrollTo(0, 0); },
   indietro: () => { ui.g = null; ridisegna(); window.scrollTo(0, 0); },
@@ -659,9 +660,13 @@ function totaliDalReset(g){
   return {...pagatoNel(g, dopo), R};
 }
 function cartaTotale(g){
-  const t = totaliDalReset(g);
-  return `<div class="carta dv-totale"><div class="dv-carico-t"><span>Totale ${t.R ? "dal " + new Date(t.R).toLocaleDateString("it-IT", {day: "numeric", month: "long"}) : "da sempre"}</span>${FAM ? "" : `<button class="dv-link" data-d="azzera">Azzera</button>`}</div>
-    <div class="dv-tot-riga"><span>Spese familiari</span><b>${fc(t.tot)}</b></div>${righePagato(g, t)}</div>`;
+  const t = totaliDalReset(g), R = t.R, dopo = e => !R || (e.ts ? e.ts > R : parse(e.date).getTime() + 864e5 > R);
+  const mesi = [...new Set(spese(g).filter(dopo).map(e => meseDi(e.date)))].sort().reverse();
+  const righe = mesi.map(k => { const x = pagatoNel(g, e => dopo(e) && meseDi(e.date) === k);
+    return `<button type="button" class="dv-mese-riga" data-d="vaiMese" data-a="${k}"><span><b>${nomeMese(k)}</b><small>${g.people.map(p => `${esc(p.name)} ${fc(x.pag[p.id] || 0)}`).join(" · ")}</small></span><b>${fc(x.tot)}</b></button>`; }).join("");
+  return `<div class="carta dv-totale"><div class="dv-carico-t"><span>Totale ${R ? "dal " + new Date(R).toLocaleDateString("it-IT", {day: "numeric", month: "long"}) : "da sempre"}</span>${FAM ? "" : `<button class="dv-link" data-d="azzera">Azzera</button>`}</div>
+    ${righe ? `<div class="dv-mesi">${righe}</div>` : `<span class="tenue">Nessuna spesa.</span>`}
+    <div class="dv-tot-riga"><span>Totale</span><b>${fc(t.tot)}</b></div>${righePagato(g, t)}</div>`;
 }
 function formCarico(){
   const L = A.rate ? A.rate() : [], r = rataCarico();
