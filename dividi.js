@@ -1,6 +1,8 @@
 /* DIVIDI SPESE — modulo di Gestione Rate. Dati solo su questo telefono (IndexedDB). */
 "use strict";
-window.creaDividi = (A, MODO) => { // MODO: "dividi" (solo su questo telefono), "familiari" (nell'app completa), "famiglia" (app di Alessia)
+const BASE_DIVIDI = (document.currentScript && document.currentScript.src) || location.href;
+window.creaDividi = (A, MODO) => {
+const BASE = BASE_DIVIDI; // MODO: "dividi" (solo su questo telefono), "familiari" (nell'app completa), "famiglia" (app di Alessia)
 const esc = A.esc;
 
 /* ---------- utilità ---------- */
@@ -110,6 +112,7 @@ const pronto = (async () => {
   if (FAM && location.hash.includes("SPESE1:")){ const c = leggiCodice(decodeURIComponent(location.hash)); if (c && !D.meta.sync){ D.meta.sync = c; salva(true); } history.replaceState(null, "", location.pathname); }
   if (aggiornaCaricati()) salva(true);
   if (seminaFisse() | generaFisse()) salva();
+  setTimeout(() => { if (D.groups.length) caricaPdf().catch(() => {}); }, 4000);
   ridisegna();
   sincronizza(false);
 })();
@@ -912,11 +915,18 @@ function formRimborso(g, e){
 
 /* ---------- export ---------- */
 const nomeFile = s => (s || "gruppo").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 _-]+/g, "").trim().replace(/\s+/g, "-") || "gruppo";
-async function condividi(blob, nome, tipo){
-  const file = new File([blob], nome, {type: tipo});
-  if (navigator.canShare && navigator.canShare({files: [file]})){ try { await navigator.share({files: [file], title: nome}); return; } catch(e){ if (e.name === "AbortError") return; } }
-  const url = URL.createObjectURL(file), a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+async function condividi(blob, nome, tipo){ // su iPhone la condivisione va fatta con un tocco "fresco": mostro il file pronto con i pulsanti
+  const file = new File([blob], nome, {type: tipo}), url = URL.createObjectURL(file);
+  const puoi = !!(navigator.canShare && navigator.canShare({files: [file]}));
+  A.sheet("File pronto", `<div class="carta"><b>${esc(nome)}</b><span class="tenue">${tipo === "application/pdf" ? "Da Condividi puoi mandarlo su WhatsApp, salvarlo in File o stamparlo (Stampa)." : "Da Condividi puoi mandarlo o salvarlo in File, poi aprirlo con Excel."}</span></div>
+    ${puoi ? `<button class="btn grad" id="xCond">Condividi, salva o stampa</button>` : ""}
+    <button class="btn ${puoi ? "vuoto" : "grad"}" id="xApri">Apri ${tipo === "application/pdf" ? "il PDF" : "il file"}</button>`, f => {
+    if (puoi) f.querySelector("#xCond").onclick = async () => { try { await navigator.share({files: [file], title: nome}); A.close(); } catch(e){ if (e.name !== "AbortError") A.avviso("Non riesco a condividere: usa “Apri”"); } };
+    f.querySelector("#xApri").onclick = () => { const w = window.open(url, "_blank"); if (!w){ const a = document.createElement("a"); a.href = url; a.download = nome; a.target = "_blank"; document.body.appendChild(a); a.click(); a.remove(); } };
+  });
+  setTimeout(() => URL.revokeObjectURL(url), 10 * 60000);
 }
+const LIB_PDF = new URL("lib/jspdf.umd.min.js", BASE).href;
 const csvN = c => (c / 100).toFixed(2).replace(".", ",");
 const csvT = s => { s = String(s ?? ""); return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 function esportaCsv(g){
@@ -933,7 +943,7 @@ function esportaCsv(g){
 }
 function caricaPdf(){
   if (window.jspdf) return Promise.resolve();
-  return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "lib/jspdf.umd.min.js"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+  return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = LIB_PDF; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
 }
 async function esportaPdf(g){
   try { await caricaPdf(); } catch(e){ return A.avviso("Non riesco a preparare il PDF. Riprova con la connessione attiva una volta."); }
