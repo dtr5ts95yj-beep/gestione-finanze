@@ -1,0 +1,520 @@
+/* DIVIDI SPESE — modulo di Gestione Rate. Dati solo su questo telefono (IndexedDB). */
+"use strict";
+(() => {
+const A = window.APP;
+const esc = A.esc;
+
+/* ---------- utilità ---------- */
+const uid = () => Math.random().toString(36).slice(2, 10);
+const pad = n => String(n).padStart(2, "0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const oggi = () => iso(new Date());
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const fmtD = s => { const d = parse(s); return `${d.getDate()} ${MESI[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`; };
+const giorniDa = s => Math.floor((parse(oggi()) - parse(s)) / 864e5);
+function soldi(n, cur){
+  try { return (+n || 0).toLocaleString("it-IT", {style:"currency", currency: cur || "EUR", minimumFractionDigits:2, maximumFractionDigits:2, useGrouping:"always"}); }
+  catch(e){ return (+n || 0).toFixed(2).replace(".", ",") + " " + (cur || "EUR"); }
+}
+const fc = (c, cur) => soldi(c / 100, cur);
+const num = v => { let s = String(v ?? "").trim().replace(/\s|€/g, ""); if (!s) return NaN;
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); const n = Number(s); return isFinite(n) ? n : NaN; };
+const numTxt = n => n === "" || n == null || isNaN(n) ? "" : String(+(+n).toFixed(4)).replace(".", ",");
+const VALUTE = ["EUR","USD","GBP","CHF","CZK","PLN","HUF","HRK","RON","BGN","SEK","NOK","DKK","TRY","JPY","CNY","AUD","CAD","MAD","EGP","THB"];
+const CAT = {
+  cibo:{n:"Cibo", c:"#ffb36b", i:'<path d="M7 2v9M4 2v5a3 3 0 0 0 6 0V2M7 11v11"/><path d="M18 2c-2 0-3.5 2-3.5 6s1.5 5 3.5 5v9"/>'},
+  trasporti:{n:"Trasporti", c:"#7cc4ff", i:'<path d="M5 16l1.5-5h11L19 16"/><rect x="3" y="16" width="18" height="4" rx="1"/><circle cx="7.5" cy="20" r="1.5"/><circle cx="16.5" cy="20" r="1.5"/>'},
+  alloggio:{n:"Alloggio", c:"#b44dff", i:'<path d="M2 19V6M2 15h20v4M22 15v-3a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="11" r="2"/>'},
+  svago:{n:"Svago", c:"#ff6fb5", i:'<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M13 5v2M13 11v2M13 17v2"/>'},
+  altro:{n:"Altro", c:"#6ee7b7", i:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>'}
+};
+const CAT_NO = {n:"Senza categoria", c:"#b9addb", i:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>'};
+const cat = k => CAT[k] || CAT_NO;
+const svg = (p, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24">${p}</svg>`;
+const ICO_RIMB = '<path d="M7 7h13l-4-4M17 17H4l4 4"/>';
+const COL_G = ["#ff6fb5","#b44dff","#7cc4ff","#6ee7b7","#ffb36b","#ffd166","#7c5cff","#ff8a8a","#5eead4","#c9b6ff"];
+const inizialeColore = (s, k) => `<span class="dv-av" style="--c:${COL_G[k % COL_G.length]}">${esc((s || "?").trim().charAt(0).toUpperCase())}</span>`;
+
+/* ---------- archivio (IndexedDB) ---------- */
+const DBN = "dividi-spese", ST = "dati", FALLBACK = "dividi-spese-copia";
+let D = null, dbp = null;
+const vuoto = () => ({v:1, groups:[], meta:{lastBackup:null, firstUse: oggi(), myName:"Io"}});
+function apri(){ if (!dbp) dbp = new Promise((ok, ko) => { const r = indexedDB.open(DBN, 1);
+  r.onupgradeneeded = () => r.result.createObjectStore(ST); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); return dbp; }
+async function leggi(){ const db = await apri(); return new Promise((ok, ko) => { const q = db.transaction(ST).objectStore(ST).get("stato"); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); }); }
+async function scrivi(o){ const db = await apri(); return new Promise((ok, ko) => { const t = db.transaction(ST, "readwrite"); t.objectStore(ST).put(o, "stato"); t.oncomplete = ok; t.onerror = () => ko(t.error); }); }
+function sistema(o){
+  o = o && typeof o === "object" ? o : vuoto();
+  o.groups = Array.isArray(o.groups) ? o.groups : []; o.meta = Object.assign({lastBackup:null, firstUse: oggi(), myName:"Io"}, o.meta || {});
+  o.groups.forEach(g => { g.people ||= []; g.items ||= []; g.currency ||= "EUR"; g.created ||= oggi(); g.archived = !!g.archived; });
+  return o;
+}
+function salva(){
+  const copia = JSON.parse(JSON.stringify(D));
+  scrivi(copia).catch(() => { try { localStorage.setItem(FALLBACK, JSON.stringify(copia)); } catch(e){ A.avviso("Impossibile salvare i dati di Dividi spese"); } });
+}
+const pronto = (async () => {
+  try { D = sistema(await leggi()); }
+  catch(e){ try { D = sistema(JSON.parse(localStorage.getItem(FALLBACK))); } catch(_){ D = vuoto(); } }
+  ridisegna();
+})();
+
+/* ---------- calcoli (tutto in centesimi della valuta del gruppo) ---------- */
+// Divide un totale in centesimi secondo dei pesi. I centesimi che avanzano vanno a chi ha il resto più alto, a pari resto a chi viene prima nell'elenco.
+function ripartisci(tot, pesi){
+  const W = pesi.reduce((a, p) => a + p.w, 0), out = {};
+  if (!(W > 0) || !pesi.length) return out;
+  const base = pesi.map((p, i) => { const ex = tot * p.w / W, f = Math.floor(ex + 1e-9); return {id: p.id, c: f, r: ex - f, i}; });
+  let resto = tot - base.reduce((a, b) => a + b.c, 0);
+  const ord = [...base].sort((a, b) => b.r - a.r || a.i - b.i);
+  for (let k = 0; resto > 0; k = (k + 1) % ord.length){ ord[k].c++; resto--; }
+  base.forEach(b => out[b.id] = (out[b.id] || 0) + b.c);
+  return out;
+}
+const ordine = (g, lista, key) => { const pos = Object.fromEntries(g.people.map((p, i) => [p.id, i])); return [...lista].sort((a, b) => (pos[a[key]] ?? 99) - (pos[b[key]] ?? 99)); };
+function calcola(g, e){
+  if (e.type === "rimborso"){ const c = Math.round(+e.amount * 100); return {tot: c, pag: {[e.from]: c}, quote: {[e.to]: c}}; }
+  const rate = e.currency && e.currency !== g.currency ? +e.rate : 1;
+  const tot = Math.round(+e.amount * rate * 100);
+  const pag = ripartisci(tot, ordine(g, e.payers, "pid").map(p => ({id: p.pid, w: +p.amount})));
+  const parts = ordine(g, e.split.parts, "pid");
+  const quote = ripartisci(tot, parts.map(p => ({id: p.pid, w: e.split.mode === "uguale" ? 1 : +p.v})));
+  return {tot, pag, quote};
+}
+function saldi(g){
+  const b = Object.fromEntries(g.people.map(p => [p.id, 0]));
+  g.items.forEach(e => { const r = calcola(g, e);
+    for (const [k, c] of Object.entries(r.pag)) b[k] = (b[k] || 0) + c;
+    for (const [k, c] of Object.entries(r.quote)) b[k] = (b[k] || 0) - c; });
+  return b;
+}
+// Chi paga chi: prima abbina chi ha esattamente lo stesso importo, poi il debito più grande con il credito più grande.
+function semplifica(g, b){
+  const pos = Object.fromEntries(g.people.map((p, i) => [p.id, i]));
+  const cr = [], db = [];
+  for (const [id, v] of Object.entries(b)){ if (v > 0) cr.push({id, v}); else if (v < 0) db.push({id, v: -v}); }
+  const out = [];
+  for (const d of db){ const c = cr.find(x => x.v > 0 && x.v === d.v); if (c){ out.push({da: d.id, a: c.id, c: d.v}); c.v = 0; d.v = 0; } }
+  const mag = (L) => L.filter(x => x.v > 0).sort((x, y) => y.v - x.v || pos[x.id] - pos[y.id])[0];
+  for (let n = 0; n < 500; n++){ const c = mag(cr), d = mag(db); if (!c || !d) break;
+    const m = Math.min(c.v, d.v); out.push({da: d.id, a: c.id, c: m}); c.v -= m; d.v -= m; }
+  return out;
+}
+const spese = g => g.items.filter(e => e.type !== "rimborso");
+const totaleGruppo = g => spese(g).reduce((a, e) => a + calcola(g, e).tot, 0);
+const io = g => g.people.find(p => p.me);
+const nome = (g, id) => (g.people.find(p => p.id === id) || {name: "?"}).name;
+const collegata = (g, pid) => g.items.some(e => e.type === "rimborso" ? (e.from === pid || e.to === pid) : (e.payers.some(p => p.pid === pid) || e.split.parts.some(p => p.pid === pid)));
+const getG = id => D.groups.find(g => g.id === id);
+const tu = p => esc(p.name) + (p.me && p.name.trim().toLowerCase() !== "io" ? " (io)" : "");
+
+/* ---------- filtri ---------- */
+const ui = {g: null, tab: "spese", fP: "", fT: "tutto", fDa: "", fA: "", arch: false};
+function intervallo(){
+  const t = parse(oggi());
+  if (ui.fT === "mese") return [iso(new Date(t.getFullYear(), t.getMonth(), 1)), iso(new Date(t.getFullYear(), t.getMonth() + 1, 0))];
+  if (ui.fT === "mesePrec") return [iso(new Date(t.getFullYear(), t.getMonth() - 1, 1)), iso(new Date(t.getFullYear(), t.getMonth(), 0))];
+  if (ui.fT === "30") { const d = new Date(t); d.setDate(d.getDate() - 29); return [iso(d), oggi()]; }
+  if (ui.fT === "anno") return [`${t.getFullYear()}-01-01`, `${t.getFullYear()}-12-31`];
+  if (ui.fT === "date") return [ui.fDa || "0000-01-01", ui.fA || "9999-12-31"];
+  return ["0000-01-01", "9999-12-31"];
+}
+function filtrate(g){
+  const [da, a] = intervallo();
+  return g.items.filter(e => e.date >= da && e.date <= a && (!ui.fP ||
+    (e.type === "rimborso" ? (e.from === ui.fP || e.to === ui.fP) : (e.payers.some(p => p.pid === ui.fP) || e.split.parts.some(p => p.pid === ui.fP)))));
+}
+const filtroAttivo = () => ui.fP || ui.fT !== "tutto";
+function barraFiltri(g){
+  return `<div class="dv-filtri">
+    <select id="dvFP" aria-label="Persona"><option value="">Tutte le persone</option>${g.people.map(p => `<option value="${p.id}"${ui.fP === p.id ? " selected" : ""}>${tu(p)}</option>`).join("")}</select>
+    <select id="dvFT" aria-label="Periodo">${[["tutto","Sempre"],["mese","Questo mese"],["mesePrec","Mese scorso"],["30","Ultimi 30 giorni"],["anno","Quest'anno"],["date","Scegli le date"]].map(([v, t]) => `<option value="${v}"${ui.fT === v ? " selected" : ""}>${t}</option>`).join("")}</select></div>
+    ${ui.fT === "date" ? `<div class="griglia2"><div class="campo"><label>Dal</label><input type="date" id="dvFDa" value="${ui.fDa}"></div><div class="campo"><label>Al</label><input type="date" id="dvFA" value="${ui.fA}"></div></div>` : ""}`;
+}
+
+/* ---------- schermate ---------- */
+let EL = null;
+function render(el){
+  EL = el;
+  if (!D){ el.innerHTML = `<div class="riga-titolo"><div><div class="sopra">Spese di gruppo</div><h1>Dividi spese</h1></div></div><div class="vuoto-msg">Carico…</div>`; return; }
+  const g = ui.g && getG(ui.g);
+  if (!g) ui.g = null;
+  el.innerHTML = g ? vGruppo(g) : vElenco();
+  lega(el);
+}
+function ridisegna(){ if (EL && EL.isConnected && A.vista() === "dividi") render(EL); }
+
+function promemoriaBackup(){
+  if (!D.groups.length) return "";
+  const lb = D.meta.lastBackup;
+  if (lb && giorniDa(lb) < 30) return "";
+  return `<div class="carta avviso-carta"><b>${lb ? `Ultimo backup ${giorniDa(lb)} giorni fa` : "Non hai ancora fatto un backup"}</b>
+    <span class="tenue">I dati sono solo su questo telefono. Un backup salva rate e spese di gruppo in un file (es. su iCloud Drive).</span>
+    <button class="btn secondario" data-d="backup">Fai il backup ora</button></div>`;
+}
+function vElenco(){
+  const att = D.groups.filter(g => !g.archived), arc = D.groups.filter(g => g.archived);
+  const riga = (g, k) => { const me = io(g), b = saldi(g), mio = me ? b[me.id] : 0, n = spese(g).length;
+    return `<button class="voce" data-d="apri" data-a="${g.id}">${inizialeColore(g.name, k)}
+      <span class="corpo"><b class="taglia">${esc(g.name)}</b><small>${g.people.length} persone · ${n} ${n === 1 ? "spesa" : "spese"}</small>
+      ${mio > 0 ? `<span class="pill verde">Ricevi ${fc(mio, g.currency)}</span>` : mio < 0 ? `<span class="pill rosso">Devi ${fc(-mio, g.currency)}</span>` : `<span class="pill rosa">In pari</span>`}</span>
+      <span class="imp">${fc(totaleGruppo(g), g.currency)}</span></button>`; };
+  return `<div class="riga-titolo"><div><div class="sopra">Spese di gruppo</div><h1>Dividi spese</h1></div>
+      <button class="btn piccolo" data-d="nuovoGruppo">+ Gruppo</button></div>
+    ${promemoriaBackup()}
+    ${att.length ? `<div class="lista">${att.map(riga).join("")}</div>`
+      : `<div class="carta"><b>Nessun gruppo</b><span class="tenue">Crea un gruppo per un viaggio, una cena o le spese di casa. Aggiungi le persone, poi le spese: l'app calcola chi deve dare quanto a chi.</span>
+        <button class="btn" data-d="nuovoGruppo">Crea il primo gruppo</button></div>`}
+    ${arc.length ? `<button class="btn vuoto piccolo" data-d="arch">${ui.arch ? "Nascondi" : "Mostra"} archiviati (${arc.length})</button>
+      ${ui.arch ? `<div class="lista">${arc.map((g, k) => riga(g, k + att.length)).join("")}</div>` : ""}` : ""}`;
+}
+function vGruppo(g){
+  const me = io(g), b = saldi(g), mio = me ? b[me.id] : 0;
+  const seg = [["spese","Spese"],["saldi","Saldi"],["riep","Riepilogo"]];
+  return `<button class="dv-indietro" data-d="indietro"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Gruppi</button>
+    <div class="riga-titolo"><div style="min-width:0"><div class="sopra">${g.people.length} persone · ${g.currency}${g.archived ? " · archiviato" : ""}</div><h1 class="dv-tit">${esc(g.name)}</h1></div>
+      <button class="btn piccolo vuoto" data-d="impGruppo" aria-label="Impostazioni gruppo">Modifica</button></div>
+    <div class="dv-testa"><div><span>Totale speso</span><b>${fc(totaleGruppo(g), g.currency)}</b></div>
+      <div class="${mio > 0 ? "pos" : mio < 0 ? "neg" : ""}"><span>${me ? "Il mio saldo" : "Saldo"}</span><b>${mio > 0 ? "+" : ""}${fc(mio, g.currency)}</b><small>${mio > 0 ? "devi ricevere" : mio < 0 ? "devi dare" : "in pari"}</small></div></div>
+    <div class="segmenti dv-seg3">${seg.map(([k, t]) => `<button data-d="tab" data-a="${k}" aria-pressed="${ui.tab === k}">${t}</button>`).join("")}</div>
+    ${ui.tab === "saldi" ? tabSaldi(g, b) : ui.tab === "riep" ? tabRiep(g) : tabSpese(g)}
+    <div style="height:64px" aria-hidden="true"></div>
+    <button class="dv-fab" data-d="nuovaSpesa" aria-label="Aggiungi spesa"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`;
+}
+function rigaVoce(g, e){
+  const r = calcola(g, e);
+  if (e.type === "rimborso") return `<button class="voce dv-rimb" data-d="apriVoce" data-a="${e.id}"><span class="dv-cat" style="--c:#ffd166">${svg(ICO_RIMB)}</span>
+    <span class="corpo"><b class="taglia">${esc(nome(g, e.from))} ha dato a ${esc(nome(g, e.to))}</b><small>Rimborso${e.note ? " · " + esc(e.note) : ""}</small></span>
+    <span class="imp">${fc(r.tot, g.currency)}</span></button>`;
+  const me = io(g), mia = me ? r.quote[me.id] || 0 : 0, c = cat(e.cat);
+  const chi = Object.keys(r.pag).length > 1 ? `${Object.keys(r.pag).length} persone` : esc(nome(g, e.payers[0] && e.payers[0].pid));
+  const estera = e.currency && e.currency !== g.currency ? ` · ${soldi(+e.amount, e.currency)}` : "";
+  return `<button class="voce" data-d="apriVoce" data-a="${e.id}"><span class="dv-cat" style="--c:${c.c}">${svg(c.i)}</span>
+    <span class="corpo"><b class="taglia">${esc(e.desc)}</b><small>Pagato da ${chi}${estera}</small>${mia ? `<small>La mia parte ${fc(mia, g.currency)}</small>` : ""}</span>
+    <span class="imp">${fc(r.tot, g.currency)}</span></button>`;
+}
+function tabSpese(g){
+  const L = filtrate(g).sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
+  const gruppi = []; L.forEach(e => { const u = gruppi[gruppi.length - 1]; if (u && u.d === e.date) u.l.push(e); else gruppi.push({d: e.date, l: [e]}); });
+  return `${g.items.length ? barraFiltri(g) : ""}
+    <div class="affianca"><button class="btn secondario piccolo" data-d="nuovaSpesa">+ Spesa</button><button class="btn vuoto piccolo" data-d="nuovoRimb">+ Rimborso</button></div>
+    ${!g.people.length ? `<div class="carta"><b>Aggiungi le persone</b><span class="tenue">Prima di inserire le spese, aggiungi chi fa parte del gruppo.</span><button class="btn" data-d="impGruppo">Aggiungi persone</button></div>` : ""}
+    ${gruppi.length ? gruppi.map(x => `<h2><span>${fmtD(x.d)}</span></h2><div class="lista">${x.l.map(e => rigaVoce(g, e)).join("")}</div>`).join("")
+      : `<div class="vuoto-msg">${g.items.length ? "Nessun movimento con questi filtri" : "Nessuna spesa. Tocca + per aggiungere la prima."}</div>`}`;
+}
+function tabSaldi(g, b){
+  const pag = semplifica(g, b);
+  const riga = p => { const v = b[p.id] || 0;
+    return `<div class="voce">${inizialeColore(p.name, g.people.indexOf(p))}<span class="corpo"><b class="taglia">${tu(p)}</b>
+      <small>${v > 0 ? "deve ricevere" : v < 0 ? "deve dare" : "in pari"}</small></span>
+      <span class="imp ${v > 0 ? "dv-pos" : v < 0 ? "dv-neg" : ""}">${v > 0 ? "+" : ""}${fc(v, g.currency)}</span></div>`; };
+  return `<h2><span>Saldi</span></h2><div class="lista">${g.people.map(riga).join("") || `<div class="vuoto-msg">Nessuna persona</div>`}</div>
+    <h2><span>Chi paga chi</span><span>${pag.length ? pag.length + (pag.length === 1 ? " passaggio" : " passaggi") : ""}</span></h2>
+    ${pag.length ? `<div class="lista">${pag.map((x, k) => `<div class="voce"><span class="corpo"><b>${esc(nome(g, x.da))} → ${esc(nome(g, x.a))}</b><small>${fc(x.c, g.currency)}</small></span>
+        <button class="btn verde piccolo" data-d="fatto" data-a="${k}">Fatto</button></div>`).join("")}</div>
+      <span class="tenue">Tocca “Fatto” quando il pagamento è avvenuto: viene registrato come rimborso. I saldi contano tutte le spese, senza filtri.</span>`
+      : `<div class="carta"><b>Tutti in pari 🎉</b><span class="tenue">Nessuno deve niente a nessuno.</span></div>`}`;
+}
+function tabRiep(g){
+  const L = filtrate(g), S = L.filter(e => e.type !== "rimborso");
+  const pagato = {}, quota = {}, perCat = {}; let tot = 0;
+  S.forEach(e => { const r = calcola(g, e); tot += r.tot; perCat[e.cat || ""] = (perCat[e.cat || ""] || 0) + r.tot;
+    for (const [k, c] of Object.entries(r.pag)) pagato[k] = (pagato[k] || 0) + c;
+    for (const [k, c] of Object.entries(r.quote)) quota[k] = (quota[k] || 0) + c; });
+  const cats = Object.entries(perCat).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...cats.map(c => c[1]));
+  const persone = ui.fP ? g.people.filter(p => p.id === ui.fP) : g.people;
+  return `${barraFiltri(g)}
+    <div class="tre"><div><span>Totale speso</span><strong>${fc(tot, g.currency)}</strong></div><div><span>Spese</span><strong>${S.length}</strong></div>
+      <div><span>Media</span><strong>${fc(S.length ? Math.round(tot / S.length) : 0, g.currency)}</strong></div></div>
+    ${ui.fP ? `<span class="tenue">Contano solo le spese in cui c'è ${esc(nome(g, ui.fP))}.</span>` : ""}
+    <h2><span>Per persona</span><span>pagato · quota</span></h2>
+    <div class="lista">${persone.map(p => `<div class="voce">${inizialeColore(p.name, g.people.indexOf(p))}<span class="corpo"><b class="taglia">${tu(p)}</b>
+      <small>Ha pagato ${fc(pagato[p.id] || 0, g.currency)}</small></span><span class="imp">${fc(quota[p.id] || 0, g.currency)}</span></div>`).join("") || `<div class="vuoto-msg">Nessuna persona</div>`}</div>
+    <h2><span>Per categoria</span></h2>
+    ${cats.length ? `<div class="carta dv-barre">${cats.map(([k, c]) => { const x = cat(k);
+      return `<div class="dv-bar"><div class="dv-bar-t"><span><i style="background:${x.c}"></i>${x.n}</span><b>${fc(c, g.currency)}</b></div>
+        <div class="dv-bar-b"><div style="width:${Math.max(2, c / max * 100)}%;background:${x.c}"></div></div><small>${tot ? Math.round(c / tot * 100) : 0}%</small></div>`; }).join("")}</div>`
+      : `<div class="vuoto-msg">Nessuna spesa${filtroAttivo() ? " con questi filtri" : ""}</div>`}
+    <div class="affianca"><button class="btn secondario piccolo" data-d="pdf">Esporta PDF</button><button class="btn vuoto piccolo" data-d="csv">Esporta CSV</button></div>`;
+}
+
+/* ---------- azioni ---------- */
+function lega(root){
+  root.querySelectorAll("[data-d]").forEach(b => b.onclick = e => { e.stopPropagation(); AZ[b.dataset.d] && AZ[b.dataset.d](b.dataset.a); });
+  const fP = root.querySelector("#dvFP"), fT = root.querySelector("#dvFT"), fDa = root.querySelector("#dvFDa"), fA = root.querySelector("#dvFA");
+  if (fP) fP.onchange = () => { ui.fP = fP.value; ridisegna(); };
+  if (fT) fT.onchange = () => { ui.fT = fT.value; ridisegna(); };
+  if (fDa) fDa.onchange = () => { ui.fDa = fDa.value; ridisegna(); };
+  if (fA) fA.onchange = () => { ui.fA = fA.value; ridisegna(); };
+}
+const AZ = {
+  apri: id => { ui.g = id; ui.tab = "spese"; ui.fP = ""; ui.fT = "tutto"; ridisegna(); window.scrollTo(0, 0); },
+  indietro: () => { ui.g = null; ridisegna(); window.scrollTo(0, 0); },
+  tab: t => { ui.tab = t; ridisegna(); },
+  arch: () => { ui.arch = !ui.arch; ridisegna(); },
+  backup: () => A.backup(),
+  nuovoGruppo: () => formGruppo(),
+  impGruppo: () => formGruppo(getG(ui.g)),
+  nuovaSpesa: () => { const g = getG(ui.g); if (!g.people.length) return formGruppo(g); formSpesa(g); },
+  nuovoRimb: () => { const g = getG(ui.g); if (g.people.length < 2) return A.avviso("Servono almeno due persone nel gruppo"); formRimborso(g); },
+  apriVoce: id => { const g = getG(ui.g), e = g.items.find(x => x.id === id); if (!e) return; e.type === "rimborso" ? formRimborso(g, e) : formSpesa(g, e); },
+  fatto: k => { const g = getG(ui.g), x = semplifica(g, saldi(g))[+k]; if (!x) return;
+    if (!A.ask(`Segno che ${nome(g, x.da)} ha dato ${fc(x.c, g.currency)} a ${nome(g, x.a)}?`)) return;
+    g.items.push({id: uid(), type:"rimborso", from: x.da, to: x.a, amount: x.c / 100, date: oggi(), note:"Pagamento suggerito", ts: Date.now()});
+    salva(); ridisegna(); A.avviso("Rimborso registrato ✓"); },
+  pdf: () => esportaPdf(getG(ui.g)),
+  csv: () => esportaCsv(getG(ui.g))
+};
+
+/* ---------- foglio: gruppo e persone ---------- */
+const opzValute = sel => VALUTE.concat(VALUTE.includes(sel) ? [] : [sel]).map(v => `<option${v === sel ? " selected" : ""}>${v}</option>`).join("");
+function formGruppo(g){
+  const nuovo = !g;
+  const pers = g ? g.people.map(p => ({...p})) : [{id: uid(), name: D.meta.myName || "Io", me: true}];
+  const haSpese = g && g.items.length > 0;
+  const html = () => `<div class="campo"><label>Nome del gruppo</label><input id="gNome" maxlength="60" placeholder="es. Weekend al Garda" value="${esc(g ? g.name : "")}"></div>
+    <div class="campo"><label>Valuta del gruppo</label><select id="gVal" ${haSpese ? "disabled" : ""}>${opzValute(g ? g.currency : "EUR")}</select>
+      ${haSpese ? `<span class="tenue">Non si cambia quando ci sono già spese. Le spese in altre valute le inserisci con il loro cambio.</span>` : ""}</div>
+    <h2><span>Persone</span><span>tocca ● per dire chi sei tu</span></h2>
+    <div class="lista" id="gPers">${pers.map((p, k) => `<div class="voce dv-pers"><button type="button" class="dv-io${p.me ? " on" : ""}" data-k="${k}" aria-label="Sono io">${p.me ? "io" : ""}</button>
+      <input value="${esc(p.name)}" data-n="${k}" maxlength="40" placeholder="Nome">
+      ${g && collegata(g, p.id) ? `<span class="tenue dv-lock" title="Ha spese collegate">🔒</span>` : `<button type="button" class="dv-x" data-x="${k}" aria-label="Togli">✕</button>`}</div>`).join("")}</div>
+    <div class="affianca"><input id="gNuova" class="dv-input" placeholder="Nome di una persona" maxlength="40"><button type="button" class="btn secondario piccolo" id="gAdd" style="flex:0 0 auto">Aggiungi</button></div>
+    ${g ? `<span class="tenue">Chi ha spese o rimborsi collegati non si può togliere (🔒): puoi solo cambiargli il nome.</span>` : ""}
+    <button class="btn grad" id="gSalva">${nuovo ? "Crea il gruppo" : "Salva"}</button>
+    ${g ? `<h2><span>Esporta</span></h2><div class="affianca"><button class="btn secondario" id="gPdf">PDF</button><button class="btn vuoto" id="gCsv">CSV / Excel</button></div>
+      <h2><span>Gruppo</span></h2><button class="btn vuoto" id="gArch">${g.archived ? "Riporta tra i gruppi attivi" : "Archivia il gruppo"}</button>
+      <button class="btn pericolo" id="gDel">Elimina il gruppo</button>` : ""}`;
+  const leggiNomi = f => f.querySelectorAll("[data-n]").forEach(i => pers[+i.dataset.n].name = i.value);
+  const disegna = () => { A.sheet(nuovo ? "Nuovo gruppo" : "Modifica gruppo", html(), f => {
+    f.querySelectorAll(".dv-io").forEach(b => b.onclick = () => { leggiNomi(f); pers.forEach((p, k) => p.me = k === +b.dataset.k); salvaTemp(f); disegna(); });
+    f.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { leggiNomi(f); const k = +b.dataset.x; const era = pers[k].me; pers.splice(k, 1); if (era && pers[0]) pers[0].me = true; salvaTemp(f); disegna(); });
+    const add = () => { leggiNomi(f); const v = f.querySelector("#gNuova").value.trim(); if (!v) return;
+      if (pers.some(p => p.name.trim().toLowerCase() === v.toLowerCase())) return A.avviso("C'è già una persona con questo nome");
+      pers.push({id: uid(), name: v, me: !pers.length}); salvaTemp(f); disegna(); setTimeout(() => { const i = document.querySelector("#gNuova"); i && i.focus(); }, 50); };
+    f.querySelector("#gAdd").onclick = add; f.querySelector("#gNuova").onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); add(); } };
+    f.querySelector("#gSalva").onclick = () => { leggiNomi(f);
+      const n = f.querySelector("#gNome").value.trim(); if (!n) return A.avviso("Scrivi il nome del gruppo");
+      const nomi = pers.map(p => p.name.trim()); if (nomi.some(x => !x)) return A.avviso("Ogni persona deve avere un nome");
+      if (new Set(nomi.map(x => x.toLowerCase())).size !== nomi.length) return A.avviso("Due persone hanno lo stesso nome");
+      if (!pers.length) return A.avviso("Aggiungi almeno una persona");
+      if (!pers.some(p => p.me)) pers[0].me = true;
+      pers.forEach(p => p.name = p.name.trim());
+      const me = pers.find(p => p.me); if (me) D.meta.myName = me.name;
+      if (nuovo){ const ng = {id: uid(), name: n, currency: f.querySelector("#gVal").value, created: oggi(), archived:false, people: pers, items: []};
+        D.groups.unshift(ng); ui.g = ng.id; ui.tab = "spese"; ui.fP = ""; ui.fT = "tutto"; }
+      else { g.name = n; if (!haSpese) g.currency = f.querySelector("#gVal").value;
+        const tolte = g.people.filter(p => !pers.some(q => q.id === p.id));
+        if (tolte.some(p => collegata(g, p.id))) return A.avviso("Una persona tolta ha spese collegate");
+        g.people = pers; if (ui.fP && !pers.some(p => p.id === ui.fP)) ui.fP = ""; }
+      salva(); A.close(); ridisegna(); A.avviso(nuovo ? "Gruppo creato ✓" : "Salvato ✓"); };
+    if (g){
+      f.querySelector("#gPdf").onclick = () => esportaPdf(g);
+      f.querySelector("#gCsv").onclick = () => esportaCsv(g);
+      f.querySelector("#gArch").onclick = () => { g.archived = !g.archived; salva(); A.close(); if (g.archived) ui.g = null; ridisegna(); A.avviso(g.archived ? "Gruppo archiviato" : "Gruppo riportato tra gli attivi"); };
+      f.querySelector("#gDel").onclick = () => { if (!A.ask(`Elimino il gruppo “${g.name}” con tutte le sue spese? Non si può annullare.`)) return;
+        D.groups = D.groups.filter(x => x.id !== g.id); ui.g = null; salva(); A.close(); ridisegna(); A.avviso("Gruppo eliminato"); };
+    }
+    if (tmp.nome != null) f.querySelector("#gNome").value = tmp.nome;
+    if (tmp.val && !haSpese) f.querySelector("#gVal").value = tmp.val;
+  }); };
+  const tmp = {}; const salvaTemp = f => { tmp.nome = f.querySelector("#gNome").value; tmp.val = f.querySelector("#gVal").value; };
+  disegna();
+}
+
+/* ---------- foglio: spesa ---------- */
+function formSpesa(g, e){
+  const nuova = !e, me = io(g) || g.people[0];
+  const st = e ? JSON.parse(JSON.stringify(e)) : {id: uid(), type:"spesa", desc:"", amount:"", currency: g.currency, rate:"", date: oggi(), cat:"",
+    payers:[{pid: me.id, amount: ""}], split:{mode:"uguale", parts: g.people.map(p => ({pid: p.id, v: ""}))}};
+  let multi = st.payers.length > 1;
+  const sel = Object.fromEntries(st.split.parts.map(p => [p.pid, p.v]));
+  const pagMap = Object.fromEntries(st.payers.map(p => [p.pid, p.amount]));
+  const singolo = st.payers[0] ? st.payers[0].pid : me.id;
+  const modi = [["uguale","Uguale"],["esatti","Importi"],["percentuali","%"],["quote","Quote"]];
+  const body = `<div class="dv-form" id="sForm"><div class="campo"><label>Descrizione</label><input id="sDesc" maxlength="80" placeholder="es. Cena al ristorante" value="${esc(st.desc)}"></div>
+    <div class="griglia2"><div class="campo"><label>Importo</label><input id="sImp" inputmode="decimal" placeholder="0,00" value="${numTxt(st.amount)}"></div>
+      <div class="campo"><label>Valuta</label><select id="sVal">${opzValute(st.currency || g.currency)}</select></div></div>
+    <div class="campo" id="sCambioBox" hidden><label id="sCambioLab"></label><input id="sCambio" inputmode="decimal" placeholder="es. 0,92" value="${numTxt(st.rate)}"><span class="tenue" id="sConv"></span></div>
+    <div class="campo"><label>Data</label><input type="date" id="sData" value="${st.date}"></div>
+    <div class="campo"><label>Categoria</label><div class="dv-chips" id="sCat">${[["", "Nessuna"]].concat(Object.entries(CAT).map(([k, v]) => [k, v.n])).map(([k, t]) => `<button type="button" class="chip-g${(st.cat || "") === k ? " on" : ""}" data-c="${k}">${t}</button>`).join("")}</div></div>
+    <h2><span>Chi ha pagato</span></h2>
+    <div class="segmenti"><button type="button" data-m="1" aria-pressed="${!multi}">Una persona</button><button type="button" data-m="2" aria-pressed="${multi}">Più persone</button></div>
+    <div id="pUno" ${multi ? "hidden" : ""}><select id="sPag" class="dv-input">${g.people.map(p => `<option value="${p.id}"${p.id === singolo ? " selected" : ""}>${tu(p)}</option>`).join("")}</select></div>
+    <div id="pPiu" ${multi ? "" : "hidden"}><div class="lista">${g.people.map(p => `<div class="voce dv-riga"><span class="corpo"><b class="taglia">${esc(p.name)}</b></span>
+      <input class="dv-num" data-pp="${p.id}" inputmode="decimal" placeholder="0,00" value="${numTxt(pagMap[p.id])}"></div>`).join("")}</div><div class="dv-stato" id="pStato"></div></div>
+    <h2><span>Per chi</span><span><button type="button" class="dv-link" id="sTutti">Tutti</button> · <button type="button" class="dv-link" id="sNessuno">Nessuno</button></span></h2>
+    <div class="segmenti dv-seg4">${modi.map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${st.split.mode === k}">${t}</button>`).join("")}</div>
+    <div class="lista">${g.people.map(p => `<label class="voce dv-riga"><input type="checkbox" class="dv-chk" data-ck="${p.id}" ${p.id in sel ? "checked" : ""}>
+      <span class="corpo"><b class="taglia">${esc(p.name)}</b><small data-qt="${p.id}"></small></span>
+      <input class="dv-num" data-sv="${p.id}" inputmode="decimal" value="${numTxt(sel[p.id])}"></label>`).join("")}</div>
+    <div class="dv-stato" id="sStato"></div>
+    <button class="btn grad" id="sSalva">${nuova ? "Aggiungi la spesa" : "Salva"}</button>
+    ${nuova ? "" : `<button class="btn pericolo" id="sDel">Elimina la spesa</button>`}</div>`;
+  A.sheet(nuova ? "Nuova spesa" : "Modifica spesa", body, f => {
+    const q = s => f.querySelector(s), qa = s => [...f.querySelectorAll(s)];
+    let modo = st.split.mode, catSel = st.cat || "";
+    const leggi = () => {
+      const amount = num(q("#sImp").value), cur = q("#sVal").value, rate = cur === g.currency ? 1 : num(q("#sCambio").value);
+      const payers = multi ? qa("[data-pp]").map(i => ({pid: i.dataset.pp, amount: num(i.value)})).filter(p => p.amount > 0) : [{pid: q("#sPag").value, amount}];
+      const parts = qa("[data-ck]").filter(c => c.checked).map(c => ({pid: c.dataset.ck, v: modo === "uguale" ? "" : num(q(`[data-sv="${c.dataset.ck}"]`).value)}));
+      return {amount, cur, rate, payers, parts};
+    };
+    const controlla = () => {
+      const x = leggi(), err = [];
+      const cambioOk = x.cur === g.currency || x.rate > 0;
+      q("#sCambioBox").hidden = x.cur === g.currency;
+      q("#sCambioLab").textContent = `Cambio: 1 ${x.cur} = quanti ${g.currency}?`;
+      q("#sConv").textContent = x.cur !== g.currency && x.amount > 0 && x.rate > 0 ? `${soldi(x.amount, x.cur)} = ${soldi(x.amount * x.rate, g.currency)}` : "";
+      if (!(x.amount > 0)) err.push("Scrivi l'importo");
+      if (!cambioOk) err.push("Scrivi il cambio");
+      // pagato
+      const pc = q("#pStato");
+      if (multi){ const s = x.payers.reduce((a, p) => a + p.amount, 0), d = Math.round((x.amount - s) * 100);
+        pc.className = "dv-stato " + (x.amount > 0 && d === 0 ? "ok" : "ko");
+        pc.textContent = !(x.amount > 0) ? "" : d === 0 ? "Pagato: i conti tornano ✓" : d > 0 ? `Mancano ${soldi(d / 100, x.cur)} da assegnare` : `Ci sono ${soldi(-d / 100, x.cur)} in più`;
+        if (d !== 0) err.push("Controlla chi ha pagato"); if (!x.payers.length) err.push("Indica chi ha pagato"); }
+      // divisione
+      qa("[data-sv]").forEach(i => { const on = q(`[data-ck="${i.dataset.sv}"]`).checked; i.hidden = modo === "uguale"; i.disabled = !on;
+        i.placeholder = modo === "esatti" ? "0,00" : modo === "percentuali" ? "%" : "quote"; });
+      const sc = q("#sStato"); let ok = true, msg = "";
+      if (!x.parts.length){ ok = false; msg = "Scegli almeno una persona"; }
+      else if (modo === "esatti"){ const s = x.parts.reduce((a, p) => a + (p.v > 0 ? p.v : 0), 0), d = Math.round((x.amount - s) * 100);
+        ok = x.amount > 0 && d === 0 && x.parts.every(p => p.v >= 0 && !isNaN(p.v)); msg = !(x.amount > 0) ? "" : d === 0 ? "Gli importi tornano ✓" : d > 0 ? `Mancano ${soldi(d / 100, x.cur)}` : `Ci sono ${soldi(-d / 100, x.cur)} in più`; }
+      else if (modo === "percentuali"){ const s = x.parts.reduce((a, p) => a + (p.v > 0 ? p.v : 0), 0);
+        ok = Math.abs(s - 100) < 0.001 && x.parts.every(p => p.v >= 0 && !isNaN(p.v)); msg = ok ? "Le percentuali fanno 100% ✓" : `Le percentuali fanno ${numTxt(+s.toFixed(2))}%, devono fare 100%`; }
+      else if (modo === "quote"){ ok = x.parts.every(p => p.v > 0); msg = ok ? `${numTxt(x.parts.reduce((a, p) => a + p.v, 0))} quote in tutto ✓` : "Ogni persona scelta deve avere almeno una quota (es. 1)"; }
+      else msg = `Diviso in ${x.parts.length} ${x.parts.length === 1 ? "parte" : "parti uguali"} ✓`;
+      if (!ok) err.push("Controlla la divisione");
+      sc.className = "dv-stato " + (ok ? "ok" : "ko"); sc.textContent = msg;
+      // anteprima quote
+      qa("[data-qt]").forEach(s => s.textContent = "");
+      if (ok && x.amount > 0 && cambioOk){
+        const prova = {type:"spesa", amount: x.amount, currency: x.cur, rate: x.rate, payers: [{pid: x.parts[0].pid, amount: 1}], split: {mode: modo, parts: x.parts}};
+        const r = calcola(g, prova); for (const [k, c] of Object.entries(r.quote)){ const s = q(`[data-qt="${k}"]`); if (s) s.textContent = fc(c, g.currency); }
+      }
+      return {x, err};
+    };
+    const fm = q("#sForm"); fm.addEventListener("input", controlla); fm.addEventListener("change", controlla);
+    qa("[data-m]").forEach(b => b.onclick = () => { multi = b.dataset.m === "2"; qa("[data-m]").forEach(x => x.setAttribute("aria-pressed", x === b));
+      q("#pUno").hidden = multi; q("#pPiu").hidden = !multi;
+      if (multi && !qa("[data-pp]").some(i => i.value)){ const i = q(`[data-pp="${q("#sPag").value}"]`); if (i) i.value = q("#sImp").value; }
+      controlla(); });
+    qa("[data-s]").forEach(b => b.onclick = () => { modo = b.dataset.s; qa("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b));
+      if (modo === "quote") qa("[data-sv]").forEach(i => { if (!i.value) i.value = "1"; });
+      controlla(); });
+    qa("[data-c]").forEach(b => b.onclick = () => { catSel = b.dataset.c; qa("[data-c]").forEach(x => x.classList.toggle("on", x === b)); });
+    q("#sTutti").onclick = () => { qa("[data-ck]").forEach(c => c.checked = true); controlla(); };
+    q("#sNessuno").onclick = () => { qa("[data-ck]").forEach(c => c.checked = false); controlla(); };
+    q("#sSalva").onclick = () => {
+      const desc = q("#sDesc").value.trim(); if (!desc) return A.avviso("Scrivi una descrizione");
+      const {x, err} = controlla(); if (err.length) return A.avviso(err[0]);
+      const data = q("#sData").value || oggi();
+      const out = {id: st.id, type:"spesa", desc, amount: x.amount, currency: x.cur, rate: x.cur === g.currency ? 1 : x.rate, date: data, cat: catSel,
+        payers: x.payers.map(p => ({pid: p.pid, amount: p.amount})), split: {mode: modo, parts: x.parts.map(p => ({pid: p.pid, v: modo === "uguale" ? 1 : p.v}))}, ts: st.ts || Date.now()};
+      const k = g.items.findIndex(i => i.id === st.id); if (k >= 0) g.items[k] = out; else g.items.push(out);
+      salva(); A.close(); ridisegna(); A.avviso(nuova ? "Spesa aggiunta ✓" : "Spesa salvata ✓"); };
+    if (!nuova) q("#sDel").onclick = () => { if (!A.ask(`Elimino la spesa “${st.desc}”?`)) return;
+      g.items = g.items.filter(i => i.id !== st.id); salva(); A.close(); ridisegna(); A.avviso("Spesa eliminata"); };
+    controlla();
+    if (nuova) setTimeout(() => { const i = q("#sDesc"); try { i.focus({preventScroll: true}); } catch(_){} }, 300);
+  });
+}
+
+/* ---------- foglio: rimborso ---------- */
+function formRimborso(g, e){
+  const nuovo = !e, me = io(g) || g.people[0];
+  const st = e || {from: me.id, to: (g.people.find(p => p.id !== me.id) || me).id, amount: "", date: oggi(), note: ""};
+  const opz = s => g.people.map(p => `<option value="${p.id}"${p.id === s ? " selected" : ""}>${tu(p)}</option>`).join("");
+  A.sheet(nuovo ? "Nuovo rimborso" : "Modifica rimborso", `<span class="tenue">Soldi dati da una persona a un'altra per pareggiare i conti.</span>
+    <div class="griglia2"><div class="campo"><label>Chi ha dato</label><select id="rDa">${opz(st.from)}</select></div><div class="campo"><label>A chi</label><select id="rA">${opz(st.to)}</select></div></div>
+    <div class="griglia2"><div class="campo"><label>Importo (${g.currency})</label><input id="rImp" inputmode="decimal" placeholder="0,00" value="${numTxt(st.amount)}"></div>
+      <div class="campo"><label>Data</label><input type="date" id="rData" value="${st.date}"></div></div>
+    <div class="campo"><label>Nota (facoltativa)</label><input id="rNota" maxlength="80" value="${esc(st.note || "")}"></div>
+    <button class="btn grad" id="rSalva">${nuovo ? "Registra il rimborso" : "Salva"}</button>${nuovo ? "" : `<button class="btn pericolo" id="rDel">Elimina il rimborso</button>`}`, f => {
+    const q = s => f.querySelector(s);
+    q("#rSalva").onclick = () => { const a = num(q("#rImp").value), da = q("#rDa").value, to = q("#rA").value;
+      if (da === to) return A.avviso("Scegli due persone diverse"); if (!(a > 0)) return A.avviso("Scrivi l'importo");
+      const out = {id: e ? e.id : uid(), type:"rimborso", from: da, to, amount: Math.round(a * 100) / 100, date: q("#rData").value || oggi(), note: q("#rNota").value.trim(), ts: e && e.ts || Date.now()};
+      const k = g.items.findIndex(i => i.id === out.id); if (k >= 0) g.items[k] = out; else g.items.push(out);
+      salva(); A.close(); ridisegna(); A.avviso("Rimborso salvato ✓"); };
+    if (!nuovo) q("#rDel").onclick = () => { if (!A.ask("Elimino questo rimborso?")) return; g.items = g.items.filter(i => i.id !== e.id); salva(); A.close(); ridisegna(); A.avviso("Rimborso eliminato"); };
+  });
+}
+
+/* ---------- export ---------- */
+const nomeFile = s => (s || "gruppo").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 _-]+/g, "").trim().replace(/\s+/g, "-") || "gruppo";
+async function condividi(blob, nome, tipo){
+  const file = new File([blob], nome, {type: tipo});
+  if (navigator.canShare && navigator.canShare({files: [file]})){ try { await navigator.share({files: [file], title: nome}); return; } catch(e){ if (e.name === "AbortError") return; } }
+  const url = URL.createObjectURL(file), a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+const csvN = c => (c / 100).toFixed(2).replace(".", ",");
+const csvT = s => { s = String(s ?? ""); return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function esportaCsv(g){
+  const P = g.people, righe = [];
+  righe.push(["Data","Tipo","Descrizione","Categoria","Importo","Valuta","Cambio",`Importo ${g.currency}`,"Pagato da",...P.map(p => "Quota " + p.name)]);
+  [...g.items].sort((a, b) => a.date.localeCompare(b.date)).forEach(e => { const r = calcola(g, e);
+    if (e.type === "rimborso") righe.push([e.date, "Rimborso", `${nome(g, e.from)} ha dato a ${nome(g, e.to)}${e.note ? " (" + e.note + ")" : ""}`, "", (+e.amount).toFixed(2).replace(".", ","), g.currency, "1", csvN(r.tot), nome(g, e.from), ...P.map(() => "")]);
+    else righe.push([e.date, "Spesa", e.desc, e.cat ? cat(e.cat).n : "", (+e.amount).toFixed(2).replace(".", ","), e.currency || g.currency, String(e.rate || 1).replace(".", ","), csvN(r.tot),
+      Object.entries(r.pag).map(([k, c]) => `${nome(g, k)} ${csvN(c)}`).join(" + "), ...P.map(p => r.quote[p.id] ? csvN(r.quote[p.id]) : "")]); });
+  const b = saldi(g); righe.push([]); righe.push(["Saldi"]); P.forEach(p => righe.push([p.name, csvN(b[p.id] || 0)]));
+  righe.push([]); righe.push(["Chi paga chi"]); semplifica(g, b).forEach(x => righe.push([nome(g, x.da), "paga a", nome(g, x.a), csvN(x.c)]));
+  const txt = "﻿" + righe.map(r => r.map(csvT).join(";")).join("\r\n");
+  condividi(new Blob([txt], {type: "text/csv;charset=utf-8"}), `${nomeFile(g.name)}-${oggi()}.csv`, "text/csv");
+}
+function caricaPdf(){
+  if (window.jspdf) return Promise.resolve();
+  return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "lib/jspdf.umd.min.js"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+}
+async function esportaPdf(g){
+  try { await caricaPdf(); } catch(e){ return A.avviso("Non riesco a preparare il PDF. Riprova con la connessione attiva una volta."); }
+  const {jsPDF} = window.jspdf, doc = new jsPDF({unit: "mm", format: "a4"});
+  const T = s => String(s ?? "").replace(/[  ]/g, " ").replace(/→/g, "->");
+  const m = 15, W = 210 - 2 * m; let y = 18;
+  const nuovaPag = h => { if (y + h > 282){ doc.addPage(); y = 18; } };
+  const riga = (cols, opt = {}) => { // cols: [testo, x, larghezza, allineamento]
+    const pezzi = cols.map(([t, x, w]) => doc.splitTextToSize(T(t), w)); const h = Math.max(...pezzi.map(p => p.length)) * 4.6 + 1.6;
+    nuovaPag(h); if (opt.fondo){ doc.setFillColor(...opt.fondo); doc.rect(m, y - 3.8, W, h, "F"); }
+    cols.forEach(([t, x, w, al], k) => doc.text(pezzi[k], al === "r" ? x + w : x, y, {align: al === "r" ? "right" : "left"})); y += h; };
+  const titolo = t => { nuovaPag(14); y += 3; doc.setFont("helvetica", "bold"); doc.setFontSize(12.5); doc.setTextColor(60, 30, 110); doc.text(T(t), m, y); y += 2;
+    doc.setDrawColor(200, 190, 225); doc.line(m, y, m + W, y); y += 5.5; doc.setTextColor(25, 20, 35); doc.setFont("helvetica", "normal"); doc.setFontSize(10); };
+  const b = saldi(g), pag = semplifica(g, b), tot = totaleGruppo(g);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(130, 110, 170); doc.text("DIVIDI SPESE", m, y); y += 7;
+  doc.setFontSize(20); doc.setTextColor(25, 20, 35); doc.text(doc.splitTextToSize(T(g.name), W), m, y); y += 7;
+  doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(90, 80, 110);
+  doc.text(T(`${g.people.length} persone: ${g.people.map(p => p.name).join(", ")}`), m, y, {maxWidth: W}); y += 5;
+  doc.text(T(`Creato il ${fmtD(g.created)} · aggiornato al ${fmtD(oggi())} · valuta ${g.currency}`), m, y); y += 9;
+  doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(25, 20, 35); doc.text(T(`Totale speso: ${fc(tot, g.currency)}`), m, y); y += 4;
+  doc.setFontSize(10); doc.setFont("helvetica", "normal");
+  titolo("Pagamenti da fare");
+  if (pag.length) pag.forEach(x => riga([[`${nome(g, x.da)} paga a ${nome(g, x.a)}`, m, 140], [fc(x.c, g.currency), m + 140, W - 140, "r"]]));
+  else riga([["Tutti in pari: nessun pagamento da fare.", m, W]]);
+  titolo("Saldi");
+  g.people.forEach(p => { const v = b[p.id] || 0; doc.setTextColor(...(v > 0 ? [20, 120, 70] : v < 0 ? [190, 40, 60] : [25, 20, 35]));
+    riga([[`${p.name}${v > 0 ? " - deve ricevere" : v < 0 ? " - deve dare" : " - in pari"}`, m, 140], [`${v > 0 ? "+" : ""}${fc(v, g.currency)}`, m + 140, W - 140, "r"]]); });
+  doc.setTextColor(25, 20, 35);
+  titolo("Spese e rimborsi");
+  doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(90, 80, 110);
+  riga([["Data", m, 20], ["Descrizione", m + 22, 72], ["Pagato da", m + 96, 50], ["Importo", m + 148, W - 148, "r"]]);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(25, 20, 35);
+  [...g.items].sort((a, b2) => a.date.localeCompare(b2.date)).forEach((e, k) => { const r = calcola(g, e); const d = parse(e.date);
+    const data = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)}`;
+    if (e.type === "rimborso") riga([[data, m, 20], [`Rimborso a ${nome(g, e.to)}${e.note ? " (" + e.note + ")" : ""}`, m + 22, 72], [nome(g, e.from), m + 96, 50], [fc(r.tot, g.currency), m + 148, W - 148, "r"]], {fondo: [255, 246, 222]});
+    else { const desc = e.desc + (e.currency && e.currency !== g.currency ? ` (${soldi(+e.amount, e.currency)})` : "") + `\nper: ${e.split.parts.length === g.people.length ? "tutti" : e.split.parts.map(p => nome(g, p.pid)).join(", ")}`;
+      riga([[data, m, 20], [desc, m + 22, 72], [Object.keys(r.pag).map(k2 => nome(g, k2)).join(", "), m + 96, 50], [fc(r.tot, g.currency), m + 148, W - 148, "r"]], k % 2 ? {} : {fondo: [246, 243, 252]}); } });
+  if (!g.items.length) riga([["Nessuna spesa.", m, W]]);
+  const np = doc.getNumberOfPages(); for (let i = 1; i <= np; i++){ doc.setPage(i); doc.setFontSize(8); doc.setTextColor(150, 140, 170); doc.text(`Pagina ${i} di ${np}`, 210 - m, 292, {align: "right"}); }
+  await condividi(doc.output("blob"), `${nomeFile(g.name)}-${oggi()}.pdf`, "application/pdf");
+}
+
+/* ---------- ponte con il resto dell'app ---------- */
+window.DIVIDI = {
+  render, pronto,
+  dump: () => D ? JSON.parse(JSON.stringify(D)) : null,
+  backupDone: () => { if (!D) return; D.meta.lastBackup = oggi(); salva(); ridisegna(); },
+  restore: o => { D = sistema(JSON.parse(JSON.stringify(o))); ui.g = null; salva(); ridisegna(); },
+  _test: {ripartisci, calcola, saldi, semplifica, get D(){ return D; }}
+};
+})();

@@ -13,6 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="dividi.css">
 <style>
 /* GESTIONE RATE — stessa grafica di GESTIONE DISTRIBUTORI */
 @font-face{font-family:"Inter";src:url(font/inter-Regular.woff) format("woff");font-weight:400;font-display:swap}
@@ -77,7 +78,7 @@ h2{margin:10px 0 0;font-size:12px;font-weight:600;color:var(--tenue);text-transf
 .interr input::after{content:"";position:absolute;top:2px;left:2px;width:25px;height:25px;border-radius:50%;background:#fff;transition:transform .2s}
 .interr input:checked{background:linear-gradient(90deg,var(--a1),var(--a2))}.interr input:checked::after{transform:translateX(20px)}
 /* barra in basso */
-#schede{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 4px calc(var(--basso) + 6px);
+#schede{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px calc(var(--basso) + 6px);
   background:color-mix(in srgb,var(--fondo) 94%,transparent);border-top:1px solid var(--linea);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:5}
 #schede button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;background:none;border:0;color:var(--tenue);font-size:10.5px;font-weight:500}
 #schede button svg{width:25px;height:25px;stroke-width:1.7}
@@ -193,6 +194,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
   <button data-v="home" aria-current="page"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z"/></svg>Oggi<span class="conta" id="cnt" hidden></span></button>
   <button data-v="scad"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Scadenze</button>
   <button data-v="debiti"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Prestiti</button>
+  <button data-v="dividi"><svg class="ico" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14.5 20c0-2.4 1.2-4.5 2.5-4.5s4 1.9 4 4.5"/></svg>Dividi spese</button>
   <button data-v="set"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Opzioni</button>
 </nav>
 <div id="velo" hidden></div>
@@ -204,7 +206,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "14";
+const VERSIONE = "15";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -464,6 +466,7 @@ function go(v){
 function render(){
   const late = allOpen().filter(x => isLate(x.i)).length; const c = $("#cnt"); c.hidden = !late; c.textContent = late;
   const el = $("#schermo");
+  if (view === "dividi"){ if (window.DIVIDI) DIVIDI.render(el); else el.innerHTML = `<div class="vuoto-msg">Carico…</div>`; return; }
   el.innerHTML = view === "home" ? vHome() : view === "scad" ? vScad() : view === "debiti" ? vDebiti() : vSet();
   bind(el);
 }
@@ -614,7 +617,7 @@ function vSet(){
       <small>${r.day === "last" ? "Ultimo giorno del mese" : "Il " + r.day + " del mese"}${r.amount ? " · " + eur(r.amount) : ""}</small></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join("") || `<div class="vuoto-msg">Nessuno</div>`}
       <button class="voce" data-act="newRem"><span class="corpo"><b style="color:var(--rosa)">+ Aggiungi promemoria fisso</b></span></button></div>
     <h2><span>Riepilogo</span></h2><div class="lista"><button class="voce" data-act="totali"><span class="corpo"><b>Totali dei prestiti</b><small>Quanto manca, prestito per prestito</small></span><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
-    <h2><span>Backup su iCloud</span></h2><div class="carta"><span class="tenue">I dati sono su questo iPhone. Ogni tanto fai un backup: “Salva su File” → iCloud Drive.</span>
+    <h2><span>Backup su iCloud</span></h2><div class="carta"><span class="tenue">I dati sono su questo iPhone. Ogni tanto fai un backup: “Salva su File” → iCloud Drive. Il backup salva anche Dividi spese.</span>
     <div class="affianca"><button class="btn secondario" data-act="backup">Backup</button><button class="btn vuoto" data-act="restore">Ripristina</button></div></div>
     <h2><span>Dati</span></h2><button class="btn pericolo" data-act="reset">Ricarica i dati iniziali</button>
     <span class="tenue" style="text-align:center">Versione ${VERSIONE}</span>`;
@@ -977,10 +980,12 @@ const ACT = {
     S.debts = S.debts.filter(x => x.id !== id); save(); close(); render(); avviso("Eliminato"); },
   backup: async () => {
     const copy = JSON.parse(JSON.stringify(S)); copy.settings.gh.token = "";
+    if (window.DIVIDI){ const dv = DIVIDI.dump(); if (dv) copy.dividi = dv; }
+    const fatto = () => { if (window.DIVIDI) DIVIDI.backupDone(); };
     const txt = JSON.stringify(copy, null, 2); const name = `backup-rate-${todayIso()}.json`;
     const file = new File([txt], name, {type:"application/json"});
-    if (navigator.canShare && navigator.canShare({files:[file]})) { try { await navigator.share({files:[file], title: name}); return; } catch(e){ if (e.name === "AbortError") return; } }
-    const url = URL.createObjectURL(file); const a = document.createElement("a"); a.href = url; a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    if (navigator.canShare && navigator.canShare({files:[file]})) { try { await navigator.share({files:[file], title: name}); fatto(); return; } catch(e){ if (e.name === "AbortError") return; } }
+    const url = URL.createObjectURL(file); const a = document.createElement("a"); a.href = url; a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(url), 60000); fatto();
   },
   restore: () => $("#fileIn").click(),
   reset: () => { if (!ask("Cancello tutti i dati e rimetto quelli iniziali? Fai prima un backup se ti serve.")) return;
@@ -990,7 +995,8 @@ function readSet(){ const dd = $("#sDays"), tt = $("#sTime"); if (dd) S.settings
 $("#fileIn").onchange = e => {
   const f = e.target.files[0]; if (!f) return; const rd = new FileReader();
   rd.onload = () => { try { const o = JSON.parse(rd.result); if (!Array.isArray(o.debts)) throw 0;
-      if (!ask("Sostituisco i dati attuali con quelli del backup?")) return; const tok = S.settings.gh.token; S = o; fix(); S.settings.gh.token = tok; save(); render(); avviso("Backup ripristinato ✓"); }
+      if (!ask("Sostituisco i dati attuali con quelli del backup?")) return; const dv = o.dividi; delete o.dividi;
+      const tok = S.settings.gh.token; S = o; fix(); S.settings.gh.token = tok; save(); if (dv && window.DIVIDI) DIVIDI.restore(dv); render(); avviso("Backup ripristinato ✓"); }
     catch(_){ avviso("File di backup non valido"); } e.target.value = ""; };
   rd.readAsText(f);
 };
@@ -1005,6 +1011,7 @@ function route(){
 }
 window.addEventListener("hashchange", route);
 
+window.APP = {esc, avviso, ask, sheet, close, vista: () => view, backup: () => ACT.backup()};
 { const v = document.getElementById("sp-ver"); if (v) v.textContent = `versione ${VERSIONE}`; }
 load(); go("home");
 document.body.classList.add("intro"); setTimeout(() => document.body.classList.remove("intro"), 1400);
@@ -1019,5 +1026,6 @@ if ("serviceWorker" in navigator && location.protocol === "https:"){
 }
 }
 </script>
+<script src="dividi.js"></script>
 </body>
 </html>
