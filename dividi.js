@@ -522,13 +522,19 @@ function statoSync(){
   return `<div class="dv-sync${c.err ? " ko" : ""}"><span>${c.err ? "⚠︎ " + esc(c.err) : ora ? `☁︎ Aggiornato alle ${ora}` : "☁︎ Mai aggiornato"}</span><button class="dv-link" data-d="sincronizza">Aggiorna</button></div>`;
 }
 const codiceDa = c => "SPESE1:" + b64e(JSON.stringify({o: c.o, r: c.r, t: c.t, p: c.p}));
-function leggiCodice(t){ // accetta il codice spezzato, con spazi, senza "SPESE1:" e anche se manca un pezzo in fondo
+function leggiCodice(t){ // se il codice è stato incollato due volte o insieme ad altro testo, prova ogni pezzo
+  const pezzi = String(t || "").split("SPESE1:");
+  for (const p of (pezzi.length > 1 ? pezzi.slice(1) : pezzi).concat([String(t || "")])){ const c = leggiPezzo(p); if (c) return c; }
+  return null;
+}
+function leggiPezzo(t){ // accetta il codice spezzato, con spazi, senza "SPESE1:" e anche se manca un pezzo in fondo
   t = String(t || "").replace(/[\s\u200b\u00a0\u2028\u2029\ufeff]+/g, "");
   const i = t.indexOf("SPESE1:"); let c = (i >= 0 ? t.slice(i + 7) : t).split(/[#&]/)[0].replace(/-/g, "+").replace(/_/g, "/").replace(/[^A-Za-z0-9+/=]/g, "");
   c = c.replace(/=+$/, ""); let testo = "";
-  for (const taglio of [0, 1, 2, 3]){ let x = c.slice(0, c.length - taglio); while (x.length % 4) x += "="; try { testo = atob(x); break; } catch(e){} }
-  try { testo = decodeURIComponent(escape(testo)); } catch(e){}
-  try { const o = JSON.parse(testo); if (o.o && o.r && o.t) return {o: o.o, r: o.r, t: o.t, p: o.p || "spese.json", last: null, err: null}; } catch(e){}
+  for (let taglio = 0; taglio <= 12; taglio++){ let x = c.slice(0, c.length - taglio), d = ""; while (x.length % 4) x += "=";
+    try { d = atob(x); } catch(e){ continue; } try { d = decodeURIComponent(escape(d)); } catch(e){}
+    if (!testo) testo = d;
+    try { const o = JSON.parse(d); if (o.o && o.r && o.t) return {o: o.o, r: o.r, t: o.t, p: o.p || "spese.json", last: null, err: null}; } catch(e){} }
   const pr = k => { const m = testo.match(new RegExp('"' + k + '"\\s*:\\s*"([^"]+)"')); return m ? m[1] : ""; };
   const o = pr("o"), r = pr("r"), tk = pr("t");
   return o && r && /^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tk) ? {o, r, t: tk, p: "spese.json", last: null, err: null} : null;
