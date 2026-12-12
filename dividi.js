@@ -523,13 +523,13 @@ function statoSync(){
 }
 const codiceDa = c => "SPESE1:" + b64e(JSON.stringify({o: c.o, r: c.r, t: c.t, p: c.p}));
 function leggiCodice(t){ // se il codice è stato incollato due volte o insieme ad altro testo, prova ogni pezzo
-  const pezzi = String(t || "").split("SPESE1:");
+  const pezzi = String(t || "").split(/spese1\s*:\s*/i); // iPhone a volte lo scrive in minuscolo perché lo scambia per un link
   for (const p of (pezzi.length > 1 ? pezzi.slice(1) : pezzi).concat([String(t || "")])){ const c = leggiPezzo(p); if (c) return c; }
   return null;
 }
 function leggiPezzo(t){ // accetta il codice spezzato, con spazi, senza "SPESE1:" e anche se manca un pezzo in fondo
   t = String(t || "").replace(/[\s\u200b\u00a0\u2028\u2029\ufeff]+/g, "");
-  const i = t.indexOf("SPESE1:"); let c = (i >= 0 ? t.slice(i + 7) : t).split(/[#&]/)[0].replace(/-/g, "+").replace(/_/g, "/").replace(/[^A-Za-z0-9+/=]/g, "");
+  const i = t.toUpperCase().indexOf("SPESE1:"); let c = (i >= 0 ? t.slice(i + 7) : t).split(/[#&]/)[0].replace(/-/g, "+").replace(/_/g, "/").replace(/[^A-Za-z0-9+/=]/g, "");
   c = c.replace(/=+$/, ""); let testo = "";
   for (let taglio = 0; taglio <= 12; taglio++){ let x = c.slice(0, c.length - taglio), d = ""; while (x.length % 4) x += "=";
     try { d = atob(x); } catch(e){ continue; } try { d = decodeURIComponent(escape(d)); } catch(e){}
@@ -547,7 +547,7 @@ async function provaAccesso(c){
 }
 async function collegaCodice(t){
   const pulito = String(t || "").replace(/\s+/g, ""); if (!pulito) return A.avviso("Incolla prima il codice");
-  const c = leggiCodice(t); if (!c) return A.avviso(`Codice non valido (${pulito.length} caratteri, ${pulito.startsWith("SPESE1:") ? "inizia giusto" : "non inizia con SPESE1:"}). Prova con la chiave qui sotto.`);
+  const c = leggiCodice(t); if (!c) return A.avviso(`Codice non valido (${pulito.length} caratteri, ${/^spese1:/i.test(pulito) ? "inizia giusto" : "non inizia con SPESE1:"}). Prova con la chiave qui sotto.`);
   try { await provaAccesso(c); } catch(e){ return A.avviso(e.message); }
   D.meta.sync = c; salva(true); ridisegna(); await sincronizza(true);
 }
