@@ -201,6 +201,7 @@ function render(el){
   if (FAMIL){ if (FAM && !D.meta.sync){ el.innerHTML = vCollega(); lega(el); return; } scegliIo(); }
   const g = ui.g && getG(ui.g);
   if (!g) ui.g = null;
+  if (FAMIL){ const gf = (ui.g && getG(ui.g)) || getG(GID); ui.g = gf ? gf.id : null; el.innerHTML = gf ? vFamiglia(gf) : ""; lega(el); return; }
   el.innerHTML = g ? vGruppo(g) : vElenco();
   lega(el);
 }
@@ -325,6 +326,7 @@ function lega(root){
   if (fA) fA.onchange = () => { ui.fA = fA.value; ridisegna(); };
 }
 const AZ = {
+  apriF: id => { ui.g = id; ridisegna(); window.scrollTo(0, 0); },
   apri: id => { ui.g = id; ui.tab = "spese"; ui.fP = ""; ui.fT = "tutto"; ridisegna(); window.scrollTo(0, 0); },
   indietro: () => { ui.g = null; ridisegna(); window.scrollTo(0, 0); },
   tab: t => { ui.tab = t; ridisegna(); },
@@ -624,6 +626,28 @@ function righePagato(g, x){
   const verdetto = !x.tot ? "Nessuna spesa" : !sec || max.c === sec.c ? "Avete pagato uguale" : `Ha pagato di più <b>${esc(max.p.name)}</b>: ${fc(max.c - sec.c)} in più${L.length > 2 ? " del secondo" : ""}`;
   return `<div class="dv-carico-mesi">${L.map(r => `<span>${esc(r.p.name)} ha pagato</span><span>${fc(r.c)}</span>`).join("")}</div>
     <div class="dv-verdetto">${verdetto}</div>`;
+}
+/* ---------- Spese familiari: una schermata sola, semplice ---------- */
+function vFamiglia(g){
+  const main = g.id === GID, gruppi = D.groups.filter(x => !x.archived || x.id === g.id).sort((a, b) => (b.id === GID) - (a.id === GID));
+  const k = ui.mese || meseOra();
+  const L = g.items.filter(e => !main || meseDi(e.date) === k).sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
+  const giorni = []; L.forEach(e => { const u = giorni[giorni.length - 1]; if (u && u.d === e.date) u.l.push(e); else giorni.push({d: e.date, l: [e]}); });
+  const cand = g.people.filter(p => !(FAM && p.id === (g.owner || OWNER)));
+  const tutto = pagatoNel(g, () => true);
+  return `<div class="riga-titolo"><div style="min-width:0"><div class="sopra">${esc(g.people.map(p => p.name).join(" e ").replace(/ e (?=.* e )/g, ", "))}</div><h1>Spese familiari</h1></div>
+      <button class="btn piccolo vuoto" data-d="impGruppo">Opzioni</button></div>
+    ${statoSync()}
+    ${!FAM && !D.meta.sync ? `<div class="carta"><b>Condividi con Alessia</b><span class="tenue">Collega a GitHub: Alessia vede e aggiunge le spese dalla sua app.</span><button class="btn secondario" data-d="condividi">Collega e condividi</button></div>` : ""}
+    <div class="dv-chips dv-gruppi">${gruppi.map(x => `<button type="button" class="chip-g${x.id === g.id ? " on" : ""}" data-d="apriF" data-a="${x.id}">${x.id === GID ? "Mensili" : esc(x.name)}</button>`).join("")}<button type="button" class="chip-g dv-nuova" data-d="nuovoGruppo">+ Gruppo</button></div>
+    ${g.people.length && !io(g) ? `<div class="carta avviso-carta"><b>Chi sei tu?</b><div class="dv-chips">${cand.map(p => `<button type="button" class="chip-g" data-d="sonoIo" data-a="${p.id}">${esc(p.name)}</button>`).join("")}</div></div>` : ""}
+    ${main ? cartaMese(g) : `<div class="carta dv-totale"><div class="dv-tot-riga" style="border:0;padding:0"><span>${esc(g.name)}</span><b>${fc(tutto.tot)}</b></div>${righePagato(g, tutto)}</div>`}
+    ${giorni.length ? giorni.map(x => `<h2><span>${fmtD(x.d)}</span></h2><div class="lista">${x.l.map(e => rigaVoce(g, e)).join("")}</div>`).join("")
+      : `<div class="vuoto-msg">${main ? "Nessuna spesa in questo mese." : "Nessuna spesa."} Tocca + per aggiungerne una.</div>`}
+    ${main ? cartaTotale(g) : ""}
+    <div class="affianca"><button class="btn vuoto piccolo" data-d="nuovoRimb">Registra un rimborso</button><button class="btn vuoto piccolo" data-d="pdf">Esporta PDF</button></div>
+    <div style="height:64px" aria-hidden="true"></div>
+    <button class="dv-fab" data-d="nuovaSpesa" aria-label="Aggiungi spesa"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`;
 }
 function cartaMese(g){
   const k = ui.mese || meseOra(), x = pagatoNel(g, e => meseDi(e.date) === k);
