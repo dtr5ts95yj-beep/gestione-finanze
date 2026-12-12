@@ -308,6 +308,11 @@ const AZ = {
   sincronizza: () => sincronizza(true),
   sonoIo: pid => { const g = getG(ui.g); D.meta.io[g.id] = pid; g.people.forEach(p => p.me = p.id === pid); salva(true); ridisegna(); },
   collega: () => { const t = document.querySelector("#kCod"); collegaCodice(t ? t.value : ""); },
+  collegaChiave: async () => { const v = s => (document.querySelector(s) || {}).value || "";
+    const c = {o: v("#kO").trim(), r: v("#kR").trim(), t: v("#kT").replace(/\s+/g, ""), p: "spese.json", last: null, err: null};
+    if (!c.o || !c.r || !c.t) return A.avviso("Compila tutti i campi");
+    try { await provaAccesso(c); } catch(e){ return A.avviso(e.message); }
+    D.meta.sync = c; salva(true); ridisegna(); await sincronizza(true); },
   backup: () => A.backup(),
   nuovoGruppo: () => formGruppo(),
   impGruppo: () => formGruppo(getG(ui.g)),
@@ -517,10 +522,17 @@ function statoSync(){
   return `<div class="dv-sync${c.err ? " ko" : ""}"><span>${c.err ? "⚠︎ " + esc(c.err) : ora ? `☁︎ Aggiornato alle ${ora}` : "☁︎ Mai aggiornato"}</span><button class="dv-link" data-d="sincronizza">Aggiorna</button></div>`;
 }
 const codiceDa = c => "SPESE1:" + b64e(JSON.stringify({o: c.o, r: c.r, t: c.t, p: c.p}));
-function leggiCodice(t){ // accetta il codice anche spezzato su più righe, con spazi o senza "SPESE1:"
-  t = String(t || "").replace(/[\s​ ]+/g, ""); const i = t.indexOf("SPESE1:"); let c = (i >= 0 ? t.slice(i + 7) : t).split(/[#&]/)[0].replace(/-/g, "+").replace(/_/g, "/");
-  while (c.length % 4) c += "=";
-  try { const o = JSON.parse(b64d(c)); return o.o && o.r && o.t ? {o: o.o, r: o.r, t: o.t, p: o.p || "spese.json", last: null, err: null} : null; } catch(e){ return null; } }
+function leggiCodice(t){ // accetta il codice spezzato, con spazi, senza "SPESE1:" e anche se manca un pezzo in fondo
+  t = String(t || "").replace(/[\s\u200b\u00a0\u2028\u2029\ufeff]+/g, "");
+  const i = t.indexOf("SPESE1:"); let c = (i >= 0 ? t.slice(i + 7) : t).split(/[#&]/)[0].replace(/-/g, "+").replace(/_/g, "/").replace(/[^A-Za-z0-9+/=]/g, "");
+  c = c.replace(/=+$/, ""); let testo = "";
+  for (const taglio of [0, 1, 2, 3]){ let x = c.slice(0, c.length - taglio); while (x.length % 4) x += "="; try { testo = atob(x); break; } catch(e){} }
+  try { testo = decodeURIComponent(escape(testo)); } catch(e){}
+  try { const o = JSON.parse(testo); if (o.o && o.r && o.t) return {o: o.o, r: o.r, t: o.t, p: o.p || "spese.json", last: null, err: null}; } catch(e){}
+  const pr = k => { const m = testo.match(new RegExp('"' + k + '"\\s*:\\s*"([^"]+)"')); return m ? m[1] : ""; };
+  const o = pr("o"), r = pr("r"), tk = pr("t");
+  return o && r && /^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tk) ? {o, r, t: tk, p: "spese.json", last: null, err: null} : null;
+}
 async function provaAccesso(c){
   const r = await fetch(`https://api.github.com/repos/${c.o}/${c.r}`, {headers: {"Authorization": "Bearer " + c.t, "Accept": "application/vnd.github+json"}, cache: "no-store"});
   if (r.status === 401) throw new Error("La chiave non è valida"); if (!r.ok) throw new Error("Repository non trovato o chiave senza accesso");
@@ -528,7 +540,8 @@ async function provaAccesso(c){
   return j;
 }
 async function collegaCodice(t){
-  const c = leggiCodice(t); if (!c) return A.avviso("Codice non valido: incolla tutto il codice che inizia con SPESE1:");
+  const pulito = String(t || "").replace(/\s+/g, ""); if (!pulito) return A.avviso("Incolla prima il codice");
+  const c = leggiCodice(t); if (!c) return A.avviso(`Codice non valido (${pulito.length} caratteri, ${pulito.startsWith("SPESE1:") ? "inizia giusto" : "non inizia con SPESE1:"}). Prova con la chiave qui sotto.`);
   try { await provaAccesso(c); } catch(e){ return A.avviso(e.message); }
   D.meta.sync = c; salva(true); ridisegna(); await sincronizza(true);
 }
@@ -536,7 +549,11 @@ function vCollega(){
   return `<div class="riga-titolo"><div><div class="sopra">Condivise in famiglia</div><h1>Spese famiglia</h1></div></div>
     <div class="carta"><b>Collega l'app</b><span class="tenue">Incolla qui il codice di collegamento che ti hanno mandato (inizia con <b>SPESE1:</b>). Va fatto una volta sola, aprendo l'app dall'icona sulla schermata Home.</span>
       <textarea id="kCod" class="dv-input" rows="4" placeholder="SPESE1:…" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
-      <button class="btn grad" data-d="collega">Collega</button></div>`;
+      <button class="btn grad" data-d="collega">Collega</button></div>
+    <div class="carta"><b>Oppure con la chiave</b><span class="tenue">Se il codice non va, incolla direttamente la chiave GitHub (inizia con <b>github_pat_</b>).</span>
+      <div class="griglia2"><div class="campo"><label>Utente GitHub</label><input id="kO" value="dtr5ts95yj-beep" autocapitalize="off" autocorrect="off"></div><div class="campo"><label>Repository</label><input id="kR" value="spese-famiglia" autocapitalize="off" autocorrect="off"></div></div>
+      <div class="campo"><label>Chiave</label><input id="kT" placeholder="github_pat_…" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+      <button class="btn secondario" data-d="collegaChiave">Collega con la chiave</button></div>`;
 }
 function formCondividi(){
   const c = D.meta.sync;
@@ -752,7 +769,7 @@ function esportaCsv(g){
       Object.entries(r.pag).map(([k, c]) => `${nome(g, k)} ${csvN(c)}`).join(" + "), ...P.map(p => r.quote[p.id] ? csvN(r.quote[p.id]) : "")]); });
   const b = saldi(g); righe.push([]); righe.push(["Saldi"]); P.forEach(p => righe.push([p.name, csvN(b[p.id] || 0)]));
   righe.push([]); righe.push(["Chi paga chi"]); semplifica(g, b).forEach(x => righe.push([nome(g, x.da), "paga a", nome(g, x.a), csvN(x.c)]));
-  const txt = "﻿" + righe.map(r => r.map(csvT).join(";")).join("\r\n");
+  const txt = "\ufeff" + righe.map(r => r.map(csvT).join(";")).join("\r\n");
   condividi(new Blob([txt], {type: "text/csv;charset=utf-8"}), `${nomeFile(g.name)}-${oggi()}.csv`, "text/csv");
 }
 function caricaPdf(){
@@ -762,7 +779,7 @@ function caricaPdf(){
 async function esportaPdf(g){
   try { await caricaPdf(); } catch(e){ return A.avviso("Non riesco a preparare il PDF. Riprova con la connessione attiva una volta."); }
   const {jsPDF} = window.jspdf, doc = new jsPDF({unit: "mm", format: "a4"});
-  const T = s => String(s ?? "").replace(/[  ]/g, " ").replace(/→/g, "->");
+  const T = s => String(s ?? "").replace(/[\u00a0 ]/g, " ").replace(/→/g, "->");
   const m = 15, W = 210 - 2 * m; let y = 18;
   const nuovaPag = h => { if (y + h > 282){ doc.addPage(); y = 18; } };
   const riga = (cols, opt = {}) => { // cols: [testo, x, larghezza, allineamento]
