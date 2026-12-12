@@ -47,3 +47,9 @@
 .dv-link{background:none;border:0;padding:0;color:var(--rosa);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .dv-form{display:flex;flex-direction:column;gap:14px}
 #schede button{white-space:nowrap;letter-spacing:-.01em}@media (max-width:380px){#schede button{font-size:10px}}
+/* niente spostamenti laterali su iPhone */
+html,body{overflow-x:hidden;max-width:100%}
+main{width:100%}
+#foglio{width:100%;overflow-x:hidden}
+.dv-filtri select,.dv-input,.dv-pers input,.dv-num{max-width:100%}
+select{-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--tenue) 50%),linear-gradient(135deg,var(--tenue) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px!important}
