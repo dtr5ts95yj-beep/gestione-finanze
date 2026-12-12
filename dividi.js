@@ -22,15 +22,39 @@ const num = v => { let s = String(v ?? "").trim().replace(/\s|€/g, ""); if (!s
   if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); const n = Number(s); return isFinite(n) ? n : NaN; };
 const numTxt = n => n === "" || n == null || isNaN(n) ? "" : String(+(+n).toFixed(4)).replace(".", ",");
 const VALUTE = ["EUR","USD","GBP","CHF","CZK","PLN","HUF","HRK","RON","BGN","SEK","NOK","DKK","TRY","JPY","CNY","AUD","CAD","MAD","EGP","THB"];
-const CAT = {
-  cibo:{n:"Cibo", c:"#ffb36b", i:'<path d="M7 2v9M4 2v5a3 3 0 0 0 6 0V2M7 11v11"/><path d="M18 2c-2 0-3.5 2-3.5 6s1.5 5 3.5 5v9"/>'},
-  trasporti:{n:"Trasporti", c:"#7cc4ff", i:'<path d="M5 16l1.5-5h11L19 16"/><rect x="3" y="16" width="18" height="4" rx="1"/><circle cx="7.5" cy="20" r="1.5"/><circle cx="16.5" cy="20" r="1.5"/>'},
-  alloggio:{n:"Alloggio", c:"#b44dff", i:'<path d="M2 19V6M2 15h20v4M22 15v-3a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="11" r="2"/>'},
-  svago:{n:"Svago", c:"#ff6fb5", i:'<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M13 5v2M13 11v2M13 17v2"/>'},
-  altro:{n:"Altro", c:"#6ee7b7", i:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>'}
+const CI = { // icone per le categorie
+  cibo:'<path d="M7 2v9M4 2v5a3 3 0 0 0 6 0V2M7 11v11"/><path d="M18 2c-2 0-3.5 2-3.5 6s1.5 5 3.5 5v9"/>',
+  spesa:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.5a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6"/>',
+  trasporti:'<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 21l1.5-4M16 21l-1.5-4M8 14h.01M16 14h.01"/>',
+  auto:'<path d="M5 16l1.5-5h11L19 16"/><rect x="3" y="16" width="18" height="4" rx="1"/><circle cx="7.5" cy="20" r="1.5"/><circle cx="16.5" cy="20" r="1.5"/>',
+  benzina:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12M4 10h10"/><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+  casa:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  letto:'<path d="M2 19V6M2 15h20v4M22 15v-3a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="11" r="2"/>',
+  vacanze:'<path d="M12 22V10"/><path d="M12 10C9 6 5 6 3 8c3 0 6 .5 9 2zM12 10c3-4 7-4 9-2-3 0-6 .5-9 2zM12 10c-1.5-4-.5-7 2-8 .5 3 0 6-2 8z"/><path d="M5 22c2-2 12-2 14 0"/>',
+  aereo:'<path d="M10.5 3.5l2 7.5h5.5a2 2 0 0 1 0 4h-5.5l-2 7.5H8l1.5-7.5H5l-1.5 2H2L3 13 2 9h1.5L5 11h4.5L8 3.5z"/>',
+  svago:'<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M13 5v2M13 11v2M13 17v2"/>',
+  bere:'<path d="M6 3h12l-2 18H8z"/><path d="M6.5 8h11"/>',
+  caffe:'<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3"/>',
+  bollette:'<path d="M5 2v20l2.5-1.5L10 22l2-1.5 2 1.5 2.5-1.5L19 22V2l-2.5 1.5L14 2l-2 1.5L10 2 7.5 3.5z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  salute:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  regali:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8C10 4 6 4 7 7c.4 1 2 1 5 1zM12 8c2-4 6-4 5-1-.4 1-2 1-5 1z"/>',
+  sport:'<path d="M6.5 6.5v11M17.5 6.5v11M6.5 12h11M3.5 9v6M20.5 9v6"/>',
+  vestiti:'<path d="M8 3l4 2 4-2 5 4-3 4-2-1.5V21H8V9.5L6 11 3 7z"/>',
+  animali:'<circle cx="5" cy="10" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="10" r="2"/><path d="M12 11c-3 0-6 4-6 7 0 2 1.5 3 3 3 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.5 0 3-1 3-3 0-3-3-7-6-7z"/>',
+  bambini:'<path d="M3 11h13a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M16 11V7a4 4 0 0 0-4-4v8M16 7l3-2"/><circle cx="7" cy="19" r="2"/><circle cx="14" cy="19" r="2"/>',
+  tecnologia:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+  musica:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  soldi:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>',
+  altro:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>'
 };
-const CAT_NO = {n:"Senza categoria", c:"#b9addb", i:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>'};
-const cat = k => CAT[k] || CAT_NO;
+const CAT_BASE = [
+  {id:"cibo", n:"Cibo", c:"#ffb36b", i:"cibo"}, {id:"spesa", n:"Spesa", c:"#6ee7b7", i:"spesa"}, {id:"casa", n:"Casa", c:"#b44dff", i:"casa"},
+  {id:"auto", n:"Auto", c:"#7cc4ff", i:"auto"}, {id:"trasporti", n:"Trasporti", c:"#5eead4", i:"trasporti"}, {id:"vacanze", n:"Vacanze", c:"#ffd166", i:"vacanze"},
+  {id:"svago", n:"Svago", c:"#ff6fb5", i:"svago"}, {id:"bollette", n:"Bollette", c:"#ff8a8a", i:"bollette"}, {id:"salute", n:"Salute", c:"#7c5cff", i:"salute"},
+  {id:"regali", n:"Regali", c:"#c9b6ff", i:"regali"}, {id:"altro", n:"Altro", c:"#b9addb", i:"altro"}
+];
+const CAT_NO = {n:"Senza categoria", c:"#9a90b8", i:CI.soldi};
+const cat = k => { const x = D && D.meta.cats.find(c => c.id === k); return x ? {n: x.n, c: x.c, i: CI[x.i] || CI.altro} : CAT_NO; };
 const svg = (p, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24">${p}</svg>`;
 const ICO_RIMB = '<path d="M7 7h13l-4-4M17 17H4l4 4"/>';
 const COL_G = ["#ff6fb5","#b44dff","#7cc4ff","#6ee7b7","#ffb36b","#ffd166","#7c5cff","#ff8a8a","#5eead4","#c9b6ff"];
@@ -47,7 +71,8 @@ async function scrivi(o){ const db = await apri(); return new Promise((ok, ko) =
 function sistema(o){
   o = o && typeof o === "object" ? o : vuoto();
   o.groups = Array.isArray(o.groups) ? o.groups : []; o.meta = Object.assign({lastBackup:null, firstUse: oggi(), myName:"Io"}, o.meta || {});
-  o.groups.forEach(g => { g.people ||= []; g.items ||= []; g.currency ||= "EUR"; g.created ||= oggi(); g.archived = !!g.archived; });
+  if (!Array.isArray(o.meta.cats) || !o.meta.cats.length) o.meta.cats = CAT_BASE.map(c => ({...c}));
+  o.groups.forEach(g => { g.items && g.items.forEach(e => { if (e.cat === "alloggio") e.cat = "casa"; }); g.people ||= []; g.items ||= []; g.currency ||= "EUR"; g.created ||= oggi(); g.archived = !!g.archived; });
   return o;
 }
 function salva(){
@@ -110,7 +135,7 @@ const getG = id => D.groups.find(g => g.id === id);
 const tu = p => esc(p.name) + (p.me && p.name.trim().toLowerCase() !== "io" ? " (io)" : "");
 
 /* ---------- filtri ---------- */
-const ui = {g: null, tab: "spese", fP: "", fT: "tutto", fDa: "", fA: "", arch: false};
+const ui = {g: null, tab: "spese", fP: "", fT: "tutto", fDa: "", fA: "", arch: false, mod: false};
 function intervallo(){
   const t = parse(oggi());
   if (ui.fT === "mese") return [iso(new Date(t.getFullYear(), t.getMonth(), 1)), iso(new Date(t.getFullYear(), t.getMonth() + 1, 0))];
@@ -156,6 +181,8 @@ function promemoriaBackup(){
 function vElenco(){
   const att = D.groups.filter(g => !g.archived), arc = D.groups.filter(g => g.archived);
   const riga = (g, k) => { const me = io(g), b = saldi(g), mio = me ? b[me.id] : 0, n = spese(g).length;
+    if (ui.mod) return `<div class="voce">${inizialeColore(g.name, k)}<span class="corpo"><b class="taglia">${esc(g.name)}</b><small>${g.people.length} persone · ${n} ${n === 1 ? "spesa" : "spese"}</small></span>
+      <button class="btn pericolo piccolo" data-d="delGruppo" data-a="${g.id}">Elimina</button></div>`;
     return `<button class="voce" data-d="apri" data-a="${g.id}">${inizialeColore(g.name, k)}
       <span class="corpo"><b class="taglia">${esc(g.name)}</b><small>${g.people.length} persone · ${n} ${n === 1 ? "spesa" : "spese"}</small>
       ${mio > 0 ? `<span class="pill verde">Ricevi ${fc(mio, g.currency)}</span>` : mio < 0 ? `<span class="pill rosso">Devi ${fc(-mio, g.currency)}</span>` : `<span class="pill rosa">In pari</span>`}</span>
@@ -163,6 +190,7 @@ function vElenco(){
   return `<div class="riga-titolo"><div><div class="sopra">Spese di gruppo</div><h1>Dividi spese</h1></div>
       <button class="btn piccolo" data-d="nuovoGruppo">+ Gruppo</button></div>
     ${promemoriaBackup()}
+    ${D.groups.length ? `<div class="affianca"><button class="btn ${ui.mod ? "" : "vuoto "}piccolo" data-d="mod">${ui.mod ? "Fine" : "Modifica elenco"}</button><button class="btn vuoto piccolo" data-d="categorie">Categorie</button></div>` : `<button class="btn vuoto piccolo" data-d="categorie">Categorie</button>`}
     ${att.length ? `<div class="lista">${att.map(riga).join("")}</div>`
       : `<div class="carta"><b>Nessun gruppo</b><span class="tenue">Crea un gruppo per un viaggio, una cena o le spese di casa. Aggiungi le persone, poi le spese: l'app calcola chi deve dare quanto a chi.</span>
         <button class="btn" data-d="nuovoGruppo">Crea il primo gruppo</button></div>`}
@@ -253,6 +281,11 @@ const AZ = {
   indietro: () => { ui.g = null; ridisegna(); window.scrollTo(0, 0); },
   tab: t => { ui.tab = t; ridisegna(); },
   arch: () => { ui.arch = !ui.arch; ridisegna(); },
+  mod: () => { ui.mod = !ui.mod; ridisegna(); },
+  delGruppo: id => { const g = getG(id); if (!g) return; const n = g.items.length;
+    if (!A.ask(`Elimino il gruppo “${g.name}”${n ? ` con ${n} movimenti` : ""}? Non si può annullare.`)) return;
+    D.groups = D.groups.filter(x => x.id !== id); if (!D.groups.length) ui.mod = false; salva(); ridisegna(); A.avviso("Gruppo eliminato"); },
+  categorie: () => formCategorie(),
   backup: () => A.backup(),
   nuovoGruppo: () => formGruppo(),
   impGruppo: () => formGruppo(getG(ui.g)),
@@ -323,6 +356,37 @@ function formGruppo(g){
   disegna();
 }
 
+/* ---------- foglio: categorie ---------- */
+function formCategorie(){
+  const L = D.meta.cats.map(c => ({...c})); let scelta = null;
+  const usata = id => D.groups.some(g => g.items.some(e => e.cat === id));
+  const disegna = () => A.sheet("Categorie", `<span class="tenue">Tocca l'icona per cambiarla, scrivi per rinominare. Se togli una categoria, le sue spese restano “Senza categoria”.</span>
+    <div class="lista">${L.map((c, k) => `<div class="voce dv-pers"><button type="button" class="dv-cat dv-cat-btn${scelta === k ? " on" : ""}" data-ic="${k}" style="--c:${c.c}" aria-label="Cambia icona">${svg(CI[c.i] || CI.altro)}</button>
+      <input value="${esc(c.n)}" data-cn="${k}" maxlength="30" placeholder="Nome"><button type="button" class="dv-x" data-cx="${k}" aria-label="Togli">✕</button></div>`).join("")}</div>
+    ${scelta != null && L[scelta] ? `<div class="carta"><b>Icona e colore per “${esc(L[scelta].n)}”</b>
+      <div class="icone-scelta">${Object.keys(CI).map(i => `<button type="button" class="ic${L[scelta].i === i ? " on" : ""}" data-pi="${i}">${svg(CI[i])}</button>`).join("")}</div>
+      <div class="colori">${COL_G.concat(["#9a90b8"]).map(c => `<button type="button" class="col${L[scelta].c === c ? " on" : ""}" data-pc="${c}" style="background:${c}" aria-label="Colore"></button>`).join("")}</div></div>` : ""}
+    <div class="affianca"><input id="cNuova" class="dv-input" placeholder="Nuova categoria" maxlength="30"><button type="button" class="btn secondario piccolo" id="cAdd" style="flex:0 0 auto">Aggiungi</button></div>
+    <button class="btn grad" id="cSalva">Salva</button>`, f => {
+    const leggi = () => f.querySelectorAll("[data-cn]").forEach(i => L[+i.dataset.cn].n = i.value);
+    f.querySelectorAll("[data-ic]").forEach(b => b.onclick = () => { leggi(); scelta = scelta === +b.dataset.ic ? null : +b.dataset.ic; disegna(); });
+    f.querySelectorAll("[data-pi]").forEach(b => b.onclick = () => { leggi(); L[scelta].i = b.dataset.pi; disegna(); });
+    f.querySelectorAll("[data-pc]").forEach(b => b.onclick = () => { leggi(); L[scelta].c = b.dataset.pc; disegna(); });
+    f.querySelectorAll("[data-cx]").forEach(b => b.onclick = () => { leggi(); const k = +b.dataset.cx;
+      if (usata(L[k].id) && !A.ask(`“${L[k].n}” è usata da alcune spese: diventeranno “Senza categoria”. La tolgo?`)) return;
+      L.splice(k, 1); scelta = null; disegna(); });
+    const add = () => { leggi(); const v = f.querySelector("#cNuova").value.trim(); if (!v) return;
+      if (L.some(c => c.n.trim().toLowerCase() === v.toLowerCase())) return A.avviso("C'è già questa categoria");
+      L.push({id: uid(), n: v, c: COL_G[L.length % COL_G.length], i: "altro"}); scelta = L.length - 1; disegna(); };
+    f.querySelector("#cAdd").onclick = add; f.querySelector("#cNuova").onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); add(); } };
+    f.querySelector("#cSalva").onclick = () => { leggi(); if (L.some(c => !c.n.trim())) return A.avviso("Ogni categoria deve avere un nome");
+      L.forEach(c => c.n = c.n.trim()); const ids = new Set(L.map(c => c.id));
+      D.groups.forEach(g => g.items.forEach(e => { if (e.cat && !ids.has(e.cat)) e.cat = ""; }));
+      D.meta.cats = L; salva(); A.close(); ridisegna(); A.avviso("Categorie salvate ✓"); };
+  });
+  disegna();
+}
+
 /* ---------- foglio: spesa ---------- */
 function formSpesa(g, e){
   const nuova = !e, me = io(g) || g.people[0];
@@ -338,7 +402,7 @@ function formSpesa(g, e){
       <div class="campo"><label>Valuta</label><select id="sVal">${opzValute(st.currency || g.currency)}</select></div></div>
     <div class="campo" id="sCambioBox" hidden><label id="sCambioLab"></label><input id="sCambio" inputmode="decimal" placeholder="es. 0,92" value="${numTxt(st.rate)}"><span class="tenue" id="sConv"></span></div>
     <div class="campo"><label>Data</label><input type="date" id="sData" value="${st.date}"></div>
-    <div class="campo"><label>Categoria</label><div class="dv-chips" id="sCat">${[["", "Nessuna"]].concat(Object.entries(CAT).map(([k, v]) => [k, v.n])).map(([k, t]) => `<button type="button" class="chip-g${(st.cat || "") === k ? " on" : ""}" data-c="${k}">${t}</button>`).join("")}</div></div>
+    <div class="campo"><label>Categoria</label><div class="dv-chips" id="sCat">${[["", "Nessuna"]].concat(D.meta.cats.map(c => [c.id, c.n])).map(([k, t]) => `<button type="button" class="chip-g${(st.cat || "") === k ? " on" : ""}" data-c="${k}">${esc(t)}</button>`).join("")}<button type="button" class="chip-g dv-nuova" id="sCatNuova">+ Nuova</button></div></div>
     <h2><span>Chi ha pagato</span></h2>
     <div class="segmenti"><button type="button" data-m="1" aria-pressed="${!multi}">Una persona</button><button type="button" data-m="2" aria-pressed="${multi}">Più persone</button></div>
     <div id="pUno" ${multi ? "hidden" : ""}><select id="sPag" class="dv-input">${g.people.map(p => `<option value="${p.id}"${p.id === singolo ? " selected" : ""}>${tu(p)}</option>`).join("")}</select></div>
@@ -404,7 +468,14 @@ function formSpesa(g, e){
     qa("[data-s]").forEach(b => b.onclick = () => { modo = b.dataset.s; qa("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b));
       if (modo === "quote") qa("[data-sv]").forEach(i => { if (!i.value) i.value = "1"; });
       controlla(); });
-    qa("[data-c]").forEach(b => b.onclick = () => { catSel = b.dataset.c; qa("[data-c]").forEach(x => x.classList.toggle("on", x === b)); });
+    const legaCat = () => qa("[data-c]").forEach(b => b.onclick = () => { catSel = b.dataset.c; qa("[data-c]").forEach(x => x.classList.toggle("on", x === b)); });
+    legaCat();
+    q("#sCatNuova").onclick = () => { let n = ""; try { n = (window.prompt("Nome della nuova categoria") || "").trim(); } catch(_){} if (!n) return;
+      let c = D.meta.cats.find(x => x.n.toLowerCase() === n.toLowerCase());
+      if (!c){ c = {id: uid(), n: n.slice(0, 30), c: COL_G[D.meta.cats.length % COL_G.length], i: "altro"}; D.meta.cats.push(c); salva(); }
+      catSel = c.id; const old = q(`[data-c="${c.id}"]`);
+      if (!old) q("#sCatNuova").insertAdjacentHTML("beforebegin", `<button type="button" class="chip-g" data-c="${c.id}">${esc(c.n)}</button>`);
+      legaCat(); qa("[data-c]").forEach(x => x.classList.toggle("on", x.dataset.c === c.id)); };
     q("#sTutti").onclick = () => { qa("[data-ck]").forEach(c => c.checked = true); controlla(); };
     q("#sNessuno").onclick = () => { qa("[data-ck]").forEach(c => c.checked = false); controlla(); };
     q("#sSalva").onclick = () => {

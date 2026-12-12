@@ -1,0 +1,37 @@
+/* ASPETTO CHIARO — bianco e viola stile iPhone, come Gestione Distributori. Lo scuro resta quello di sempre. */
+html[data-tema="chiaro"]{
+  --fondo:#f2f2f7;--scheda:#ffffff;--scheda2:#ffffff;--linea:#e5e5ea;--bordo:#d1d1d6;--testo:#1c1c1e;--tenue:#6e6e73;
+  --rosa:#6d28d9;--viola:#6d28d9;--viola2:#ede9fe;--arancio:#c76a00;--verde:#248a3d;--rosso:#d70015;
+  --a1:#a78bfa;--a2:#7c3aed;--a3:#6d28d9;--chip:#f2f2f7;--eroe1:#ede9fe;--eroe2:#f5f3ff;--eroe3:#ffffff;--wid1:#ffffff;--wid2:#ffffff;--tit:#6d28d9;
+  --filo:rgba(0,0,0,.06);--ombra:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.05);color-scheme:light}
+html[data-tema="chiaro"] .btn.secondario{color:#5b21b6}
+html[data-tema="chiaro"] .btn.pericolo{background:#ffe5e9;color:#b0001c}
+html[data-tema="chiaro"] .btn.verde{background:#248a3d}
+html[data-tema="chiaro"] #schede{background:rgba(249,249,251,.92)}
+html[data-tema="chiaro"] #schede button{color:#8e8e93}
+html[data-tema="chiaro"] #schede button[aria-current=page]{color:var(--viola)}
+html[data-tema="chiaro"] #foglio{background:#fff}
+html[data-tema="chiaro"] #velo{background:rgba(0,0,0,.25)}
+html[data-tema="chiaro"] #avviso{background:#1c1c1e;color:#fff}
+html[data-tema="chiaro"] .avviso-carta{background:#fff6e8;border-color:#f2c48a}
+html[data-tema="chiaro"] .barra,html[data-tema="chiaro"] .dueparti,html[data-tema="chiaro"] .giorni,html[data-tema="chiaro"] .wid .mini-barra,html[data-tema="chiaro"] .dv-bar-b{background:#ebe7f5}
+html[data-tema="chiaro"] .giorni i{background:#6d28d9}
+html[data-tema="chiaro"] .anello .base{stroke:#ebe7f5}
+html[data-tema="chiaro"] .anello span,html[data-tema="chiaro"] .grande-cifra span,html[data-tema="chiaro"] .dv-testa span{color:#5b21b6}
+html[data-tema="chiaro"] .grande-cifra b{background:linear-gradient(90deg,#6d28d9,#a21caf);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-tema="chiaro"] .eroe{border-color:#e9e3ff;box-shadow:var(--ombra)}
+html[data-tema="chiaro"] .conto{background:#fff;border-color:#e9e3ff}
+html[data-tema="chiaro"] .chips div{background:#fff;border-color:#e9e3ff}
+html[data-tema="chiaro"] .wid{border:1px solid var(--filo);box-shadow:var(--ombra);background:#fff}
+html[data-tema="chiaro"] .resta.vuota{background:#fff}
+html[data-tema="chiaro"] .col.on{border-color:#1c1c1e}
+html[data-tema="chiaro"] .dv-testa>div{border-color:#e9e3ff;box-shadow:var(--ombra)}
+html[data-tema="chiaro"] .dv-testa .pos,html[data-tema="chiaro"] .dv-testa .neg{color:#fff}
+html[data-tema="chiaro"] .dv-testa .pos span,html[data-tema="chiaro"] .dv-testa .neg span{color:rgba(255,255,255,.9)}
+html[data-tema="chiaro"] .dv-rimb{background:linear-gradient(90deg,#fff6de,#fffdf6)}
+html[data-tema="chiaro"] .dv-rimb .imp{color:#a86400}
+html[data-tema="chiaro"] .chip-g.on{color:#fff}
+html[data-tema="chiaro"] .ic.on{box-shadow:0 0 0 2px #ddd6fe}
+html[data-tema="chiaro"] .dv-x{background:#ffe5e9}
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html[data-tema="chiaro"] .eroe .sopra{color:#5b21b6!important}

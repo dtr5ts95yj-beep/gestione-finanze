@@ -53,3 +53,5 @@ main{width:100%}
 #foglio{width:100%;overflow-x:hidden}
 .dv-filtri select,.dv-input,.dv-pers input,.dv-num{max-width:100%}
 select{-webkit-appearance:none;appearance:none;padding-right:30px!important;background-image:linear-gradient(45deg,transparent 50%,var(--tenue) 50%),linear-gradient(135deg,var(--tenue) 50%,transparent 50%)!important;background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
+.dv-cat-btn{border:0;padding:0}.dv-cat-btn.on{box-shadow:0 0 0 2px var(--rosa)}
+.dv-nuova{border-style:dashed}

@@ -14,6 +14,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="dividi.css">
+<link rel="stylesheet" href="tema.css">
+<script>try{var t=localStorage.getItem("pref_tema")||"auto";if(t==="chiaro"||(t==="auto"&&!matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-tema","chiaro")}catch(e){}</script>
 <style>
 /* GESTIONE RATE — stessa grafica di GESTIONE DISTRIBUTORI */
 @font-face{font-family:"Inter";src:url(font/inter-Regular.woff) format("woff");font-weight:400;font-display:swap}
@@ -206,7 +208,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "16";
+const VERSIONE = "17";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -455,6 +457,15 @@ function bindPicker(f, st){
 }
 const thumb = d => d.photo ? `<span class="thumb"><img src="${d.photo}" alt=""></span>` : `<span class="thumb ic-t" style="--c:${d.color}">${icoSvg(d.icon)}</span>`;
 
+/* ---------- aspetto: chiaro, scuro o automatico come l'iPhone ---------- */
+const tema = () => { try { return localStorage.getItem("pref_tema") || "auto"; } catch(e){ return "auto"; } };
+function eScuro(){ const t = tema(); if (t === "chiaro") return false; if (t === "scuro") return true; try { return matchMedia("(prefers-color-scheme: dark)").matches; } catch(e){ return true; } }
+function applicaTema(){ const r = document.documentElement; if (eScuro()) r.removeAttribute("data-tema"); else r.setAttribute("data-tema", "chiaro");
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", eScuro() ? "#140b26" : "#f2f2f7"); }
+applicaTema();
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applicaTema); } catch(e){}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) applicaTema(); });
+
 /* ---------- navigazione ---------- */
 let view = "home";
 document.querySelectorAll("#schede button").forEach(b => b.onclick = () => go(b.dataset.v));
@@ -596,6 +607,9 @@ function vSet(){
   const st = S.settings, gh = st.gh;
   const calUrl = (location.origin + location.pathname).replace(/index\.html$/,"").replace(/^https?:/,"webcal:") + gh.path;
   return `<div class="riga-titolo"><div><div class="sopra">Calendario, backup e dati</div><h1>Opzioni</h1></div></div>
+    <h2><span>Aspetto</span></h2>
+    <div class="carta"><div class="segmenti seg3">${[["chiaro","Chiaro"],["scuro","Scuro"],["auto","Automatico"]].map(([v, t]) => `<button data-act="tema" data-arg="${v}" aria-pressed="${tema() === v}">${t}</button>`).join("")}</div>
+    <span class="tenue">${tema() === "auto" ? `Automatico segue l'iPhone: adesso è <b style="color:var(--testo)">${eScuro() ? "scuro" : "chiaro"}</b>.` : tema() === "scuro" ? "Sempre scuro, viola e rosa." : "Sempre chiaro, bianco e viola."}</span></div>
     <h2><span>Calendario automatico</span>${autoCal() ? `<span class="pill verde">Attivo</span>` : ""}</h2>
     <div class="carta"><span class="tenue">Con il calendario automatico le scadenze compaiono, si aggiornano e spariscono da sole dal Calendario dell'iPhone. Per la Skoda arriva un promemoria ogni giorno finché non segni “Pagata”.</span>
     ${autoCal() ? `<span class="tenue">Ultimo aggiornamento: <b style="color:var(--testo)">${gh.last ? new Date(gh.last).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "mai"}</b></span>
@@ -988,6 +1002,7 @@ const ACT = {
     const url = URL.createObjectURL(file); const a = document.createElement("a"); a.href = url; a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(url), 60000); fatto();
   },
   restore: () => $("#fileIn").click(),
+  tema: v => { try { localStorage.setItem("pref_tema", v); } catch(e){} applicaTema(); render(); },
   reset: () => { if (!ask("Cancello tutti i dati e rimetto quelli iniziali? Fai prima un backup se ti serve.")) return;
     const tok = S.settings.gh.token; S = seed(); S.settings.gh.token = tok; fix(); save(); render(); avviso("Dati iniziali ricaricati"); }
 };
