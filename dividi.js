@@ -369,13 +369,17 @@ function formGruppo(g){
   const html = () => `<div class="campo"><label>Nome del gruppo</label><input id="gNome" maxlength="60" placeholder="es. Weekend al Garda" value="${esc(g ? g.name : "")}"></div>
     <div class="campo"><label>Valuta del gruppo</label><select id="gVal" ${haSpese ? "disabled" : ""}>${opzValute(g ? g.currency : "EUR")}</select>
       ${haSpese ? `<span class="tenue">Non si cambia quando ci sono già spese. Le spese in altre valute le inserisci con il loro cambio.</span>` : ""}</div>
+    ${FAM ? `<h2><span>Persone</span></h2><div class="lista">${pers.map(p => `<div class="voce"><span class="corpo"><b>${esc(p.name)}</b></span>${p.me ? `<span class="pill rosa">tu</span>` : ""}</div>`).join("")}</div>
+      <span class="tenue">Le persone le decide Andrea dalla sua app.</span>` : ""}
+    <div ${FAM ? "hidden" : ""}>
     <h2><span>Persone</span><span>tocca ● per dire chi sei tu</span></h2>
     <div class="lista" id="gPers">${pers.map((p, k) => `<div class="voce dv-pers"><button type="button" class="dv-io${p.me ? " on" : ""}" data-k="${k}" aria-label="Sono io">${p.me ? "io" : ""}</button>
       <input value="${esc(p.name)}" data-n="${k}" maxlength="40" placeholder="Nome">
       ${g && collegata(g, p.id) ? `<span class="tenue dv-lock" title="Ha spese collegate">🔒</span>` : `<button type="button" class="dv-x" data-x="${k}" aria-label="Togli">✕</button>`}</div>`).join("")}</div>
     <div class="affianca"><input id="gNuova" class="dv-input" placeholder="Nome di una persona" maxlength="40"><button type="button" class="btn secondario piccolo" id="gAdd" style="flex:0 0 auto">Aggiungi</button></div>
-    ${g ? `<span class="tenue">Chi ha spese o rimborsi collegati non si può togliere (🔒): puoi solo cambiargli il nome.</span>` : ""}
-    ${FAMIL ? `<span class="tenue">Puoi aggiungere altri familiari: li vedrete tutti e due.</span>` : ""}
+    </div>
+    ${g && !FAM ? `<span class="tenue">Chi ha spese o rimborsi collegati non si può togliere (🔒): puoi solo cambiargli il nome.</span>` : ""}
+    ${FAMIL && !FAM ? `<span class="tenue">Puoi aggiungere altri familiari: li vedrete tutti e due.</span>` : ""}
     <button class="btn grad" id="gSalva">${nuovo ? "Crea il gruppo" : "Salva"}</button>
     ${g ? `<h2><span>Esporta</span></h2><div class="affianca"><button class="btn secondario" id="gPdf">PDF</button><button class="btn vuoto" id="gCsv">CSV / Excel</button></div>` : ""}
     ${FAMIL && g && g.id === GID ? `<h2><span>Spese fisse ogni mese</span></h2><div class="lista">${fisse().map(x => `<button type="button" class="voce" data-fx="${x.id}"><span class="corpo"><b>${esc(x.desc)}</b>
