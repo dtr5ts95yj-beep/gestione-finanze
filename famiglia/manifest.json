@@ -1,6 +1,6 @@
 {
-  "name": "Spese famiglia",
-  "short_name": "Spese famiglia",
+  "name": "Spese familiari",
+  "short_name": "Spese familiari",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

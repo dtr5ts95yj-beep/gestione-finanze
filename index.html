@@ -80,7 +80,7 @@ h2{margin:10px 0 0;font-size:12px;font-weight:600;color:var(--tenue);text-transf
 .interr input::after{content:"";position:absolute;top:2px;left:2px;width:25px;height:25px;border-radius:50%;background:#fff;transition:transform .2s}
 .interr input:checked{background:linear-gradient(90deg,var(--a1),var(--a2))}.interr input:checked::after{transform:translateX(20px)}
 /* barra in basso */
-#schede{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px calc(var(--basso) + 6px);
+#schede{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 4px calc(var(--basso) + 6px);
   background:color-mix(in srgb,var(--fondo) 94%,transparent);border-top:1px solid var(--linea);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:5}
 #schede button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;background:none;border:0;color:var(--tenue);font-size:10.5px;font-weight:500}
 #schede button svg{width:25px;height:25px;stroke-width:1.7}
@@ -196,7 +196,8 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
   <button data-v="home" aria-current="page"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z"/></svg>Oggi<span class="conta" id="cnt" hidden></span></button>
   <button data-v="scad"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Scadenze</button>
   <button data-v="debiti"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Prestiti</button>
-  <button data-v="dividi"><svg class="ico" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14.5 20c0-2.4 1.2-4.5 2.5-4.5s4 1.9 4 4.5"/></svg>Dividi spese</button>
+  <button data-v="dividi"><svg class="ico" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14.5 20c0-2.4 1.2-4.5 2.5-4.5s4 1.9 4 4.5"/></svg>Dividi<br>spese</button>
+  <button data-v="familiari"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M12 18s-3.5-2.1-3.5-4.4A1.9 1.9 0 0 1 12 12.4a1.9 1.9 0 0 1 3.5 1.2C15.5 15.9 12 18 12 18z"/></svg>Spese<br>familiari</button>
   <button data-v="set"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Opzioni</button>
 </nav>
 <div id="velo" hidden></div>
@@ -208,7 +209,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "22";
+const VERSIONE = "23";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -307,7 +308,7 @@ function load(){
   if (!S || !Array.isArray(S.debts)) S = seed();
   fix(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
 }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ avviso("Impossibile salvare i dati"); } scheduleSync(); if (window.DIVIDI && DIVIDI.rateCambiate) DIVIDI.rateCambiate(); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ avviso("Impossibile salvare i dati"); } scheduleSync(); if (window.FAMILIARI) FAMILIARI.rateCambiate(); }
 
 /* ---------- calcoli ---------- */
 const getDebt = id => S.debts.find(d => d.id === id);
@@ -478,6 +479,7 @@ function render(){
   const late = allOpen().filter(x => isLate(x.i)).length; const c = $("#cnt"); c.hidden = !late; c.textContent = late;
   const el = $("#schermo");
   if (view === "dividi"){ if (window.DIVIDI) DIVIDI.render(el); else el.innerHTML = `<div class="vuoto-msg">Carico…</div>`; return; }
+  if (view === "familiari"){ if (window.FAMILIARI) FAMILIARI.render(el); else el.innerHTML = `<div class="vuoto-msg">Carico…</div>`; return; }
   el.innerHTML = view === "home" ? vHome() : view === "scad" ? vScad() : view === "debiti" ? vDebiti() : vSet();
   bind(el);
 }
@@ -995,6 +997,7 @@ const ACT = {
   backup: async () => {
     const copy = JSON.parse(JSON.stringify(S)); copy.settings.gh.token = "";
     if (window.DIVIDI){ const dv = DIVIDI.dump(); if (dv) copy.dividi = dv; }
+    if (window.FAMILIARI){ const fm = FAMILIARI.dump(); if (fm) copy.familiari = fm; }
     const fatto = () => { if (window.DIVIDI) DIVIDI.backupDone(); };
     const txt = JSON.stringify(copy, null, 2); const name = `backup-rate-${todayIso()}.json`;
     const file = new File([txt], name, {type:"application/json"});
@@ -1010,8 +1013,8 @@ function readSet(){ const dd = $("#sDays"), tt = $("#sTime"); if (dd) S.settings
 $("#fileIn").onchange = e => {
   const f = e.target.files[0]; if (!f) return; const rd = new FileReader();
   rd.onload = () => { try { const o = JSON.parse(rd.result); if (!Array.isArray(o.debts)) throw 0;
-      if (!ask("Sostituisco i dati attuali con quelli del backup?")) return; const dv = o.dividi; delete o.dividi;
-      const tok = S.settings.gh.token; S = o; fix(); S.settings.gh.token = tok; save(); if (dv && window.DIVIDI) DIVIDI.restore(dv); render(); avviso("Backup ripristinato ✓"); }
+      if (!ask("Sostituisco i dati attuali con quelli del backup?")) return; const dv = o.dividi, fm = o.familiari; delete o.dividi; delete o.familiari;
+      const tok = S.settings.gh.token; S = o; fix(); S.settings.gh.token = tok; save(); if (dv && window.DIVIDI) DIVIDI.restore(dv); if (fm && window.FAMILIARI) FAMILIARI.restore(fm); render(); avviso("Backup ripristinato ✓"); }
     catch(_){ avviso("File di backup non valido"); } e.target.value = ""; };
   rd.readAsText(f);
 };
@@ -1043,5 +1046,6 @@ if ("serviceWorker" in navigator && location.protocol === "https:"){
 }
 </script>
 <script src="dividi.js"></script>
+<script>window.DIVIDI = creaDividi(window.APP, "dividi"); window.FAMILIARI = creaDividi(window.APP, "familiari");</script>
 </body>
 </html>

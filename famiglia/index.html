@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Spese famiglia">
-<title>Spese famiglia</title>
+<meta name="apple-mobile-web-app-title" content="Spese familiari">
+<title>Spese familiari</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -27,7 +27,7 @@ body.famiglia main{padding-bottom:calc(var(--basso) + 40px)}
     <circle cx="55" cy="55" r="44" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/>
     <circle cx="55" cy="55" r="44" fill="none" stroke="url(#sp-g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="80" transform="rotate(-90 55 55)"/>
     <text x="55" y="68" text-anchor="middle" font-family="Inter,system-ui" font-size="40" font-weight="900" fill="#fff">€</text></svg>
-  <div class="sp-nome"><span>SPESE</span><b>FAMIGLIA</b></div>
+  <div class="sp-nome"><span>SPESE</span><b>FAMILIARI</b></div>
   <div class="sp-ver" id="sp-ver"></div>
 </div>
 <main id="schermo"></main>
@@ -37,7 +37,7 @@ body.famiglia main{padding-bottom:calc(var(--basso) + 40px)}
 <script>
 "use strict";
 {
-const VERSIONE = "5";
+const VERSIONE = "6";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function avviso(t){ const el = $("#avviso"); el.textContent = t; el.hidden = false; clearTimeout(avviso.t); avviso.t = setTimeout(() => el.hidden = true, 2800); }
@@ -56,7 +56,7 @@ function applicaTema(){ let t = "auto"; try { t = localStorage.getItem("pref_tem
   $('meta[name="theme-color"]').setAttribute("content", scuro ? "#140b26" : "#f2f2f7"); }
 applicaTema();
 try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applicaTema); } catch(e){}
-window.APP = {esc, avviso, ask, sheet, close, vista: () => "dividi", backup: () => {}, famiglia: true};
+window.APP = {esc, avviso, ask, sheet, close, vista: () => "familiari", backup: () => {}};
 $("#sp-ver").textContent = `versione ${VERSIONE}`;
 setTimeout(() => $("#splash").classList.add("via"), sessionStorage.getItem("visto") ? 50 : 1300);
 try { sessionStorage.setItem("visto", "1"); } catch(e){}
@@ -69,6 +69,6 @@ if ("serviceWorker" in navigator && location.protocol === "https:"){
 }
 </script>
 <script src="../dividi.js"></script>
-<script>DIVIDI.render(document.getElementById("schermo"));</script>
+<script>window.DIVIDI = creaDividi(window.APP, "famiglia"); DIVIDI.render(document.getElementById("schermo"));</script>
 </body>
 </html>
