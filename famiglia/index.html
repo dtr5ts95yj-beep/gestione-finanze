@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140b26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spese famiglia">
+<title>Spese famiglia</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="../dividi.css">
+<link rel="stylesheet" href="../tema.css">
+<style>
+body.famiglia .dv-fab{bottom:calc(var(--basso) + 24px)}
+body.famiglia main{padding-bottom:calc(var(--basso) + 40px)}
+</style>
+<script>try{var t=localStorage.getItem("pref_tema")||"auto";if(t==="chiaro"||(t==="auto"&&!matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-tema","chiaro")}catch(e){}</script>
+</head>
+<body class="famiglia">
+<div id="splash" aria-hidden="true">
+  <svg class="sp-mon" viewBox="0 0 110 110"><defs><linearGradient id="sp-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fb5"/><stop offset=".6" stop-color="#b44dff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs>
+    <circle cx="55" cy="55" r="44" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/>
+    <circle cx="55" cy="55" r="44" fill="none" stroke="url(#sp-g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="80" transform="rotate(-90 55 55)"/>
+    <text x="55" y="68" text-anchor="middle" font-family="Inter,system-ui" font-size="40" font-weight="900" fill="#fff">€</text></svg>
+  <div class="sp-nome"><span>SPESE</span><b>FAMIGLIA</b></div>
+  <div class="sp-ver" id="sp-ver"></div>
+</div>
+<main id="schermo"></main>
+<div id="velo" hidden></div>
+<div id="foglio" hidden></div>
+<div id="avviso" hidden></div>
+<script>
+"use strict";
+{
+const VERSIONE = "1";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function avviso(t){ const el = $("#avviso"); el.textContent = t; el.hidden = false; clearTimeout(avviso.t); avviso.t = setTimeout(() => el.hidden = true, 2800); }
+function ask(msg){ try { return window.confirm(msg); } catch(e){ return true; } }
+function sheet(title, body, after){
+  const f = $("#foglio");
+  f.innerHTML = `<button class="chiudi" aria-label="Chiudi">✕</button><div><h1>${esc(title)}</h1></div>${body}`;
+  f.hidden = false; $("#velo").hidden = false; f.scrollTop = 0;
+  f.querySelector(".chiudi").onclick = close; after && after(f);
+}
+function close(){ $("#foglio").hidden = true; $("#velo").hidden = true; }
+$("#velo").onclick = close;
+function applicaTema(){ let t = "auto"; try { t = localStorage.getItem("pref_tema") || "auto"; } catch(e){}
+  const scuro = t === "scuro" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (scuro) document.documentElement.removeAttribute("data-tema"); else document.documentElement.setAttribute("data-tema", "chiaro");
+  $('meta[name="theme-color"]').setAttribute("content", scuro ? "#140b26" : "#f2f2f7"); }
+applicaTema();
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applicaTema); } catch(e){}
+window.APP = {esc, avviso, ask, sheet, close, vista: () => "dividi", backup: () => {}, famiglia: true};
+$("#sp-ver").textContent = `versione ${VERSIONE}`;
+setTimeout(() => $("#splash").classList.add("via"), sessionStorage.getItem("visto") ? 50 : 1300);
+try { sessionStorage.setItem("visto", "1"); } catch(e){}
+setTimeout(() => $("#splash").remove(), 2000);
+if ("serviceWorker" in navigator && location.protocol === "https:"){
+  navigator.serviceWorker.register("sw.js", {updateViaCache: "none", scope: "./"}).then(r => r.update()).catch(() => {});
+  let ricaricata = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (ricaricata) return; ricaricata = true; location.reload(); });
+}
+}
+</script>
+<script src="../dividi.js"></script>
+<script>DIVIDI.render(document.getElementById("schermo"));</script>
+</body>
+</html>

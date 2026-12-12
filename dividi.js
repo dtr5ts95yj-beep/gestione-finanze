@@ -61,7 +61,8 @@ const COL_G = ["#ff6fb5","#b44dff","#7cc4ff","#6ee7b7","#ffb36b","#ffd166","#7c5
 const inizialeColore = (s, k) => `<span class="dv-av" style="--c:${COL_G[k % COL_G.length]}">${esc((s || "?").trim().charAt(0).toUpperCase())}</span>`;
 
 /* ---------- archivio (IndexedDB) ---------- */
-const DBN = "dividi-spese", ST = "dati", FALLBACK = "dividi-spese-copia";
+const FAM = !!A.famiglia;
+const DBN = FAM ? "dividi-famiglia" : "dividi-spese", ST = "dati", FALLBACK = DBN + "-copia";
 let D = null, dbp = null;
 const vuoto = () => ({v:1, groups:[], meta:{lastBackup:null, firstUse: oggi(), myName:"Io"}});
 function apri(){ if (!dbp) dbp = new Promise((ok, ko) => { const r = indexedDB.open(DBN, 1);
@@ -72,18 +73,26 @@ function sistema(o){
   o = o && typeof o === "object" ? o : vuoto();
   o.groups = Array.isArray(o.groups) ? o.groups : []; o.meta = Object.assign({lastBackup:null, firstUse: oggi(), myName:"Io"}, o.meta || {});
   if (!Array.isArray(o.meta.cats) || !o.meta.cats.length) o.meta.cats = CAT_BASE.map(c => ({...c}));
+  o.meta.io ||= {}; o.meta.tombG ||= {}; o.meta.tombC ||= {}; if (o.meta.sync === undefined) o.meta.sync = null;
+  o.groups.forEach(g => { if (!(g.id in o.meta.io)){ const me = (g.people || []).find(p => p.me); if (me) o.meta.io[g.id] = me.id; } if (FAM) g.shared = true; });
   o.groups.forEach(g => { g.items && g.items.forEach(e => { if (e.cat === "alloggio") e.cat = "casa"; }); g.people ||= []; g.items ||= []; g.currency ||= "EUR"; g.created ||= oggi(); g.archived = !!g.archived; });
   return o;
 }
-function salva(){
+function salva(senzaSync){
+  if (!senzaSync) programmaSync();
   const copia = JSON.parse(JSON.stringify(D));
   scrivi(copia).catch(() => { try { localStorage.setItem(FALLBACK, JSON.stringify(copia)); } catch(e){ A.avviso("Impossibile salvare i dati di Dividi spese"); } });
 }
 const pronto = (async () => {
   try { D = sistema(await leggi()); }
   catch(e){ try { D = sistema(JSON.parse(localStorage.getItem(FALLBACK))); } catch(_){ D = vuoto(); } }
+  if (FAM && location.hash.includes("SPESE1:")){ const c = leggiCodice(decodeURIComponent(location.hash)); if (c && !D.meta.sync){ D.meta.sync = c; salva(true); } history.replaceState(null, "", location.pathname); }
   ridisegna();
+  sincronizza(false);
 })();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizza(false); });
+window.addEventListener("online", () => sincronizza(false));
+setInterval(() => { if (!document.hidden) sincronizza(false); }, 60000);
 
 /* ---------- calcoli (tutto in centesimi della valuta del gruppo) ---------- */
 // Divide un totale in centesimi secondo dei pesi. I centesimi che avanzano vanno a chi ha il resto più alto, a pari resto a chi viene prima nell'elenco.
@@ -171,7 +180,7 @@ function render(el){
 function ridisegna(){ if (EL && EL.isConnected && A.vista() === "dividi") render(EL); }
 
 function promemoriaBackup(){
-  if (!D.groups.length) return "";
+  if (FAM || !D.groups.length) return "";
   const lb = D.meta.lastBackup;
   if (lb && giorniDa(lb) < 30) return "";
   return `<div class="carta avviso-carta"><b>${lb ? `Ultimo backup ${giorniDa(lb)} giorni fa` : "Non hai ancora fatto un backup"}</b>
@@ -179,18 +188,20 @@ function promemoriaBackup(){
     <button class="btn secondario" data-d="backup">Fai il backup ora</button></div>`;
 }
 function vElenco(){
+  if (FAM && !D.meta.sync) return vCollega();
   const att = D.groups.filter(g => !g.archived), arc = D.groups.filter(g => g.archived);
   const riga = (g, k) => { const me = io(g), b = saldi(g), mio = me ? b[me.id] : 0, n = spese(g).length;
     if (ui.mod) return `<div class="voce">${inizialeColore(g.name, k)}<span class="corpo"><b class="taglia">${esc(g.name)}</b><small>${g.people.length} persone · ${n} ${n === 1 ? "spesa" : "spese"}</small></span>
       <button class="btn pericolo piccolo" data-d="delGruppo" data-a="${g.id}">Elimina</button></div>`;
     return `<button class="voce" data-d="apri" data-a="${g.id}">${inizialeColore(g.name, k)}
-      <span class="corpo"><b class="taglia">${esc(g.name)}</b><small>${g.people.length} persone · ${n} ${n === 1 ? "spesa" : "spese"}</small>
+      <span class="corpo"><b class="taglia">${esc(g.name)}</b><small>${!FAM && g.shared ? "☁︎ condiviso · " : ""}${g.people.length} persone · ${n} ${n === 1 ? "spesa" : "spese"}</small>
       ${mio > 0 ? `<span class="pill verde">Ricevi ${fc(mio, g.currency)}</span>` : mio < 0 ? `<span class="pill rosso">Devi ${fc(-mio, g.currency)}</span>` : `<span class="pill rosa">In pari</span>`}</span>
       <span class="imp">${fc(totaleGruppo(g), g.currency)}</span></button>`; };
-  return `<div class="riga-titolo"><div><div class="sopra">Spese di gruppo</div><h1>Dividi spese</h1></div>
+  return `<div class="riga-titolo"><div><div class="sopra">${FAM ? "Condivise in famiglia" : "Spese di gruppo"}</div><h1>${FAM ? "Spese famiglia" : "Dividi spese"}</h1></div>
       <button class="btn piccolo" data-d="nuovoGruppo">+ Gruppo</button></div>
     ${promemoriaBackup()}
-    ${D.groups.length ? `<div class="affianca"><button class="btn ${ui.mod ? "" : "vuoto "}piccolo" data-d="mod">${ui.mod ? "Fine" : "Modifica elenco"}</button><button class="btn vuoto piccolo" data-d="categorie">Categorie</button></div>` : `<button class="btn vuoto piccolo" data-d="categorie">Categorie</button>`}
+    ${statoSync()}
+    ${FAM && !D.meta.sync ? "" : `<div class="affianca">${D.groups.length ? `<button class="btn ${ui.mod ? "" : "vuoto "}piccolo" data-d="mod">${ui.mod ? "Fine" : "Modifica"}</button>` : ""}<button class="btn vuoto piccolo" data-d="categorie">Categorie</button>${FAM ? "" : `<button class="btn vuoto piccolo" data-d="condividi">Famiglia</button>`}</div>`}
     ${att.length ? `<div class="lista">${att.map(riga).join("")}</div>`
       : `<div class="carta"><b>Nessun gruppo</b><span class="tenue">Crea un gruppo per un viaggio, una cena o le spese di casa. Aggiungi le persone, poi le spese: l'app calcola chi deve dare quanto a chi.</span>
         <button class="btn" data-d="nuovoGruppo">Crea il primo gruppo</button></div>`}
@@ -201,8 +212,10 @@ function vGruppo(g){
   const me = io(g), b = saldi(g), mio = me ? b[me.id] : 0;
   const seg = [["spese","Spese"],["saldi","Saldi"],["riep","Riepilogo"]];
   return `<button class="dv-indietro" data-d="indietro"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Gruppi</button>
-    <div class="riga-titolo"><div style="min-width:0"><div class="sopra">${g.people.length} persone · ${g.currency}${g.archived ? " · archiviato" : ""}</div><h1 class="dv-tit">${esc(g.name)}</h1></div>
+    <div class="riga-titolo"><div style="min-width:0"><div class="sopra">${g.shared && !FAM ? "☁︎ condiviso · " : ""}${g.people.length} persone · ${g.currency}${g.archived ? " · archiviato" : ""}</div><h1 class="dv-tit">${esc(g.name)}</h1></div>
       <button class="btn piccolo vuoto" data-d="impGruppo" aria-label="Impostazioni gruppo">Modifica</button></div>
+    ${g.shared && g.people.length && !io(g) ? `<div class="carta avviso-carta"><b>Chi sei tu in questo gruppo?</b><span class="tenue">Serve per mostrarti il tuo saldo. Vale solo su questo telefono.</span>
+      <div class="dv-chips">${g.people.map(p => `<button type="button" class="chip-g" data-d="sonoIo" data-a="${p.id}">${esc(p.name)}</button>`).join("")}</div></div>` : ""}
     <div class="dv-testa"><div><span>Totale speso</span><b>${fc(totaleGruppo(g), g.currency)}</b></div>
       <div class="${mio > 0 ? "pos" : mio < 0 ? "neg" : ""}"><span>${me ? "Il mio saldo" : "Saldo"}</span><b>${mio > 0 ? "+" : ""}${fc(mio, g.currency)}</b><small>${mio > 0 ? "devi ricevere" : mio < 0 ? "devi dare" : "in pari"}</small></div></div>
     <div class="segmenti dv-seg3">${seg.map(([k, t]) => `<button data-d="tab" data-a="${k}" aria-pressed="${ui.tab === k}">${t}</button>`).join("")}</div>
@@ -284,8 +297,13 @@ const AZ = {
   mod: () => { ui.mod = !ui.mod; ridisegna(); },
   delGruppo: id => { const g = getG(id); if (!g) return; const n = g.items.length;
     if (!A.ask(`Elimino il gruppo “${g.name}”${n ? ` con ${n} movimenti` : ""}? Non si può annullare.`)) return;
+    if (g.shared) D.meta.tombG[id] = Date.now();
     D.groups = D.groups.filter(x => x.id !== id); if (!D.groups.length) ui.mod = false; salva(); ridisegna(); A.avviso("Gruppo eliminato"); },
   categorie: () => formCategorie(),
+  condividi: () => formCondividi(),
+  sincronizza: () => sincronizza(true),
+  sonoIo: pid => { const g = getG(ui.g); D.meta.io[g.id] = pid; g.people.forEach(p => p.me = p.id === pid); salva(true); ridisegna(); },
+  collega: () => { const t = document.querySelector("#kCod"); collegaCodice(t ? t.value : ""); },
   backup: () => A.backup(),
   nuovoGruppo: () => formGruppo(),
   impGruppo: () => formGruppo(getG(ui.g)),
@@ -294,7 +312,7 @@ const AZ = {
   apriVoce: id => { const g = getG(ui.g), e = g.items.find(x => x.id === id); if (!e) return; e.type === "rimborso" ? formRimborso(g, e) : formSpesa(g, e); },
   fatto: k => { const g = getG(ui.g), x = semplifica(g, saldi(g))[+k]; if (!x) return;
     if (!A.ask(`Segno che ${nome(g, x.da)} ha dato ${fc(x.c, g.currency)} a ${nome(g, x.a)}?`)) return;
-    g.items.push({id: uid(), type:"rimborso", from: x.da, to: x.a, amount: x.c / 100, date: oggi(), note:"Pagamento suggerito", ts: Date.now()});
+    g.items.push({id: uid(), type:"rimborso", from: x.da, to: x.a, amount: x.c / 100, date: oggi(), note:"Pagamento suggerito", ts: Date.now(), mod: Date.now()});
     salva(); ridisegna(); A.avviso("Rimborso registrato ✓"); },
   pdf: () => esportaPdf(getG(ui.g)),
   csv: () => esportaCsv(getG(ui.g))
@@ -315,6 +333,7 @@ function formGruppo(g){
       ${g && collegata(g, p.id) ? `<span class="tenue dv-lock" title="Ha spese collegate">🔒</span>` : `<button type="button" class="dv-x" data-x="${k}" aria-label="Togli">✕</button>`}</div>`).join("")}</div>
     <div class="affianca"><input id="gNuova" class="dv-input" placeholder="Nome di una persona" maxlength="40"><button type="button" class="btn secondario piccolo" id="gAdd" style="flex:0 0 auto">Aggiungi</button></div>
     ${g ? `<span class="tenue">Chi ha spese o rimborsi collegati non si può togliere (🔒): puoi solo cambiargli il nome.</span>` : ""}
+    ${!FAM && D.meta.sync ? `<label class="carta interr"><span><b>Condiviso in famiglia</b><br><span class="tenue">Lo vede e lo modifica anche chi usa “Spese famiglia”</span></span><input type="checkbox" id="gCond" ${g && g.shared ? "checked" : ""}></label>` : ""}
     <button class="btn grad" id="gSalva">${nuovo ? "Crea il gruppo" : "Salva"}</button>
     ${g ? `<h2><span>Esporta</span></h2><div class="affianca"><button class="btn secondario" id="gPdf">PDF</button><button class="btn vuoto" id="gCsv">CSV / Excel</button></div>
       <h2><span>Gruppo</span></h2><button class="btn vuoto" id="gArch">${g.archived ? "Riporta tra i gruppi attivi" : "Archivia il gruppo"}</button>
@@ -335,18 +354,23 @@ function formGruppo(g){
       if (!pers.some(p => p.me)) pers[0].me = true;
       pers.forEach(p => p.name = p.name.trim());
       const me = pers.find(p => p.me); if (me) D.meta.myName = me.name;
-      if (nuovo){ const ng = {id: uid(), name: n, currency: f.querySelector("#gVal").value, created: oggi(), archived:false, people: pers, items: []};
+      const ora = Date.now(); pers.forEach(p => { const v = g && g.people.find(q => q.id === p.id); if (!v || v.name !== p.name) p.mod = ora; });
+      const cond = FAM || (f.querySelector("#gCond") ? f.querySelector("#gCond").checked : !!(g && g.shared));
+      if (nuovo){ const ng = {id: uid(), name: n, currency: f.querySelector("#gVal").value, created: oggi(), archived:false, people: pers, items: [], shared: cond, mod: ora};
+        if (me) D.meta.io[ng.id] = me.id;
         D.groups.unshift(ng); ui.g = ng.id; ui.tab = "spese"; ui.fP = ""; ui.fT = "tutto"; }
       else { g.name = n; if (!haSpese) g.currency = f.querySelector("#gVal").value;
         const tolte = g.people.filter(p => !pers.some(q => q.id === p.id));
         if (tolte.some(p => collegata(g, p.id))) return A.avviso("Una persona tolta ha spese collegate");
-        g.people = pers; if (ui.fP && !pers.some(p => p.id === ui.fP)) ui.fP = ""; }
+        g.tombP ||= {}; tolte.forEach(p => g.tombP[p.id] = ora);
+        g.people = pers; g.mod = ora; g.shared = cond; if (me) D.meta.io[g.id] = me.id; if (ui.fP && !pers.some(p => p.id === ui.fP)) ui.fP = ""; }
       salva(); A.close(); ridisegna(); A.avviso(nuovo ? "Gruppo creato ✓" : "Salvato ✓"); };
     if (g){
       f.querySelector("#gPdf").onclick = () => esportaPdf(g);
       f.querySelector("#gCsv").onclick = () => esportaCsv(g);
-      f.querySelector("#gArch").onclick = () => { g.archived = !g.archived; salva(); A.close(); if (g.archived) ui.g = null; ridisegna(); A.avviso(g.archived ? "Gruppo archiviato" : "Gruppo riportato tra gli attivi"); };
+      f.querySelector("#gArch").onclick = () => { g.archived = !g.archived; g.mod = Date.now(); salva(); A.close(); if (g.archived) ui.g = null; ridisegna(); A.avviso(g.archived ? "Gruppo archiviato" : "Gruppo riportato tra gli attivi"); };
       f.querySelector("#gDel").onclick = () => { if (!A.ask(`Elimino il gruppo “${g.name}” con tutte le sue spese? Non si può annullare.`)) return;
+        if (g.shared) D.meta.tombG[g.id] = Date.now();
         D.groups = D.groups.filter(x => x.id !== g.id); ui.g = null; salva(); A.close(); ridisegna(); A.avviso("Gruppo eliminato"); };
     }
     if (tmp.nome != null) f.querySelector("#gNome").value = tmp.nome;
@@ -354,6 +378,146 @@ function formGruppo(g){
   }); };
   const tmp = {}; const salvaTemp = f => { tmp.nome = f.querySelector("#gNome").value; tmp.val = f.querySelector("#gVal").value; };
   disegna();
+}
+
+/* ---------- condivisione in famiglia (GitHub, repository privato) ---------- */
+const b64e = t => btoa(unescape(encodeURIComponent(t)));
+const b64d = t => decodeURIComponent(escape(atob(String(t).replace(/\s/g, ""))));
+let syncT = null, syncInCorso = false, syncDiNuovo = false;
+const haCondivisi = () => FAM || D.groups.some(g => g.shared);
+function programmaSync(){ if (!D || !D.meta.sync || !haCondivisi()) return; clearTimeout(syncT); syncT = setTimeout(() => sincronizza(false), 1200); }
+function unisciTomb(a = {}, b = {}){ const o = {...a}; for (const [k, v] of Object.entries(b || {})) o[k] = Math.max(o[k] || 0, v); return o; }
+function unisciLista(a = [], b = [], tomb = {}){
+  const m = new Map();
+  for (const x of [...(a || []), ...(b || [])]){ if (!x || !x.id) continue; if (tomb[x.id] && tomb[x.id] >= (x.mod || 0)) continue;
+    const y = m.get(x.id); if (!y || (x.mod || 0) > (y.mod || 0)) m.set(x.id, x); }
+  return [...m.values()];
+}
+const stabile = o => JSON.stringify(o, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
+const perRemoto = g => { const c = JSON.parse(JSON.stringify(g)); c.people.forEach(p => delete p.me); delete c.shared; return c; };
+function unisciGruppo(l, r){
+  if (!r) return perRemoto(l); if (!l) return JSON.parse(JSON.stringify(r));
+  const lc = perRemoto(l), base = (lc.mod || 0) >= (r.mod || 0) ? lc : r;
+  const tomb = unisciTomb(lc.tomb, r.tomb), tombP = unisciTomb(lc.tombP, r.tombP);
+  return {...base, tomb, tombP, people: unisciLista(lc.people, r.people, tombP), items: unisciLista(lc.items, r.items, tomb).sort((x, y) => x.date.localeCompare(y.date) || (x.ts || 0) - (y.ts || 0))};
+}
+function unisci(rem){
+  rem = rem && typeof rem === "object" ? rem : {};
+  const tombG = unisciTomb(D.meta.tombG, rem.tombG), tombC = unisciTomb(D.meta.tombC, rem.tombC);
+  const solo = new Set(D.groups.filter(g => !g.shared).map(g => g.id)); // gruppi tolti dalla condivisione su questo telefono: restano su GitHub come sono
+  const loc = D.groups.filter(g => g.shared), ids = new Set([...loc.map(g => g.id), ...(rem.groups || []).map(g => g.id)]);
+  const gruppi = [];
+  ids.forEach(id => { const l = loc.find(g => g.id === id), r = (rem.groups || []).find(g => g.id === id);
+    if (solo.has(id)){ if (r) gruppi.push(r); return; }
+    const t = tombG[id], mod = Math.max(l ? l.mod || 0 : 0, r ? r.mod || 0 : 0); if (t && t >= mod) return; gruppi.push(unisciGruppo(l, r)); });
+  const cats = unisciLista(D.meta.cats, rem.cats, tombC);
+  return {v:1, groups: gruppi, cats, tombG, tombC};
+}
+function applica(m){
+  D.meta.tombG = m.tombG; D.meta.tombC = m.tombC; D.meta.cats = JSON.parse(JSON.stringify(m.cats));
+  D.groups.forEach(g => { if (g.shared && D.meta.tombG[g.id]) g._via = true; }); D.groups = D.groups.filter(g => !g._via);
+  m.groups.forEach(r => { const l0 = D.groups.find(g => g.id === r.id); if (l0 && !l0.shared) return; const nuovo = JSON.parse(JSON.stringify(r)); nuovo.shared = true;
+    const meId = D.meta.io[nuovo.id]; nuovo.people.forEach(p => { if (meId) p.me = p.id === meId; });
+    const l = D.groups.find(g => g.id === nuovo.id);
+    if (l){ Object.keys(l).forEach(k => delete l[k]); Object.assign(l, nuovo); } else D.groups.unshift(nuovo); });
+  if (ui.g && !getG(ui.g)) ui.g = null;
+}
+async function api(metodo, corpo){
+  const c = D.meta.sync, url = `https://api.github.com/repos/${c.o}/${c.r}/contents/${c.p}`;
+  const r = await fetch(url + (metodo === "GET" ? `?t=${Date.now()}` : ""), {method: metodo, cache: "no-store",
+    headers: {"Authorization": "Bearer " + c.t, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}, body: corpo ? JSON.stringify(corpo) : undefined});
+  return r;
+}
+async function sincronizza(aMano){
+  if (!D || !D.meta.sync) return; if (!haCondivisi() && !aMano) return;
+  if (syncInCorso){ syncDiNuovo = true; return; }
+  syncInCorso = true; clearTimeout(syncT);
+  try {
+    for (let tentativo = 0; tentativo < 4; tentativo++){
+      const g = await api("GET");
+      if (g.status === 401 || g.status === 403) throw new Error("La chiave non è valida o non ha il permesso su questo repository");
+      if (g.status === 404 && tentativo === 0){ const t = await fetch(`https://api.github.com/repos/${D.meta.sync.o}/${D.meta.sync.r}`, {headers: {"Authorization": "Bearer " + D.meta.sync.t}, cache: "no-store"});
+        if (!t.ok) throw new Error("Repository non trovato: controlla il nome e la chiave"); }
+      let rem = null, sha = undefined;
+      if (g.ok){ const j = await g.json(); sha = j.sha; try { rem = JSON.parse(b64d(j.content)); } catch(e){ rem = null; } }
+      else if (g.status !== 404) throw new Error("GitHub non risponde (" + g.status + ")");
+      const m = unisci(rem), cambiato = !rem || stabile({v:1, groups: rem.groups || [], cats: rem.cats || [], tombG: rem.tombG || {}, tombC: rem.tombC || {}}) !== stabile(m);
+      applica(m);
+      if (cambiato){
+        const p = await api("PUT", {message: "Aggiorna spese famiglia", content: b64e(JSON.stringify(m, null, 1)), sha});
+        if (p.status === 409 || p.status === 422) continue;
+        if (!p.ok) throw new Error("Non riesco a salvare su GitHub (" + p.status + ")");
+      }
+      D.meta.sync.last = new Date().toISOString(); D.meta.sync.err = null; salva(true); ridisegna();
+      if (aMano) A.avviso("Spese aggiornate ✓");
+      return;
+    }
+    throw new Error("Troppe modifiche nello stesso momento, riprova");
+  } catch(e){
+    D.meta.sync.err = navigator.onLine === false ? "Sei offline: aggiorno appena torna internet" : (e.message || "Errore di rete"); salva(true); ridisegna();
+    if (aMano) A.avviso(D.meta.sync.err);
+  } finally {
+    syncInCorso = false; if (syncDiNuovo){ syncDiNuovo = false; programmaSync(); }
+  }
+}
+function statoSync(){
+  const c = D.meta.sync; if (!c || !haCondivisi()) return "";
+  const ora = c.last ? new Date(c.last).toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"}) : null;
+  return `<div class="dv-sync${c.err ? " ko" : ""}"><span>${c.err ? "⚠︎ " + esc(c.err) : ora ? `☁︎ Aggiornato alle ${ora}` : "☁︎ Mai aggiornato"}</span><button class="dv-link" data-d="sincronizza">Aggiorna</button></div>`;
+}
+const codiceDa = c => "SPESE1:" + b64e(JSON.stringify({o: c.o, r: c.r, t: c.t, p: c.p}));
+function leggiCodice(t){ t = String(t || "").trim(); const i = t.indexOf("SPESE1:"); if (i < 0) return null;
+  try { const o = JSON.parse(b64d(t.slice(i + 7).split(/[\s#&]/)[0])); return o.o && o.r && o.t ? {o: o.o, r: o.r, t: o.t, p: o.p || "spese.json", last: null, err: null} : null; } catch(e){ return null; } }
+async function provaAccesso(c){
+  const r = await fetch(`https://api.github.com/repos/${c.o}/${c.r}`, {headers: {"Authorization": "Bearer " + c.t, "Accept": "application/vnd.github+json"}, cache: "no-store"});
+  if (r.status === 401) throw new Error("La chiave non è valida"); if (!r.ok) throw new Error("Repository non trovato o chiave senza accesso");
+  const j = await r.json(); if (j.permissions && !j.permissions.push) throw new Error("La chiave può solo leggere: serve “Contents: Read and write”");
+  return j;
+}
+async function collegaCodice(t){
+  const c = leggiCodice(t); if (!c) return A.avviso("Codice non valido: incolla tutto il codice che inizia con SPESE1:");
+  try { await provaAccesso(c); } catch(e){ return A.avviso(e.message); }
+  D.meta.sync = c; salva(true); ridisegna(); await sincronizza(true);
+}
+function vCollega(){
+  return `<div class="riga-titolo"><div><div class="sopra">Condivise in famiglia</div><h1>Spese famiglia</h1></div></div>
+    <div class="carta"><b>Collega l'app</b><span class="tenue">Incolla qui il codice di collegamento che ti hanno mandato (inizia con <b>SPESE1:</b>). Va fatto una volta sola.</span>
+      <textarea id="kCod" class="dv-input" rows="4" placeholder="SPESE1:…" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+      <button class="btn grad" data-d="collega">Collega</button></div>`;
+}
+function formCondividi(){
+  const c = D.meta.sync;
+  const link = new URL("famiglia/", location.href.replace(/[^/]*$/, "")).href;
+  const body = c ? `<div class="carta"><b>Collegato a ${esc(c.o)}/${esc(c.r)}</b>${statoSync() || `<span class="tenue">Nessun gruppo condiviso: apri un gruppo, tocca Modifica e accendi “Condiviso in famiglia”.</span>`}</div>
+      <h2><span>Per la tua compagna</span></h2>
+      <div class="carta"><span class="tenue"><b>1.</b> Sul suo iPhone apre questo link in Safari e lo aggiunge alla schermata Home (Condividi → Aggiungi alla schermata Home).</span>
+        <div class="dv-codice">${esc(link)}</div><button class="btn secondario" id="kLink">Copia il link</button>
+        <span class="tenue"><b>2.</b> Apre l'app “Spese famiglia” e incolla il codice di collegamento. Mandaglielo con AirDrop o scrivilo tu sul suo telefono: contiene la chiave, non pubblicarlo.</span>
+        <button class="btn grad" id="kCopia">Copia il codice di collegamento</button></div>
+      <button class="btn pericolo" id="kVia">Scollega da GitHub</button>`
+    : `<span class="tenue">Le spese dei gruppi condivisi vengono salvate in un repository <b>privato</b> su GitHub, così le vedete tutti e due. Serve una chiave che apre solo quel repository.</span>
+      <div class="carta"><span class="tenue"><b>1.</b> Su GitHub crea un repository <b>privato</b> chiamato <b>spese-famiglia</b> (spunta “Add a README file”).</span>
+        <span class="tenue"><b>2.</b> Settings → Developer settings → Fine-grained tokens → Generate new token: “Only select repositories” → spese-famiglia, permesso <b>Contents: Read and write</b>, scadenza lunga.</span>
+        <span class="tenue"><b>3.</b> Incolla qui sotto la chiave.</span></div>
+      <div class="griglia2"><div class="campo"><label>Utente GitHub</label><input id="kO" value="dtr5ts95yj-beep" autocapitalize="off"></div><div class="campo"><label>Repository</label><input id="kR" value="spese-famiglia" autocapitalize="off"></div></div>
+      <div class="campo"><label>Chiave (token)</label><input id="kT" placeholder="github_pat_…" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+      <button class="btn grad" id="kOk">Collega</button>`;
+  A.sheet("Spese in famiglia", body, f => {
+    const q = s => f.querySelector(s);
+    const copia = async (t, msg) => { try { await navigator.clipboard.writeText(t); A.avviso(msg); } catch(e){ window.prompt("Copia da qui:", t); } };
+    if (c){
+      q("#kLink").onclick = () => copia(link, "Link copiato ✓");
+      q("#kCopia").onclick = () => copia(codiceDa(c), "Codice copiato ✓");
+      q("#kVia").onclick = () => { if (!A.ask("Scollego? I gruppi restano sul telefono ma non si aggiornano più.")) return; D.meta.sync = null; salva(true); A.close(); ridisegna(); };
+    } else q("#kOk").onclick = async () => {
+      const n = {o: q("#kO").value.trim(), r: q("#kR").value.trim(), t: q("#kT").value.trim(), p: "spese.json", last: null, err: null};
+      if (!n.o || !n.r || !n.t) return A.avviso("Compila tutti i campi");
+      q("#kOk").disabled = true; q("#kOk").textContent = "Controllo…";
+      try { const j = await provaAccesso(n); if (j.private === false && !A.ask("Attenzione: il repository è PUBBLICO, le spese sarebbero visibili a tutti. Continuo lo stesso?")) throw new Error("Rendi privato il repository");
+        D.meta.sync = n; salva(true); A.close(); ridisegna(); A.avviso("Collegato ✓ Ora apri un gruppo → Modifica → Condiviso in famiglia"); }
+      catch(e){ A.avviso(e.message); q("#kOk").disabled = false; q("#kOk").textContent = "Collega"; }
+    };
+  });
 }
 
 /* ---------- foglio: categorie ---------- */
@@ -382,6 +546,9 @@ function formCategorie(){
     f.querySelector("#cSalva").onclick = () => { leggi(); if (L.some(c => !c.n.trim())) return A.avviso("Ogni categoria deve avere un nome");
       L.forEach(c => c.n = c.n.trim()); const ids = new Set(L.map(c => c.id));
       D.groups.forEach(g => g.items.forEach(e => { if (e.cat && !ids.has(e.cat)) e.cat = ""; }));
+      const ora = Date.now(), prima = Object.fromEntries(D.meta.cats.map(c => [c.id, c]));
+      L.forEach(c => { const v = prima[c.id]; if (!v || v.n !== c.n || v.i !== c.i || v.c !== c.c) c.mod = ora; });
+      D.meta.cats.forEach(c => { if (!L.some(x => x.id === c.id)) D.meta.tombC[c.id] = ora; });
       D.meta.cats = L; salva(); A.close(); ridisegna(); A.avviso("Categorie salvate ✓"); };
   });
   disegna();
@@ -472,7 +639,7 @@ function formSpesa(g, e){
     legaCat();
     q("#sCatNuova").onclick = () => { let n = ""; try { n = (window.prompt("Nome della nuova categoria") || "").trim(); } catch(_){} if (!n) return;
       let c = D.meta.cats.find(x => x.n.toLowerCase() === n.toLowerCase());
-      if (!c){ c = {id: uid(), n: n.slice(0, 30), c: COL_G[D.meta.cats.length % COL_G.length], i: "altro"}; D.meta.cats.push(c); salva(); }
+      if (!c){ c = {id: uid(), n: n.slice(0, 30), c: COL_G[D.meta.cats.length % COL_G.length], i: "altro", mod: Date.now()}; D.meta.cats.push(c); salva(); }
       catSel = c.id; const old = q(`[data-c="${c.id}"]`);
       if (!old) q("#sCatNuova").insertAdjacentHTML("beforebegin", `<button type="button" class="chip-g" data-c="${c.id}">${esc(c.n)}</button>`);
       legaCat(); qa("[data-c]").forEach(x => x.classList.toggle("on", x.dataset.c === c.id)); };
@@ -483,11 +650,11 @@ function formSpesa(g, e){
       const {x, err} = controlla(); if (err.length) return A.avviso(err[0]);
       const data = q("#sData").value || oggi();
       const out = {id: st.id, type:"spesa", desc, amount: x.amount, currency: x.cur, rate: x.cur === g.currency ? 1 : x.rate, date: data, cat: catSel,
-        payers: x.payers.map(p => ({pid: p.pid, amount: p.amount})), split: {mode: modo, parts: x.parts.map(p => ({pid: p.pid, v: modo === "uguale" ? 1 : p.v}))}, ts: st.ts || Date.now()};
+        payers: x.payers.map(p => ({pid: p.pid, amount: p.amount})), split: {mode: modo, parts: x.parts.map(p => ({pid: p.pid, v: modo === "uguale" ? 1 : p.v}))}, ts: st.ts || Date.now(), mod: Date.now()};
       const k = g.items.findIndex(i => i.id === st.id); if (k >= 0) g.items[k] = out; else g.items.push(out);
       salva(); A.close(); ridisegna(); A.avviso(nuova ? "Spesa aggiunta ✓" : "Spesa salvata ✓"); };
     if (!nuova) q("#sDel").onclick = () => { if (!A.ask(`Elimino la spesa “${st.desc}”?`)) return;
-      g.items = g.items.filter(i => i.id !== st.id); salva(); A.close(); ridisegna(); A.avviso("Spesa eliminata"); };
+      g.tomb ||= {}; g.tomb[st.id] = Date.now(); g.items = g.items.filter(i => i.id !== st.id); salva(); A.close(); ridisegna(); A.avviso("Spesa eliminata"); };
     controlla();
     if (nuova) setTimeout(() => { const i = q("#sDesc"); try { i.focus({preventScroll: true}); } catch(_){} }, 300);
   });
@@ -507,10 +674,10 @@ function formRimborso(g, e){
     const q = s => f.querySelector(s);
     q("#rSalva").onclick = () => { const a = num(q("#rImp").value), da = q("#rDa").value, to = q("#rA").value;
       if (da === to) return A.avviso("Scegli due persone diverse"); if (!(a > 0)) return A.avviso("Scrivi l'importo");
-      const out = {id: e ? e.id : uid(), type:"rimborso", from: da, to, amount: Math.round(a * 100) / 100, date: q("#rData").value || oggi(), note: q("#rNota").value.trim(), ts: e && e.ts || Date.now()};
+      const out = {id: e ? e.id : uid(), type:"rimborso", from: da, to, amount: Math.round(a * 100) / 100, date: q("#rData").value || oggi(), note: q("#rNota").value.trim(), ts: e && e.ts || Date.now(), mod: Date.now()};
       const k = g.items.findIndex(i => i.id === out.id); if (k >= 0) g.items[k] = out; else g.items.push(out);
       salva(); A.close(); ridisegna(); A.avviso("Rimborso salvato ✓"); };
-    if (!nuovo) q("#rDel").onclick = () => { if (!A.ask("Elimino questo rimborso?")) return; g.items = g.items.filter(i => i.id !== e.id); salva(); A.close(); ridisegna(); A.avviso("Rimborso eliminato"); };
+    if (!nuovo) q("#rDel").onclick = () => { if (!A.ask("Elimino questo rimborso?")) return; g.tomb ||= {}; g.tomb[e.id] = Date.now(); g.items = g.items.filter(i => i.id !== e.id); salva(); A.close(); ridisegna(); A.avviso("Rimborso eliminato"); };
   });
 }
 
@@ -583,9 +750,10 @@ async function esportaPdf(g){
 /* ---------- ponte con il resto dell'app ---------- */
 window.DIVIDI = {
   render, pronto,
-  dump: () => D ? JSON.parse(JSON.stringify(D)) : null,
+  dump: () => { if (!D) return null; const c = JSON.parse(JSON.stringify(D)); if (c.meta.sync) c.meta.sync = {...c.meta.sync, t: ""}; return c; },
   backupDone: () => { if (!D) return; D.meta.lastBackup = oggi(); salva(); ridisegna(); },
-  restore: o => { D = sistema(JSON.parse(JSON.stringify(o))); ui.g = null; salva(); ridisegna(); },
-  _test: {ripartisci, calcola, saldi, semplifica, get D(){ return D; }}
+  restore: o => { const s0 = D && D.meta.sync; D = sistema(JSON.parse(JSON.stringify(o))); if (s0) D.meta.sync = s0; else if (D.meta.sync && !D.meta.sync.t) D.meta.sync = null; ui.g = null; salva(); ridisegna(); },
+  sincronizza: () => sincronizza(true),
+  _test: {unisci, ripartisci, calcola, saldi, semplifica, get D(){ return D; }}
 };
 })();
