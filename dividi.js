@@ -80,10 +80,10 @@ function sistema(o){
   o.meta.io ||= {}; o.meta.tombG ||= {}; o.meta.tombC ||= {}; if (o.meta.sync === undefined) o.meta.sync = null;
   o.groups.forEach(g => { if (!(g.id in o.meta.io)){ const me = (g.people || []).find(p => p.me); if (me) o.meta.io[g.id] = me.id; } g.shared = FAMIL; });
   if (FAMIL){
-    o.groups = o.groups.filter(g => g.id === GID);
-    if (!o.groups.length) o.groups.push({id: GID, name: "Spese familiari", currency: "EUR", created: oggi(), archived: false, shared: true, owner: OWNER, mod: 0,
+    if (!o.groups.some(g => g.id === GID)) o.groups.unshift({id: GID, name: "Spese mensili", currency: "EUR", created: oggi(), archived: false, shared: true, owner: OWNER, mod: 0,
       people: [{id: OWNER, name: "Andrea", mod: 0}, {id: "alessia", name: "Alessia", mod: 0}], items: []});
-    if (!FAM) o.meta.io[GID] = o.meta.io[GID] || OWNER;
+    if (!FAM){ o.meta.io[GID] = o.meta.io[GID] || OWNER; const m = o.groups.find(g => g.id === GID); if (m && m.name === "Spese familiari"){ m.name = "Spese mensili"; m.mod = Date.now(); } }
+    o.groups.forEach(g => { g.owner ||= OWNER; });
   } else o.meta.sync = null;
   o.groups.forEach(g => { g.items && g.items.forEach(e => { if (e.cat === "alloggio") e.cat = "casa"; }); g.people ||= []; g.items ||= []; g.currency ||= "EUR"; g.created ||= oggi(); g.archived = !!g.archived; });
   return o;
@@ -194,7 +194,7 @@ let EL = null;
 function render(el){
   EL = el;
   if (!D){ el.innerHTML = `<div class="riga-titolo"><div><div class="sopra">Spese di gruppo</div><h1>Dividi spese</h1></div></div><div class="vuoto-msg">Carico…</div>`; return; }
-  if (FAMIL){ ui.g = GID; if (FAM && !D.meta.sync){ el.innerHTML = vCollega(); lega(el); return; } scegliIo(); }
+  if (FAMIL){ if (FAM && !D.meta.sync){ el.innerHTML = vCollega(); lega(el); return; } scegliIo(); }
   const g = ui.g && getG(ui.g);
   if (!g) ui.g = null;
   el.innerHTML = g ? vGruppo(g) : vElenco();
@@ -203,7 +203,7 @@ function render(el){
 function ridisegna(){ if (EL && EL.isConnected && A.vista() === VISTA) render(EL); }
 
 function promemoriaBackup(){
-  if (FAM || !D.groups.length) return "";
+  if (FAMIL || !D.groups.length) return "";
   const lb = D.meta.lastBackup;
   if (lb && giorniDa(lb) < 30) return "";
   return `<div class="carta avviso-carta"><b>${lb ? `Ultimo backup ${giorniDa(lb)} giorni fa` : "Non hai ancora fatto un backup"}</b>
@@ -212,18 +212,23 @@ function promemoriaBackup(){
 }
 function vElenco(){
   if (FAM && !D.meta.sync) return vCollega();
+  if (FAMIL) D.groups.sort((a, b) => (b.id === GID) - (a.id === GID));
   const att = D.groups.filter(g => !g.archived), arc = D.groups.filter(g => g.archived);
   const riga = (g, k) => { const me = io(g), b = saldi(g), mio = me ? b[me.id] : 0, n = spese(g).length;
-    if (ui.mod) return `<div class="voce">${inizialeColore(g.name, k)}<span class="corpo"><b class="taglia">${esc(g.name)}</b><small>${g.people.length} persone · ${n} ${n === 1 ? "spesa" : "spese"}</small></span>
+    if (ui.mod && !(FAMIL && g.id === GID)) return `<div class="voce">${inizialeColore(g.name, k)}<span class="corpo"><b class="taglia">${esc(g.name)}</b><small>${g.people.length} persone · ${n} ${n === 1 ? "spesa" : "spese"}</small></span>
       <button class="btn pericolo piccolo" data-d="delGruppo" data-a="${g.id}">Elimina</button></div>`;
     return `<button class="voce" data-d="apri" data-a="${g.id}">${inizialeColore(g.name, k)}
-      <span class="corpo"><b class="taglia">${esc(g.name)}</b><small>${g.people.length} persone · ${n} ${n === 1 ? "spesa" : "spese"}</small>
+      <span class="corpo"><b class="taglia">${esc(g.name)}</b><small>${FAMIL && g.id === GID ? "ogni mese · " : ""}${g.people.length} persone · ${n} ${n === 1 ? "spesa" : "spese"}</small>
       ${mio > 0 ? `<span class="pill verde">Ricevi ${fc(mio, g.currency)}</span>` : mio < 0 ? `<span class="pill rosso">Devi ${fc(-mio, g.currency)}</span>` : `<span class="pill rosa">In pari</span>`}</span>
       <span class="imp">${fc(totaleGruppo(g), g.currency)}</span></button>`; };
-  return `<div class="riga-titolo"><div><div class="sopra">Spese di gruppo</div><h1>Dividi spese</h1></div>
+  const main = FAMIL && getG(GID);
+  return `<div class="riga-titolo"><div><div class="sopra">${FAMIL ? esc(main ? main.people.map(p => p.name).join(" e ").replace(/ e (?=.* e )/g, ", ") : "") : "Spese di gruppo"}</div><h1>${FAMIL ? "Spese familiari" : "Dividi spese"}</h1></div>
       <button class="btn piccolo" data-d="nuovoGruppo">+ Gruppo</button></div>
     ${promemoriaBackup()}
-    <div class="affianca">${D.groups.length ? `<button class="btn ${ui.mod ? "" : "vuoto "}piccolo" data-d="mod">${ui.mod ? "Fine" : "Modifica elenco"}</button>` : ""}<button class="btn vuoto piccolo" data-d="categorie">Categorie</button></div>
+    ${FAMIL ? statoSync() : ""}
+    ${FAMIL && !FAM && !D.meta.sync ? `<div class="carta"><b>Condividi con Alessia</b><span class="tenue">Collega le Spese familiari a GitHub: Alessia le vede e le aggiunge dalla sua app.</span><button class="btn secondario" data-d="condividi">Collega e condividi</button></div>` : ""}
+    ${FAMIL ? cartaCaricati() : ""}
+    <div class="affianca">${D.groups.length > (FAMIL ? 1 : 0) ? `<button class="btn ${ui.mod ? "" : "vuoto "}piccolo" data-d="mod">${ui.mod ? "Fine" : "Modifica elenco"}</button>` : ""}<button class="btn vuoto piccolo" data-d="categorie">Categorie</button>${FAMIL && !FAM ? `<button class="btn vuoto piccolo" data-d="condividi">Condivisione</button>` : ""}</div>
     ${ui.mod ? `<span class="tenue">Tocca “Elimina” per togliere un gruppo, poi “Fine” per tornare all'elenco.</span>` : ""}
     ${att.length ? `<div class="lista">${att.map(riga).join("")}</div>`
       : `<div class="carta"><b>Nessun gruppo</b><span class="tenue">Crea un gruppo per un viaggio, una cena o le spese di casa. Aggiungi le persone, poi le spese: l'app calcola chi deve dare quanto a chi.</span>
@@ -235,12 +240,11 @@ function vGruppo(g){
   const me = io(g), b = saldi(g), mio = me ? b[me.id] : 0;
   const seg = [["spese","Spese"],["saldi","Saldi"],["riep","Riepilogo"]];
   const cand = g.people.filter(p => !(FAM && p.id === (g.owner || OWNER)));
-  return `${FAMIL ? "" : `<button class="dv-indietro" data-d="indietro"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Gruppi</button>`}
+  const main = FAMIL && g.id === GID;
+  return `<button class="dv-indietro" data-d="indietro"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${FAMIL ? "Spese familiari" : "Gruppi"}</button>
     <div class="riga-titolo"><div style="min-width:0"><div class="sopra">${FAMIL ? esc(g.people.map(p => p.name).join(" e ").replace(/ e (?=.* e )/g, ", ")) : `${g.people.length} persone · ${g.currency}${g.archived ? " · archiviato" : ""}`}</div><h1 class="dv-tit">${esc(g.name)}</h1></div>
       <button class="btn piccolo vuoto" data-d="impGruppo" aria-label="Impostazioni">${FAMIL ? "Opzioni" : "Modifica"}</button></div>
-    ${FAMIL ? statoSync() : ""}
-    ${FAMIL && !FAM && !D.meta.sync ? `<div class="carta"><b>Condividi con Alessia</b><span class="tenue">Collega le Spese familiari a GitHub: Alessia le vede e le aggiunge dalla sua app.</span><button class="btn secondario" data-d="condividi">Collega e condividi</button></div>` : ""}
-    ${FAMIL ? cartaCaricati() : ""}
+    ${main ? cartaCaricati() : ""}
     ${g.people.length && !io(g) ? `<div class="carta avviso-carta"><b>Chi sei tu?</b><span class="tenue">Serve per mostrarti il tuo saldo e per segnare a tuo nome le spese che aggiungi. Vale solo su questo telefono.</span>
       <div class="dv-chips">${cand.map(p => `<button type="button" class="chip-g" data-d="sonoIo" data-a="${p.id}">${esc(p.name)}</button>`).join("")}</div></div>` : ""}
     <div class="dv-testa"><div><span>Totale speso</span><b>${fc(totaleGruppo(g), g.currency)}</b></div>
@@ -270,7 +274,7 @@ function tabSpese(g){
     ${!g.people.length ? `<div class="carta"><b>Aggiungi le persone</b><span class="tenue">Prima di inserire le spese, aggiungi chi fa parte del gruppo.</span><button class="btn" data-d="impGruppo">Aggiungi persone</button></div>` : ""}
     ${gruppi.length ? gruppi.map(x => `<h2><span>${fmtD(x.d)}</span></h2><div class="lista">${x.l.map(e => rigaVoce(g, e)).join("")}</div>`).join("")
       : `<div class="vuoto-msg">${g.items.length ? "Nessun movimento con questi filtri" : "Nessuna spesa. Tocca + per aggiungere la prima."}</div>`}
-    ${FAMIL ? cartaTotale(g) : ""}`;
+    ${FAMIL && g.id === GID ? cartaTotale(g) : ""}`;
 }
 function tabSaldi(g, b){
   const pag = semplifica(g, b);
@@ -333,7 +337,7 @@ const AZ = {
     D.meta.azzerato = {ts: Date.now(), mod: Date.now()}; salva(); ridisegna(); A.avviso("Totale azzerato ✓"); },
   condividi: () => formCondividi(),
   sincronizza: () => sincronizza(true),
-  sonoIo: pid => { const g = getG(ui.g); D.meta.io[g.id] = pid; g.people.forEach(p => p.me = p.id === pid); salva(true); ridisegna(); },
+  sonoIo: pid => { const g = getG(ui.g); D.meta.io[g.id] = pid; if (FAM && !D.meta.ioFam) D.meta.ioFam = pid; g.people.forEach(p => p.me = p.id === pid); salva(true); ridisegna(); },
   collega: () => { const t = document.querySelector("#kCod"); collegaCodice(t ? t.value : ""); },
   collegaChiave: async () => { const v = s => (document.querySelector(s) || {}).value || "";
     const c = {o: v("#kO").trim(), r: v("#kR").trim(), t: v("#kT").replace(/\s+/g, ""), p: "spese.json", last: null, err: null};
@@ -358,7 +362,8 @@ const AZ = {
 const opzValute = sel => VALUTE.concat(VALUTE.includes(sel) ? [] : [sel]).map(v => `<option${v === sel ? " selected" : ""}>${v}</option>`).join("");
 function formGruppo(g){
   const nuovo = !g;
-  const pers = g ? g.people.map(p => ({...p})) : [{id: uid(), name: D.meta.myName || "Io", me: true}];
+  const base = FAMIL && getG(GID);
+  const pers = g ? g.people.map(p => ({...p})) : base ? base.people.map(p => ({id: p.id, name: p.name, me: !!p.me})) : [{id: uid(), name: D.meta.myName || "Io", me: true}];
   const haSpese = g && g.items.length > 0;
   const html = () => `<div class="campo"><label>Nome del gruppo</label><input id="gNome" maxlength="60" placeholder="es. Weekend al Garda" value="${esc(g ? g.name : "")}"></div>
     <div class="campo"><label>Valuta del gruppo</label><select id="gVal" ${haSpese ? "disabled" : ""}>${opzValute(g ? g.currency : "EUR")}</select>
@@ -373,7 +378,7 @@ function formGruppo(g){
     <button class="btn grad" id="gSalva">${nuovo ? "Crea il gruppo" : "Salva"}</button>
     ${g ? `<h2><span>Esporta</span></h2><div class="affianca"><button class="btn secondario" id="gPdf">PDF</button><button class="btn vuoto" id="gCsv">CSV / Excel</button></div>` : ""}
     ${FAMIL ? `<h2><span>Altro</span></h2><div class="affianca"><button class="btn vuoto" id="gCat">Categorie</button>${FAM ? "" : `<button class="btn vuoto" id="gCond">Condivisione</button>`}</div>` : ""}
-    ${g && !FAMIL ? `<h2><span>Gruppo</span></h2>${A.sposta ? `<button class="btn secondario" id="gSposta">Sposta in Spese familiari</button>` : ""}<button class="btn vuoto" id="gArch">${g.archived ? "Riporta tra i gruppi attivi" : "Archivia il gruppo"}</button>
+    ${g && !(FAMIL && g.id === GID) ? `<h2><span>Gruppo</span></h2>${A.sposta && !FAMIL ? `<button class="btn secondario" id="gSposta">Sposta in Spese familiari</button>` : ""}<button class="btn vuoto" id="gArch">${g.archived ? "Riporta tra i gruppi attivi" : "Archivia il gruppo"}</button>
       <button class="btn pericolo" id="gDel">Elimina il gruppo</button>` : ""}`;
   const leggiNomi = f => f.querySelectorAll("[data-n]").forEach(i => pers[+i.dataset.n].name = i.value);
   const disegna = () => { A.sheet(nuovo ? "Nuovo gruppo" : "Modifica gruppo", html(), f => {
@@ -407,8 +412,8 @@ function formGruppo(g){
       f.querySelector("#gCsv").onclick = () => esportaCsv(g);
       if (FAMIL){ f.querySelector("#gCat").onclick = () => formCategorie(); if (!FAM) f.querySelector("#gCond").onclick = () => formCondividi(); }
       if (!FAMIL && A.sposta) f.querySelector("#gSposta").onclick = () => A.sposta(JSON.parse(JSON.stringify(g)), () => { D.groups = D.groups.filter(x => x.id !== g.id); ui.g = null; salva(); ridisegna(); });
-      if (!FAMIL) f.querySelector("#gArch").onclick = () => { g.archived = !g.archived; g.mod = Date.now(); salva(); A.close(); if (g.archived) ui.g = null; ridisegna(); A.avviso(g.archived ? "Gruppo archiviato" : "Gruppo riportato tra gli attivi"); };
-      if (!FAMIL) f.querySelector("#gDel").onclick = () => { if (!A.ask(`Elimino il gruppo “${g.name}” con tutte le sue spese? Non si può annullare.`)) return;
+      if (!(FAMIL && g.id === GID)) f.querySelector("#gArch").onclick = () => { g.archived = !g.archived; g.mod = Date.now(); salva(); A.close(); if (g.archived) ui.g = null; ridisegna(); A.avviso(g.archived ? "Gruppo archiviato" : "Gruppo riportato tra gli attivi"); };
+      if (!(FAMIL && g.id === GID)) f.querySelector("#gDel").onclick = () => { if (!A.ask(`Elimino il gruppo “${g.name}” con tutte le sue spese? Non si può annullare.`)) return;
         if (g.shared) D.meta.tombG[g.id] = Date.now();
         D.groups = D.groups.filter(x => x.id !== g.id); ui.g = null; salva(); A.close(); ridisegna(); A.avviso("Gruppo eliminato"); };
     }
@@ -432,11 +437,14 @@ function unisciLista(a = [], b = [], tomb = {}){
     const y = m.get(x.id); if (!y || (x.mod || 0) > (y.mod || 0)) m.set(x.id, x); }
   return [...m.values()];
 }
-function scegliIo(){ // nell'app di Alessia: se c'è una sola persona oltre ad Andrea, è lei
-  const g = getG(GID); if (!g) return;
-  if (!FAM){ D.meta.io[GID] ||= OWNER; }
-  else if (!D.meta.io[GID]){ const c = g.people.filter(p => p.id !== (g.owner || OWNER)); if (c.length === 1) D.meta.io[GID] = c[0].id; }
-  const me = D.meta.io[GID]; if (me) g.people.forEach(p => p.me = p.id === me);
+function scegliIo(){ // Andrea è sempre Andrea; nell'app di Alessia, se oltre ad Andrea c'è una sola persona, è lei (in tutti i gruppi)
+  const main = getG(GID);
+  if (FAM && !D.meta.ioFam && main){ const c = main.people.filter(p => p.id !== (main.owner || OWNER)); if (c.length === 1) D.meta.ioFam = c[0].id; }
+  D.groups.forEach(g => {
+    if (!FAM){ if (!D.meta.io[g.id] && g.people.some(p => p.id === OWNER)) D.meta.io[g.id] = OWNER; }
+    else if (!D.meta.io[g.id] && D.meta.ioFam && g.people.some(p => p.id === D.meta.ioFam)) D.meta.io[g.id] = D.meta.ioFam;
+    const me = D.meta.io[g.id]; if (me) g.people.forEach(p => p.me = p.id === me);
+  });
 }
 const stabile = o => JSON.stringify(o, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
 const perRemoto = g => { const c = JSON.parse(JSON.stringify(g)); c.people.forEach(p => delete p.me); delete c.shared; return c; };
@@ -449,7 +457,6 @@ function unisciGruppo(l, r){
 function unisci(rem){
   rem = rem && typeof rem === "object" ? rem : {};
   const tombG = unisciTomb(D.meta.tombG, rem.tombG);
-  if (FAMIL) (rem.groups || []).forEach(g => { if (g.id !== GID) tombG[g.id] = Math.max(tombG[g.id] || 0, Date.now()); });
   const tombC = unisciTomb(D.meta.tombC, rem.tombC);
   const solo = new Set(D.groups.filter(g => !g.shared).map(g => g.id)); // gruppi tolti dalla condivisione su questo telefono: restano su GitHub come sono
   const loc = D.groups.filter(g => g.shared), ids = new Set([...loc.map(g => g.id), ...(rem.groups || []).map(g => g.id)]);
@@ -467,7 +474,7 @@ function unisci(rem){
 function applica(m){
   D.meta.tombG = m.tombG; D.meta.tombC = m.tombC; D.meta.caricati = JSON.parse(JSON.stringify(m.caricati || {})); D.meta.ricariche = JSON.parse(JSON.stringify(m.ricariche || [])); D.meta.tombR = m.tombR || {}; D.meta.azzerato = m.azzerato || null; D.meta.cats = JSON.parse(JSON.stringify(m.cats));
   D.groups.forEach(g => { if (g.shared && D.meta.tombG[g.id]) g._via = true; }); D.groups = D.groups.filter(g => !g._via);
-  m.groups.forEach(r => { if (FAMIL && r.id !== GID) return; const l0 = D.groups.find(g => g.id === r.id); if (l0 && !l0.shared) return; const nuovo = JSON.parse(JSON.stringify(r)); nuovo.shared = true;
+  m.groups.forEach(r => { const l0 = D.groups.find(g => g.id === r.id); if (l0 && !l0.shared) return; const nuovo = JSON.parse(JSON.stringify(r)); nuovo.shared = true;
     const meId = D.meta.io[nuovo.id]; nuovo.people.forEach(p => { if (meId) p.me = p.id === meId; });
     const l = D.groups.find(g => g.id === nuovo.id);
     if (l){ Object.keys(l).forEach(k => delete l[k]); Object.assign(l, nuovo); } else D.groups.unshift(nuovo); });
@@ -718,6 +725,8 @@ function formSpesa(g, e){
       <span class="corpo"><b class="taglia">${esc(p.name)}</b><small data-qt="${p.id}"></small></span>
       <input class="dv-num" data-sv="${p.id}" inputmode="decimal" value="${numTxt(sel[p.id])}"></label>`).join("")}</div>
     <div class="dv-stato" id="sStato"></div>
+    ${FAMIL && D.groups.filter(x => !x.archived).length > 1 ? `<div class="campo"><label>Gruppo</label><select id="sGrp">${D.groups.filter(x => !x.archived || x.id === g.id).map(x => `<option value="${x.id}"${x.id === g.id ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
+      <span class="tenue">Per spostare la spesa in un altro gruppo (es. dalle spese mensili ai regali).</span></div>` : ""}
     <button class="btn grad" id="sSalva">${nuova ? "Aggiungi la spesa" : "Salva"}</button>
     ${nuova ? "" : `<button class="btn pericolo" id="sDel">Elimina la spesa</button>`}</div>`;
   A.sheet(nuova ? "Nuova spesa" : "Modifica spesa", body, f => {
@@ -788,6 +797,12 @@ function formSpesa(g, e){
       const data = q("#sData").value || oggi();
       const out = {id: st.id, type:"spesa", desc, amount: x.amount, currency: x.cur, rate: x.cur === g.currency ? 1 : x.rate, date: data, cat: catSel,
         payers: x.payers.map(p => ({pid: p.pid, amount: p.amount})), split: {mode: modo, parts: x.parts.map(p => ({pid: p.pid, v: modo === "uguale" ? 1 : p.v}))}, ts: st.ts || Date.now(), mod: Date.now()};
+      const dest = q("#sGrp") ? getG(q("#sGrp").value) : g;
+      if (dest && dest !== g){ // sposta in un altro gruppo di famiglia: chi manca viene aggiunto
+        [...out.payers.map(p => p.pid), ...out.split.parts.map(p => p.pid)].forEach(pid => { if (!dest.people.some(p => p.id === pid)){ const pp = g.people.find(p => p.id === pid); if (pp) dest.people.push({id: pp.id, name: pp.name, mod: Date.now()}); } });
+        if (g.items.some(i => i.id === st.id)){ g.tomb ||= {}; g.tomb[st.id] = Date.now(); g.items = g.items.filter(i => i.id !== st.id); }
+        out.id = uid(); dest.items.push(out); dest.mod = g.mod = Date.now(); scegliIo();
+        salva(); A.close(); ridisegna(); A.avviso(`Spesa in “${dest.name}” ✓`); return; }
       const k = g.items.findIndex(i => i.id === st.id); if (k >= 0) g.items[k] = out; else g.items.push(out);
       salva(); A.close(); ridisegna(); A.avviso(nuova ? "Spesa aggiunta ✓" : "Spesa salvata ✓"); };
     if (!nuova) q("#sDel").onclick = () => { if (!A.ask(`Elimino la spesa “${st.desc}”?`)) return;
@@ -894,17 +909,21 @@ return {
   rateCambiate: () => { if (D && aggiornaCaricati()){ salva(); ridisegna(); } },
   _leggi: t => leggiCodice(t),
   famiglia: () => D && getG(GID) ? JSON.parse(JSON.stringify(getG(GID).people)) : [],
-  importa: (src, mappa, togliOrigine) => { // porta le spese di un gruppo di Dividi spese nelle Spese familiari
-    const g = getG(GID); if (!g) return false; const ora = Date.now();
+  gruppi: () => D ? D.groups.filter(g => !g.archived).map(g => ({id: g.id, name: g.name})) : [],
+  importa: (src, mappa, togliOrigine, dove) => { // porta le spese di un gruppo di Dividi spese nelle Spese familiari
+    const ora = Date.now(); let g = dove ? getG(dove) : null;
+    if (!g){ const m = getG(GID); g = {id: uid(), name: src.name, currency: "EUR", created: oggi(), archived: false, shared: true, owner: OWNER, mod: ora, items: [],
+      people: (m ? m.people : []).map(p => ({id: p.id, name: p.name, mod: ora}))}; D.groups.push(g); }
     for (const [vecchio, nuovo] of Object.entries(mappa)) if (nuovo === "+"){ const pp = src.people.find(p => p.id === vecchio); const id = uid();
       g.people.push({id, name: pp.name, mod: ora}); mappa[vecchio] = id; }
+    Object.values(mappa).forEach(id => { if (!g.people.some(p => p.id === id)){ const m = getG(GID), pp = m && m.people.find(p => p.id === id); if (pp) g.people.push({id, name: pp.name, mod: ora}); } });
     const m = id => mappa[id] || id, cambio = src.currency !== g.currency;
     src.items.forEach(e => { const n = JSON.parse(JSON.stringify(e)); n.id = uid(); n.mod = ora;
       if (n.type === "rimborso"){ n.from = m(n.from); n.to = m(n.to); }
       else { n.payers.forEach(p => p.pid = m(p.pid)); n.split.parts.forEach(p => p.pid = m(p.pid)); if (!n.cat) n.cat = "regali";
         if (!n.currency || n.currency === src.currency){ n.currency = src.currency; } if (cambio && (!n.rate || n.currency === src.currency)) n.rate = n.rate && n.currency !== src.currency ? n.rate : 1; }
       g.items.push(n); });
-    g.mod = ora; salva(); ridisegna(); togliOrigine && togliOrigine(); return true;
+    g.mod = ora; scegliIo(); ui.g = g.id; salva(); ridisegna(); togliOrigine && togliOrigine(); return true;
   },
   _test: {unisci, ripartisci, calcola, saldi, semplifica, get D(){ return D; }}
 };

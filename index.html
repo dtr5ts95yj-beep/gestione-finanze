@@ -209,7 +209,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "25";
+const VERSIONE = "26";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -1034,13 +1034,14 @@ window.APP = {esc, avviso, ask, sheet, close, vista: () => view, backup: () => A
     if (!window.FAMILIARI) return; const fam = FAMILIARI.famiglia();
     const scelta = p => { const n = p.name.trim().toLowerCase(); const f = fam.find(x => x.name.trim().toLowerCase() === n);
       if (f) return f.id; if (p.me || n === "io") return "andrea"; const altri = src.people.filter(q => !(q.me || q.name.trim().toLowerCase() === "io")); return altri.length === 1 ? "alessia" : "+"; };
-    sheet("Sposta in Spese familiari", `<span class="tenue">Le ${src.items.length} voci di “${esc(src.name)}” passano nelle Spese familiari e le vede anche Alessia. Le spese senza categoria diventano “Regali”. Dimmi chi è chi:</span>
+    sheet("Sposta in Spese familiari", `<span class="tenue">Le ${src.items.length} voci di “${esc(src.name)}” passano nelle Spese familiari e le vede anche Alessia. Le spese senza categoria diventano “Regali”. Dimmi chi è chi e dove metterle:</span>
       <div class="lista">${src.people.map(p => `<div class="voce"><span class="corpo"><b>${esc(p.name)}</b></span><select class="dv-input" style="width:auto;max-width:55%" data-mp="${p.id}">
         ${fam.map(f => `<option value="${f.id}"${scelta(p) === f.id ? " selected" : ""}>${esc(f.name)}</option>`).join("")}<option value="+"${scelta(p) === "+" ? " selected" : ""}>Nuovo familiare</option></select></div>`).join("")}</div>
+      <div class="campo"><label>Dove</label><select id="mvDove"><option value="">Nuovo gruppo “${esc(src.name)}”</option>${FAMILIARI.gruppi().map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></div>
       <button class="btn grad" id="mvOk">Sposta</button>`, f => {
       f.querySelector("#mvOk").onclick = () => { const mappa = {}; f.querySelectorAll("[data-mp]").forEach(x => mappa[x.dataset.mp] = x.value);
         if (src.currency !== "EUR" && !ask("Il gruppo non è in euro: gli importi verranno contati con cambio 1. Continuo?")) return;
-        FAMILIARI.importa(src, mappa, togli); close(); go("familiari"); avviso("Spese spostate ✓"); };
+        FAMILIARI.importa(src, mappa, togli, f.querySelector("#mvDove").value); close(); go("familiari"); avviso("Spese spostate ✓"); };
     }); },
   rate: () => S.debts.filter(d => d.type === "piano").map(d => ({id: d.id, name: d.name, endless: !!d.endless, inst: live(d).map(i => ({due: i.due, amount: i.amount, status: i.status, paidOn: i.paidOn || null}))}))};
 { const v = document.getElementById("sp-ver"); if (v) v.textContent = `versione ${VERSIONE}`; }
