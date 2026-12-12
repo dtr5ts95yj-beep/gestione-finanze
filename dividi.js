@@ -73,7 +73,10 @@ function sistema(o){
   o = o && typeof o === "object" ? o : vuoto();
   o.groups = Array.isArray(o.groups) ? o.groups : []; o.meta = Object.assign({lastBackup:null, firstUse: oggi(), myName:"Io"}, o.meta || {});
   if (!Array.isArray(o.meta.cats) || !o.meta.cats.length) o.meta.cats = CAT_BASE.map(c => ({...c}));
-  o.meta.caricati ||= {}; if (o.meta.caricoRata === undefined) o.meta.caricoRata = null;
+  o.meta.caricati ||= {}; if (o.meta.caricoRata === undefined) o.meta.caricoRata = null; o.meta.ricariche ||= []; o.meta.tombR ||= {}; if (o.meta.azzerato === undefined) o.meta.azzerato = null;
+  for (const [k, v] of Object.entries(o.meta.caricati)) if (k.length === 7){ // vecchio formato: un valore per mese
+    if (v && v.mano && v.a > 0) o.meta.ricariche.push({id: "m" + k, date: k + "-01", a: v.a, n: "", ts: v.mod || 1, mod: v.mod || 1});
+    delete o.meta.caricati[k]; }
   o.meta.io ||= {}; o.meta.tombG ||= {}; o.meta.tombC ||= {}; if (o.meta.sync === undefined) o.meta.sync = null;
   o.groups.forEach(g => { if (!(g.id in o.meta.io)){ const me = (g.people || []).find(p => p.me); if (me) o.meta.io[g.id] = me.id; } g.shared = FAMIL; });
   if (FAMIL){
@@ -266,7 +269,8 @@ function tabSpese(g){
     <div class="affianca"><button class="btn secondario piccolo" data-d="nuovaSpesa">+ Spesa</button><button class="btn vuoto piccolo" data-d="nuovoRimb">+ Rimborso</button></div>
     ${!g.people.length ? `<div class="carta"><b>Aggiungi le persone</b><span class="tenue">Prima di inserire le spese, aggiungi chi fa parte del gruppo.</span><button class="btn" data-d="impGruppo">Aggiungi persone</button></div>` : ""}
     ${gruppi.length ? gruppi.map(x => `<h2><span>${fmtD(x.d)}</span></h2><div class="lista">${x.l.map(e => rigaVoce(g, e)).join("")}</div>`).join("")
-      : `<div class="vuoto-msg">${g.items.length ? "Nessun movimento con questi filtri" : "Nessuna spesa. Tocca + per aggiungere la prima."}</div>`}`;
+      : `<div class="vuoto-msg">${g.items.length ? "Nessun movimento con questi filtri" : "Nessuna spesa. Tocca + per aggiungere la prima."}</div>`}
+    ${FAMIL ? cartaTotale(g) : ""}`;
 }
 function tabSaldi(g, b){
   const pag = semplifica(g, b);
@@ -325,6 +329,8 @@ const AZ = {
     D.groups = D.groups.filter(x => x.id !== id); if (!D.groups.length) ui.mod = false; salva(); ridisegna(); A.avviso("Gruppo eliminato"); },
   categorie: () => formCategorie(),
   carico: () => formCarico(),
+  azzera: () => { if (!A.ask("Azzero il totale? Da adesso riparte da zero. Le spese e le ricariche restano nell'elenco.")) return;
+    D.meta.azzerato = {ts: Date.now(), mod: Date.now()}; salva(); ridisegna(); A.avviso("Totale azzerato ✓"); },
   condividi: () => formCondividi(),
   sincronizza: () => sincronizza(true),
   sonoIo: pid => { const g = getG(ui.g); D.meta.io[g.id] = pid; g.people.forEach(p => p.me = p.id === pid); salva(true); ridisegna(); },
@@ -452,11 +458,14 @@ function unisci(rem){
     if (solo.has(id)){ if (r) gruppi.push(r); return; }
     const t = tombG[id], mod = Math.max(l ? l.mod || 0 : 0, r ? r.mod || 0 : 0); if (t && t >= mod) return; gruppi.push(unisciGruppo(l, r)); });
   const cats = unisciLista(D.meta.cats, rem.cats, tombC);
-  const caricati = {...(rem.caricati || {})}; for (const [k, v] of Object.entries(D.meta.caricati || {})) if (!caricati[k] || (v.mod || 0) > (caricati[k].mod || 0)) caricati[k] = v;
-  return {v:1, groups: gruppi, cats, tombG, tombC, caricati};
+  const caricati = {}; for (const [k, v] of Object.entries(rem.caricati || {})) if (k.length === 10) caricati[k] = v;
+  for (const [k, v] of Object.entries(D.meta.caricati || {})) if (!caricati[k] || (v.mod || 0) > (caricati[k].mod || 0)) caricati[k] = v;
+  const tombR = unisciTomb(D.meta.tombR, rem.tombR), ricariche = unisciLista(D.meta.ricariche, rem.ricariche, tombR);
+  const a1 = D.meta.azzerato, a2 = rem.azzerato, azzerato = !a1 ? (a2 || null) : !a2 ? a1 : (a1.mod || 0) >= (a2.mod || 0) ? a1 : a2;
+  return {v:1, groups: gruppi, cats, tombG, tombC, caricati, ricariche, tombR, azzerato};
 }
 function applica(m){
-  D.meta.tombG = m.tombG; D.meta.tombC = m.tombC; D.meta.caricati = JSON.parse(JSON.stringify(m.caricati || {})); D.meta.cats = JSON.parse(JSON.stringify(m.cats));
+  D.meta.tombG = m.tombG; D.meta.tombC = m.tombC; D.meta.caricati = JSON.parse(JSON.stringify(m.caricati || {})); D.meta.ricariche = JSON.parse(JSON.stringify(m.ricariche || [])); D.meta.tombR = m.tombR || {}; D.meta.azzerato = m.azzerato || null; D.meta.cats = JSON.parse(JSON.stringify(m.cats));
   D.groups.forEach(g => { if (g.shared && D.meta.tombG[g.id]) g._via = true; }); D.groups = D.groups.filter(g => !g._via);
   m.groups.forEach(r => { if (FAMIL && r.id !== GID) return; const l0 = D.groups.find(g => g.id === r.id); if (l0 && !l0.shared) return; const nuovo = JSON.parse(JSON.stringify(r)); nuovo.shared = true;
     const meId = D.meta.io[nuovo.id]; nuovo.people.forEach(p => { if (meId) p.me = p.id === meId; });
@@ -483,7 +492,7 @@ async function sincronizza(aMano){
       let rem = null, sha = undefined;
       if (g.ok){ const j = await g.json(); sha = j.sha; try { rem = JSON.parse(b64d(j.content)); } catch(e){ rem = null; } }
       else if (g.status !== 404) throw new Error("GitHub non risponde (" + g.status + ")");
-      const m = unisci(rem), cambiato = !rem || stabile({v:1, groups: rem.groups || [], cats: rem.cats || [], tombG: rem.tombG || {}, tombC: rem.tombC || {}, caricati: rem.caricati || {}}) !== stabile(m);
+      const m = unisci(rem), cambiato = !rem || stabile({v:1, groups: rem.groups || [], cats: rem.cats || [], tombG: rem.tombG || {}, tombC: rem.tombC || {}, caricati: rem.caricati || {}, ricariche: rem.ricariche || [], tombR: rem.tombR || {}, azzerato: rem.azzerato || null}) !== stabile(m);
       applica(m); scegliIo();
       if (cambiato){
         const p = await api("PUT", {message: "Aggiorna spese famiglia", content: b64e(JSON.stringify(m, null, 1)), sha});
@@ -502,51 +511,71 @@ async function sincronizza(aMano){
     syncInCorso = false; if (syncDiNuovo){ syncDiNuovo = false; programmaSync(); }
   }
 }
-/* ---------- soldi caricati sul conto (solo chi ha l'app completa li modifica) ---------- */
+/* ---------- soldi caricati sul conto e totale azzerabile (li modifica solo chi ha l'app completa) ---------- */
 const meseDi = s => s.slice(0, 7), meseOra = () => meseDi(oggi());
 const nomeMese = k => { const [y, m] = k.split("-").map(Number); return MESI[m - 1].charAt(0).toUpperCase() + MESI[m - 1].slice(1) + " " + y; };
 function rataCarico(){
   if (FAM || !A.rate) return null; const L = A.rate();
   return L.find(d => d.id === D.meta.caricoRata) || (D.meta.caricoRata === "" ? null : L.find(d => d.endless && /famil/i.test(d.name)) || L.find(d => d.endless)) || null;
 }
-function aggiornaCaricati(){ // la cifra di ogni mese segue le rate pagate, salvo correzione a mano
+function aggiornaCaricati(){ // una voce automatica per ogni rata pagata (con la sua data)
   if (FAM || !FAMIL || !D) return false; const r = rataCarico(); if (!r) return false;
-  const auto = {}; r.inst.filter(i => i.status === "pagata").forEach(i => { const k = meseDi(i.due); auto[k] = Math.round(((auto[k] || 0) + i.amount * 100)) / 100; });
+  const auto = {}; r.inst.filter(i => i.status === "pagata").forEach(i => { const d = (i.paidOn || i.due).slice(0, 10); auto[d] = Math.round(((auto[d] || 0) + i.amount * 100)) / 100; });
   let cambiato = false; const ora = Date.now();
-  for (const k of new Set([...Object.keys(auto), ...Object.keys(D.meta.caricati)])){ const v = D.meta.caricati[k];
-    if (v && v.mano) continue; const a = auto[k] || 0;
-    if (!v ? a > 0 : v.a !== a){ D.meta.caricati[k] = {a, mod: ora}; cambiato = true; } }
+  for (const k of new Set([...Object.keys(auto), ...Object.keys(D.meta.caricati)])){ const v = D.meta.caricati[k], a = auto[k] || 0;
+    if (!v ? a > 0 : v.a !== a){ D.meta.caricati[k] = {a, mod: ora, ts: (v && v.ts) || ora}; cambiato = true; } }
   return cambiato;
 }
+const ricariche = () => (D.meta.ricariche || []).filter(r => !(D.meta.tombR || {})[r.id]);
+function caricatoMese(k){ let c = 0;
+  for (const [d, v] of Object.entries(D.meta.caricati)) if (meseDi(d) === k) c += Math.round(v.a * 100);
+  ricariche().forEach(r => { if (meseDi(r.date) === k) c += Math.round(r.a * 100); }); return c; }
 function cartaCaricati(){
   if (!FAMIL || (FAM && !D.meta.sync)) return "";
-  const k = meseOra(), v = D.meta.caricati[k], prec = Object.keys(D.meta.caricati).filter(x => x < k && D.meta.caricati[x].a > 0).sort().reverse().slice(0, 4);
-  const r = rataCarico();
-  return `<div class="carta dv-carico"><div class="dv-carico-t"><span>Soldi caricati sul conto</span>${FAM ? "" : `<button class="dv-link" data-d="carico">Modifica</button>`}</div>
-    <b>${soldi(v ? v.a : 0)}</b><small>${nomeMese(k)}${v && v.a > 0 ? "" : " · non ancora caricati"}${!FAM && v && v.mano ? " · scritto a mano" : !FAM && r ? " · dalla rata “" + esc(r.name) + "”" : ""}</small>
-    ${prec.length ? `<div class="dv-carico-mesi">${prec.map(x => `<span>${nomeMese(x)}</span><span>${soldi(D.meta.caricati[x].a)}</span>`).join("")}</div>` : ""}</div>`;
+  const k = meseOra(), v = caricatoMese(k), mesi = new Set([...Object.keys(D.meta.caricati).map(meseDi), ...ricariche().map(r => meseDi(r.date))]);
+  const prec = [...mesi].filter(x => x < k && caricatoMese(x) > 0).sort().reverse().slice(0, 4), r = rataCarico();
+  return `<div class="carta dv-carico"><div class="dv-carico-t"><span>Soldi caricati sul conto</span>${FAM ? "" : `<button class="dv-link" data-d="carico">Aggiungi / modifica</button>`}</div>
+    <b>${fc(v)}</b><small>${nomeMese(k)}${v > 0 ? "" : " · non ancora caricati"}${!FAM && r ? " · rata “" + esc(r.name) + "” + ricariche a mano" : ""}</small>
+    ${prec.length ? `<div class="dv-carico-mesi">${prec.map(x => `<span>${nomeMese(x)}</span><span>${fc(caricatoMese(x))}</span>`).join("")}</div>` : ""}</div>`;
+}
+function totaliDalReset(g){
+  const R = D.meta.azzerato ? D.meta.azzerato.ts : 0, dopo = (date, ts) => !R || (ts ? ts > R : parse(date).getTime() + 864e5 > R);
+  let car = 0, sp = 0;
+  for (const [d, v] of Object.entries(D.meta.caricati)) if (dopo(d, v.ts)) car += Math.round(v.a * 100);
+  ricariche().forEach(r => { if (dopo(r.date, r.ts)) car += Math.round(r.a * 100); });
+  spese(g).forEach(e => { if (dopo(e.date, e.ts)) sp += calcola(g, e).tot; });
+  return {car, sp, R};
+}
+function cartaTotale(g){
+  const t = totaliDalReset(g);
+  return `<div class="carta dv-totale"><div class="dv-carico-t"><span>Totale ${t.R ? "dal " + new Date(t.R).toLocaleDateString("it-IT", {day: "numeric", month: "long"}) : "da sempre"}</span>${FAM ? "" : `<button class="dv-link" data-d="azzera">Azzera</button>`}</div>
+    <div class="dv-carico-mesi"><span>Soldi caricati</span><span>${fc(t.car)}</span><span>Spese familiari</span><span>${fc(t.sp)}</span></div>
+    <div class="dv-tot-riga"><span>Totale</span><b>${fc(t.car + t.sp)}</b></div></div>`;
 }
 function formCarico(){
-  const L = A.rate ? A.rate() : [], r = rataCarico(), mesi = [];
-  const t = parse(oggi()); for (let i = 0; i < 12; i++){ const d = new Date(t.getFullYear(), t.getMonth() - i, 1); mesi.push(iso(d).slice(0, 7)); }
-  let mese = meseOra();
-  const valore = () => { const v = D.meta.caricati[mese]; return v ? v.a : 0; };
-  A.sheet("Soldi caricati sul conto", `<span class="tenue">Alessia vede questa cifra nella sua app, ma non può cambiarla.</span>
-    <div class="campo"><label>Prendi la cifra dalla rata</label><select id="cRata"><option value="">Nessuna, la scrivo io</option>${L.map(d => `<option value="${d.id}"${r && r.id === d.id ? " selected" : ""}>${esc(d.name)}</option>`).join("")}</select>
-      <span class="tenue">Quando segni “Pagata” la rata di quel mese, la cifra si aggiorna da sola.</span></div>
-    <div class="griglia2"><div class="campo"><label>Mese</label><select id="cMese">${mesi.map(k => `<option value="${k}">${nomeMese(k)}</option>`).join("")}</select></div>
-      <div class="campo"><label>Caricati</label><input id="cImp" inputmode="decimal" value="${numTxt(valore())}"></div></div>
-    <div id="cNota" class="tenue"></div>
-    <button class="btn grad" id="cOk">Salva</button><button class="btn vuoto" id="cAuto">Torna alla cifra della rata</button>`, f => {
-    const q = s => f.querySelector(s);
-    const nota = () => { const v = D.meta.caricati[mese]; q("#cNota").textContent = v && v.mano ? "Questo mese è scritto a mano." : "Questo mese segue la rata."; q("#cAuto").hidden = !(v && v.mano); };
-    q("#cMese").onchange = () => { mese = q("#cMese").value; q("#cImp").value = numTxt(valore()); nota(); };
-    q("#cRata").onchange = () => { D.meta.caricoRata = q("#cRata").value; if (aggiornaCaricati()) salva(); else salva(true); q("#cImp").value = numTxt(valore()); nota(); ridisegna(); };
-    q("#cOk").onclick = () => { const a = num(q("#cImp").value); if (isNaN(a) || a < 0) return A.avviso("Scrivi la cifra");
-      D.meta.caricati[mese] = {a: Math.round(a * 100) / 100, mod: Date.now(), mano: true}; salva(); A.close(); ridisegna(); A.avviso("Salvato ✓"); };
-    q("#cAuto").onclick = () => { delete D.meta.caricati[mese]; D.meta.caricati[mese] = {a: 0, mod: Date.now()}; aggiornaCaricati(); D.meta.caricati[mese].mod = Date.now(); salva(); A.close(); ridisegna(); };
-    nota();
-  });
+  const L = A.rate ? A.rate() : [], r = rataCarico();
+  const disegna = () => { const lista = ricariche().slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 15);
+    A.sheet("Soldi caricati sul conto", `<span class="tenue">Alessia vede queste cifre nella sua app, ma non può cambiarle.</span>
+    <h2><span>Aggiungi a mano</span></h2>
+    <div class="griglia2"><div class="campo"><label>Importo</label><input id="cImp" inputmode="decimal" placeholder="0,00"></div><div class="campo"><label>Data</label><input type="date" id="cData" value="${oggi()}"></div></div>
+    <div class="campo"><label>Nota (facoltativa)</label><input id="cNota" maxlength="60" placeholder="es. ricarica extra"></div>
+    <button class="btn grad" id="cOk">Aggiungi</button>
+    <h2><span>Caricati a mano</span><span>${lista.length}</span></h2>
+    <div class="lista">${lista.map(x => `<div class="voce"><span class="corpo"><b>${fc(Math.round(x.a * 100))}</b><small>${fmtD(x.date)}${x.n ? " · " + esc(x.n) : ""}</small></span><button type="button" class="dv-x" data-cdel="${x.id}" aria-label="Togli">✕</button></div>`).join("") || `<div class="vuoto-msg">Nessuna</div>`}</div>
+    <h2><span>Automatico</span></h2>
+    <div class="campo"><label>Prendi le cifre dalla rata</label><select id="cRata"><option value="">Nessuna</option>${L.map(d => `<option value="${d.id}"${r && r.id === d.id ? " selected" : ""}>${esc(d.name)}</option>`).join("")}</select>
+      <span class="tenue">Quando segni “Pagata” una rata, la sua cifra si aggiunge da sola.</span></div>`, f => {
+      const q = s => f.querySelector(s);
+      q("#cOk").onclick = () => { const a = num(q("#cImp").value); if (!(a > 0)) return A.avviso("Scrivi l'importo");
+        D.meta.ricariche ||= []; D.meta.ricariche.push({id: uid(), date: q("#cData").value || oggi(), a: Math.round(a * 100) / 100, n: q("#cNota").value.trim(), ts: Date.now(), mod: Date.now()});
+        salva(); ridisegna(); A.avviso("Aggiunto ✓"); disegna(); };
+      f.querySelectorAll("[data-cdel]").forEach(b => b.onclick = () => { if (!A.ask("Tolgo questa cifra?")) return; D.meta.tombR ||= {}; D.meta.tombR[b.dataset.cdel] = Date.now();
+        D.meta.ricariche = D.meta.ricariche.filter(x => x.id !== b.dataset.cdel); salva(); ridisegna(); disegna(); });
+      q("#cRata").onchange = () => { D.meta.caricoRata = q("#cRata").value;
+        if (!q("#cRata").value){ const ora = Date.now(); Object.keys(D.meta.caricati).forEach(k => D.meta.caricati[k] = {a: 0, mod: ora}); } else aggiornaCaricati();
+        salva(); ridisegna(); };
+    }); };
+  disegna();
 }
 function statoSync(){
   const c = D.meta.sync; if (!c || !haCondivisi()) return "";

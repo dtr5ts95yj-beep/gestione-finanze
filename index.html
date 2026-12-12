@@ -209,7 +209,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "24";
+const VERSIONE = "25";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -1042,7 +1042,7 @@ window.APP = {esc, avviso, ask, sheet, close, vista: () => view, backup: () => A
         if (src.currency !== "EUR" && !ask("Il gruppo non è in euro: gli importi verranno contati con cambio 1. Continuo?")) return;
         FAMILIARI.importa(src, mappa, togli); close(); go("familiari"); avviso("Spese spostate ✓"); };
     }); },
-  rate: () => S.debts.filter(d => d.type === "piano").map(d => ({id: d.id, name: d.name, endless: !!d.endless, inst: live(d).map(i => ({due: i.due, amount: i.amount, status: i.status}))}))};
+  rate: () => S.debts.filter(d => d.type === "piano").map(d => ({id: d.id, name: d.name, endless: !!d.endless, inst: live(d).map(i => ({due: i.due, amount: i.amount, status: i.status, paidOn: i.paidOn || null}))}))};
 { const v = document.getElementById("sp-ver"); if (v) v.textContent = `versione ${VERSIONE}`; }
 load(); go("home");
 document.body.classList.add("intro"); setTimeout(() => document.body.classList.remove("intro"), 1400);

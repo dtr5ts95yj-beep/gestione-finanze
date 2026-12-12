@@ -64,3 +64,7 @@ textarea.dv-input{font-family:ui-monospace,Menlo,monospace;font-size:14px;resize
 .dv-carico-mesi{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-top:6px;padding-top:8px;border-top:1px solid var(--linea);font-size:13px;color:var(--tenue)}
 .dv-carico-mesi span:nth-child(even){text-align:right;color:var(--testo);font-weight:600}
 #schede button{line-height:1.1;text-align:center}
+.dv-totale{gap:6px;border:1px solid color-mix(in srgb,var(--rosa) 35%,transparent)}
+.dv-totale .dv-carico-mesi{margin-top:2px;border-top:0;padding-top:0}
+.dv-tot-riga{display:flex;justify-content:space-between;align-items:baseline;padding-top:8px;border-top:1px solid var(--linea)}
+.dv-tot-riga span{font-weight:700}.dv-tot-riga b{font-size:24px;font-weight:900;letter-spacing:-.02em}
