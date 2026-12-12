@@ -109,6 +109,7 @@ const pronto = (async () => {
   }
   if (FAM && location.hash.includes("SPESE1:")){ const c = leggiCodice(decodeURIComponent(location.hash)); if (c && !D.meta.sync){ D.meta.sync = c; salva(true); } history.replaceState(null, "", location.pathname); }
   if (aggiornaCaricati()) salva(true);
+  if (seminaFisse() | generaFisse()) salva();
   ridisegna();
   sincronizza(false);
 })();
@@ -377,6 +378,9 @@ function formGruppo(g){
     ${FAMIL ? `<span class="tenue">Puoi aggiungere altri familiari: li vedrete tutti e due.</span>` : ""}
     <button class="btn grad" id="gSalva">${nuovo ? "Crea il gruppo" : "Salva"}</button>
     ${g ? `<h2><span>Esporta</span></h2><div class="affianca"><button class="btn secondario" id="gPdf">PDF</button><button class="btn vuoto" id="gCsv">CSV / Excel</button></div>` : ""}
+    ${FAMIL && g && g.id === GID ? `<h2><span>Spese fisse ogni mese</span></h2><div class="lista">${fisse().map(x => `<button type="button" class="voce" data-fx="${x.id}"><span class="corpo"><b>${esc(x.desc)}</b>
+      <small>${x.tipo === "rata" ? "dalla rata, quando la segni pagata" : `${fc(Math.round(x.amount * 100))} · il ${+x.day === 31 ? "fine mese" : x.day}`} · paga ${esc(nome(g, x.payer))}${x.off ? " · spenta" : ""}</small></span></button>`).join("") || `<div class="vuoto-msg">Nessuna</div>`}</div>
+      <button type="button" class="btn vuoto" id="gFx">+ Spesa fissa</button>` : ""}
     ${FAMIL ? `<h2><span>Altro</span></h2><div class="affianca"><button class="btn vuoto" id="gCat">Categorie</button>${FAM ? "" : `<button class="btn vuoto" id="gCond">Condivisione</button>`}</div>` : ""}
     ${g && !(FAMIL && g.id === GID) ? `<h2><span>Gruppo</span></h2>${A.sposta && !FAMIL ? `<button class="btn secondario" id="gSposta">Sposta in Spese familiari</button>` : ""}<button class="btn vuoto" id="gArch">${g.archived ? "Riporta tra i gruppi attivi" : "Archivia il gruppo"}</button>
       <button class="btn pericolo" id="gDel">Elimina il gruppo</button>` : ""}`;
@@ -410,6 +414,7 @@ function formGruppo(g){
     if (g){
       f.querySelector("#gPdf").onclick = () => esportaPdf(g);
       f.querySelector("#gCsv").onclick = () => esportaCsv(g);
+      if (FAMIL && g.id === GID){ f.querySelectorAll("[data-fx]").forEach(b => b.onclick = () => formFissa(fisse().find(x => x.id === b.dataset.fx))); f.querySelector("#gFx").onclick = () => formFissa(); }
       if (FAMIL){ f.querySelector("#gCat").onclick = () => formCategorie(); if (!FAM) f.querySelector("#gCond").onclick = () => formCondividi(); }
       if (!FAMIL && A.sposta) f.querySelector("#gSposta").onclick = () => A.sposta(JSON.parse(JSON.stringify(g)), () => { D.groups = D.groups.filter(x => x.id !== g.id); ui.g = null; salva(); ridisegna(); });
       if (!(FAMIL && g.id === GID)) f.querySelector("#gArch").onclick = () => { g.archived = !g.archived; g.mod = Date.now(); salva(); A.close(); if (g.archived) ui.g = null; ridisegna(); A.avviso(g.archived ? "Gruppo archiviato" : "Gruppo riportato tra gli attivi"); };
@@ -467,12 +472,13 @@ function unisci(rem){
   const cats = unisciLista(D.meta.cats, rem.cats, tombC);
   const caricati = {}; for (const [k, v] of Object.entries(rem.caricati || {})) if (k.length === 10) caricati[k] = v;
   for (const [k, v] of Object.entries(D.meta.caricati || {})) if (!caricati[k] || (v.mod || 0) > (caricati[k].mod || 0)) caricati[k] = v;
+  const tombF = unisciTomb(D.meta.tombF, rem.tombF), fisseU = unisciLista(D.meta.fisse, rem.fisse, tombF);
   const tombR = unisciTomb(D.meta.tombR, rem.tombR), ricariche = unisciLista(D.meta.ricariche, rem.ricariche, tombR);
   const a1 = D.meta.azzerato, a2 = rem.azzerato, azzerato = !a1 ? (a2 || null) : !a2 ? a1 : (a1.mod || 0) >= (a2.mod || 0) ? a1 : a2;
-  return {v:1, groups: gruppi, cats, tombG, tombC, caricati, ricariche, tombR, azzerato};
+  return {v:1, groups: gruppi, cats, tombG, tombC, caricati, ricariche, tombR, azzerato, fisse: fisseU, tombF};
 }
 function applica(m){
-  D.meta.tombG = m.tombG; D.meta.tombC = m.tombC; D.meta.caricati = JSON.parse(JSON.stringify(m.caricati || {})); D.meta.ricariche = JSON.parse(JSON.stringify(m.ricariche || [])); D.meta.tombR = m.tombR || {}; D.meta.azzerato = m.azzerato || null; D.meta.cats = JSON.parse(JSON.stringify(m.cats));
+  D.meta.tombG = m.tombG; D.meta.tombC = m.tombC; D.meta.caricati = JSON.parse(JSON.stringify(m.caricati || {})); D.meta.ricariche = JSON.parse(JSON.stringify(m.ricariche || [])); D.meta.tombR = m.tombR || {}; D.meta.azzerato = m.azzerato || null; D.meta.fisse = JSON.parse(JSON.stringify(m.fisse || [])); D.meta.tombF = m.tombF || {}; D.meta.cats = JSON.parse(JSON.stringify(m.cats));
   D.groups.forEach(g => { if (g.shared && D.meta.tombG[g.id]) g._via = true; }); D.groups = D.groups.filter(g => !g._via);
   m.groups.forEach(r => { const l0 = D.groups.find(g => g.id === r.id); if (l0 && !l0.shared) return; const nuovo = JSON.parse(JSON.stringify(r)); nuovo.shared = true;
     const meId = D.meta.io[nuovo.id]; nuovo.people.forEach(p => { if (meId) p.me = p.id === meId; });
@@ -499,8 +505,8 @@ async function sincronizza(aMano){
       let rem = null, sha = undefined;
       if (g.ok){ const j = await g.json(); sha = j.sha; try { rem = JSON.parse(b64d(j.content)); } catch(e){ rem = null; } }
       else if (g.status !== 404) throw new Error("GitHub non risponde (" + g.status + ")");
-      const m = unisci(rem), cambiato = !rem || stabile({v:1, groups: rem.groups || [], cats: rem.cats || [], tombG: rem.tombG || {}, tombC: rem.tombC || {}, caricati: rem.caricati || {}, ricariche: rem.ricariche || [], tombR: rem.tombR || {}, azzerato: rem.azzerato || null}) !== stabile(m);
-      applica(m); scegliIo();
+      const m = unisci(rem), cambiato = !rem || stabile({v:1, groups: rem.groups || [], cats: rem.cats || [], tombG: rem.tombG || {}, tombC: rem.tombC || {}, caricati: rem.caricati || {}, ricariche: rem.ricariche || [], tombR: rem.tombR || {}, azzerato: rem.azzerato || null, fisse: rem.fisse || [], tombF: rem.tombF || {}}) !== stabile(m);
+      applica(m); scegliIo(); if (generaFisse()){ salva(true); continue; }
       if (cambiato){
         const p = await api("PUT", {message: "Aggiorna spese famiglia", content: b64e(JSON.stringify(m, null, 1)), sha});
         if (p.status === 409 || p.status === 422) continue;
@@ -552,6 +558,53 @@ function totaliDalReset(g){
   ricariche().forEach(r => { if (dopo(r.date, r.ts)) car += Math.round(r.a * 100); });
   spese(g).forEach(e => { if (dopo(e.date, e.ts)) sp += calcola(g, e).tot; });
   return {car, sp, R};
+}
+/* ---------- spese fisse di ogni mese nelle Spese mensili ---------- */
+const fisse = () => (D.meta.fisse || []).filter(f => !(D.meta.tombF || {})[f.id]);
+function seminaFisse(){ // la prima volta: Revolut (dalla rata) e affitto
+  if (FAM || !FAMIL || D.meta.fisseSeed) return false; D.meta.fisseSeed = true; const ora = Date.now();
+  D.meta.fisse ||= [];
+  if (!D.meta.fisse.some(f => f.id === "revolut")) D.meta.fisse.push({id: "revolut", tipo: "rata", desc: "Ricarica Revolut", payer: OWNER, cat: "spesa", from: meseOra(), mod: ora});
+  if (!D.meta.fisse.some(f => f.id === "affitto")) D.meta.fisse.push({id: "affitto", tipo: "giorno", desc: "Affitto", amount: 450, payer: "alessia", day: 1, cat: "casa", from: meseOra(), mod: ora});
+  return true;
+}
+function generaFisse(){ // crea le spese del mese con codici fissi, così sui due telefoni non si doppiano
+  if (!FAMIL || !D) return false; const g = getG(GID); if (!g || !g.people.length) return false;
+  const tomb = g.tomb || {}, ci = new Set(g.items.map(e => e.id)), oggiS = oggi(); let n = 0;
+  const crea = (id, f, date, amount) => { if (ci.has(id) || tomb[id] || !(amount > 0) || !g.people.some(p => p.id === f.payer)) return;
+    g.items.push({id, type: "spesa", desc: f.desc, amount: Math.round(amount * 100) / 100, currency: g.currency, rate: 1, date, cat: f.cat || "", fid: f.id,
+      payers: [{pid: f.payer, amount: Math.round(amount * 100) / 100}], split: {mode: "uguale", parts: g.people.map(p => ({pid: p.id, v: 1}))}, ts: parse(date).getTime(), mod: 1});
+    ci.add(id); n++; };
+  fisse().forEach(f => {
+    if (f.off) return;
+    if (f.tipo === "rata"){ if (FAM) return; const r = rataCarico(); if (!r) return;
+      r.inst.filter(i => i.status === "pagata" && meseDi(i.due) >= (f.from || "0000")).forEach(i => crea(`fx-${f.id}-${i.due}`, f, (i.paidOn || i.due).slice(0, 10), i.amount)); }
+    else { let [y, m] = (f.from || meseOra()).split("-").map(Number);
+      for (let k = 0; k < 120; k++){ const ultimo = new Date(y, m, 0).getDate(), d = iso(new Date(y, m - 1, Math.min(+f.day || 1, ultimo)));
+        if (d > oggiS) break; crea(`fx-${f.id}-${d.slice(0, 7)}`, f, d, +f.amount); m++; if (m > 12){ m = 1; y++; } } }
+  });
+  if (n){ g.items.sort((a, b) => a.date.localeCompare(b.date)); g.mod = Date.now(); }
+  return n > 0;
+}
+function formFissa(f){
+  const g = getG(GID), nuova = !f; f = f ? {...f} : {id: uid(), tipo: "giorno", desc: "", amount: "", payer: io(g) ? io(g).id : OWNER, day: 1, cat: "", from: meseOra()};
+  A.sheet(nuova ? "Nuova spesa fissa" : "Spesa fissa", `<span class="tenue">Ogni mese l'app la aggiunge da sola nelle Spese mensili, divisa in parti uguali.</span>
+    <div class="campo"><label>Descrizione</label><input id="fDesc" maxlength="60" value="${esc(f.desc)}" placeholder="es. Affitto"></div>
+    ${f.tipo === "rata" ? `<span class="tenue">L'importo e la data li prende dalla rata “${esc((rataCarico() || {name: "?"}).name)}”: si aggiunge quando la segni “Pagata”.</span>` :
+    `<div class="griglia2"><div class="campo"><label>Importo</label><input id="fImp" inputmode="decimal" value="${numTxt(f.amount)}"></div>
+      <div class="campo"><label>Giorno del mese</label><select id="fDay">${Array.from({length: 28}, (_, k) => `<option value="${k + 1}"${+f.day === k + 1 ? " selected" : ""}>${k + 1}</option>`).join("")}<option value="31"${+f.day === 31 ? " selected" : ""}>Fine mese</option></select></div></div>`}
+    <div class="campo"><label>Chi paga</label><select id="fPag">${g.people.map(p => `<option value="${p.id}"${p.id === f.payer ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select></div>
+    <label class="carta interr"><span><b>Attiva</b><br><span class="tenue">Spenta: non aggiunge più niente</span></span><input type="checkbox" id="fOn" ${f.off ? "" : "checked"}></label>
+    <button class="btn grad" id="fOk">Salva</button>${nuova || f.tipo === "rata" ? "" : `<button class="btn pericolo" id="fDel">Togli questa spesa fissa</button>`}`, fo => {
+    const q = s => fo.querySelector(s);
+    q("#fOk").onclick = () => { const desc = q("#fDesc").value.trim(); if (!desc) return A.avviso("Scrivi la descrizione");
+      const out = {...f, desc, payer: q("#fPag").value, off: !q("#fOn").checked, mod: Date.now()};
+      if (f.tipo !== "rata"){ const a = num(q("#fImp").value); if (!(a > 0)) return A.avviso("Scrivi l'importo"); out.amount = a; out.day = +q("#fDay").value; }
+      D.meta.fisse ||= []; const k = D.meta.fisse.findIndex(x => x.id === f.id); if (k >= 0) D.meta.fisse[k] = out; else D.meta.fisse.push(out);
+      generaFisse(); salva(); A.close(); ridisegna(); A.avviso("Salvato ✓"); };
+    if (q("#fDel")) q("#fDel").onclick = () => { if (!A.ask("Tolgo questa spesa fissa? Le spese già aggiunte restano.")) return;
+      D.meta.tombF ||= {}; D.meta.tombF[f.id] = Date.now(); D.meta.fisse = D.meta.fisse.filter(x => x.id !== f.id); salva(); A.close(); ridisegna(); };
+  });
 }
 function pagatoNel(g, filtro){ // quanto ha pagato ognuno (solo spese, niente rimborsi)
   const pag = Object.fromEntries(g.people.map(p => [p.id, 0])); let tot = 0;
@@ -926,7 +979,7 @@ return {
   backupDone: () => { if (!D) return; D.meta.lastBackup = oggi(); salva(); ridisegna(); },
   restore: o => { const s0 = D && D.meta.sync; D = sistema(JSON.parse(JSON.stringify(o))); if (s0) D.meta.sync = s0; else if (D.meta.sync && !D.meta.sync.t) D.meta.sync = null; ui.g = null; salva(); ridisegna(); },
   sincronizza: () => sincronizza(true),
-  rateCambiate: () => { if (D && aggiornaCaricati()){ salva(); ridisegna(); } },
+  rateCambiate: () => { if (!D) return; const a = aggiornaCaricati(), b = generaFisse(); if (a || b){ salva(); ridisegna(); } },
   _leggi: t => leggiCodice(t),
   famiglia: () => D && getG(GID) ? JSON.parse(JSON.stringify(getG(GID).people)) : [],
   gruppi: () => D ? D.groups.filter(g => !g.archived).map(g => ({id: g.id, name: g.name})) : [],
