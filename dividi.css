@@ -58,3 +58,8 @@ select{-webkit-appearance:none;appearance:none;padding-right:30px!important;back
 .dv-sync{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--tenue);padding:0 2px}.dv-sync.ko span{color:var(--arancio)}
 .dv-codice{font-size:13px;padding:10px 12px;border-radius:10px;background:var(--fondo);border:1px solid var(--bordo);word-break:break-all;user-select:all;-webkit-user-select:all}
 textarea.dv-input{font-family:ui-monospace,Menlo,monospace;font-size:14px;resize:vertical}
+.dv-carico{gap:4px;border:1px solid color-mix(in srgb,var(--verde) 35%,transparent)}
+.dv-carico-t{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--tenue);text-transform:uppercase;letter-spacing:.06em}
+.dv-carico>b{font-size:28px;font-weight:900;color:var(--verde);letter-spacing:-.02em}
+.dv-carico-mesi{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-top:6px;padding-top:8px;border-top:1px solid var(--linea);font-size:13px;color:var(--tenue)}
+.dv-carico-mesi span:nth-child(even){text-align:right;color:var(--testo);font-weight:600}

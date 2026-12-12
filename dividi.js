@@ -73,6 +73,7 @@ function sistema(o){
   o = o && typeof o === "object" ? o : vuoto();
   o.groups = Array.isArray(o.groups) ? o.groups : []; o.meta = Object.assign({lastBackup:null, firstUse: oggi(), myName:"Io"}, o.meta || {});
   if (!Array.isArray(o.meta.cats) || !o.meta.cats.length) o.meta.cats = CAT_BASE.map(c => ({...c}));
+  o.meta.caricati ||= {}; if (o.meta.caricoRata === undefined) o.meta.caricoRata = null;
   o.meta.io ||= {}; o.meta.tombG ||= {}; o.meta.tombC ||= {}; if (o.meta.sync === undefined) o.meta.sync = null;
   o.groups.forEach(g => { if (!(g.id in o.meta.io)){ const me = (g.people || []).find(p => p.me); if (me) o.meta.io[g.id] = me.id; } if (FAM) g.shared = true; });
   o.groups.forEach(g => { g.items && g.items.forEach(e => { if (e.cat === "alloggio") e.cat = "casa"; }); g.people ||= []; g.items ||= []; g.currency ||= "EUR"; g.created ||= oggi(); g.archived = !!g.archived; });
@@ -87,6 +88,7 @@ const pronto = (async () => {
   try { D = sistema(await leggi()); }
   catch(e){ try { D = sistema(JSON.parse(localStorage.getItem(FALLBACK))); } catch(_){ D = vuoto(); } }
   if (FAM && location.hash.includes("SPESE1:")){ const c = leggiCodice(decodeURIComponent(location.hash)); if (c && !D.meta.sync){ D.meta.sync = c; salva(true); } history.replaceState(null, "", location.pathname); }
+  if (aggiornaCaricati()) salva(true);
   ridisegna();
   sincronizza(false);
 })();
@@ -201,6 +203,7 @@ function vElenco(){
       <button class="btn piccolo" data-d="nuovoGruppo">+ Gruppo</button></div>
     ${promemoriaBackup()}
     ${statoSync()}
+    ${cartaCaricati()}
     ${FAM && !D.meta.sync ? "" : `<div class="affianca">${D.groups.length ? `<button class="btn ${ui.mod ? "" : "vuoto "}piccolo" data-d="mod">${ui.mod ? "Fine" : "Modifica"}</button>` : ""}<button class="btn vuoto piccolo" data-d="categorie">Categorie</button>${FAM ? "" : `<button class="btn vuoto piccolo" data-d="condividi">Famiglia</button>`}</div>`}
     ${att.length ? `<div class="lista">${att.map(riga).join("")}</div>`
       : `<div class="carta"><b>Nessun gruppo</b><span class="tenue">Crea un gruppo per un viaggio, una cena o le spese di casa. Aggiungi le persone, poi le spese: l'app calcola chi deve dare quanto a chi.</span>
@@ -300,6 +303,7 @@ const AZ = {
     if (g.shared) D.meta.tombG[id] = Date.now();
     D.groups = D.groups.filter(x => x.id !== id); if (!D.groups.length) ui.mod = false; salva(); ridisegna(); A.avviso("Gruppo eliminato"); },
   categorie: () => formCategorie(),
+  carico: () => formCarico(),
   condividi: () => formCondividi(),
   sincronizza: () => sincronizza(true),
   sonoIo: pid => { const g = getG(ui.g); D.meta.io[g.id] = pid; g.people.forEach(p => p.me = p.id === pid); salva(true); ridisegna(); },
@@ -411,10 +415,11 @@ function unisci(rem){
     if (solo.has(id)){ if (r) gruppi.push(r); return; }
     const t = tombG[id], mod = Math.max(l ? l.mod || 0 : 0, r ? r.mod || 0 : 0); if (t && t >= mod) return; gruppi.push(unisciGruppo(l, r)); });
   const cats = unisciLista(D.meta.cats, rem.cats, tombC);
-  return {v:1, groups: gruppi, cats, tombG, tombC};
+  const caricati = {...(rem.caricati || {})}; for (const [k, v] of Object.entries(D.meta.caricati || {})) if (!caricati[k] || (v.mod || 0) > (caricati[k].mod || 0)) caricati[k] = v;
+  return {v:1, groups: gruppi, cats, tombG, tombC, caricati};
 }
 function applica(m){
-  D.meta.tombG = m.tombG; D.meta.tombC = m.tombC; D.meta.cats = JSON.parse(JSON.stringify(m.cats));
+  D.meta.tombG = m.tombG; D.meta.tombC = m.tombC; D.meta.caricati = JSON.parse(JSON.stringify(m.caricati || {})); D.meta.cats = JSON.parse(JSON.stringify(m.cats));
   D.groups.forEach(g => { if (g.shared && D.meta.tombG[g.id]) g._via = true; }); D.groups = D.groups.filter(g => !g._via);
   m.groups.forEach(r => { const l0 = D.groups.find(g => g.id === r.id); if (l0 && !l0.shared) return; const nuovo = JSON.parse(JSON.stringify(r)); nuovo.shared = true;
     const meId = D.meta.io[nuovo.id]; nuovo.people.forEach(p => { if (meId) p.me = p.id === meId; });
@@ -441,7 +446,7 @@ async function sincronizza(aMano){
       let rem = null, sha = undefined;
       if (g.ok){ const j = await g.json(); sha = j.sha; try { rem = JSON.parse(b64d(j.content)); } catch(e){ rem = null; } }
       else if (g.status !== 404) throw new Error("GitHub non risponde (" + g.status + ")");
-      const m = unisci(rem), cambiato = !rem || stabile({v:1, groups: rem.groups || [], cats: rem.cats || [], tombG: rem.tombG || {}, tombC: rem.tombC || {}}) !== stabile(m);
+      const m = unisci(rem), cambiato = !rem || stabile({v:1, groups: rem.groups || [], cats: rem.cats || [], tombG: rem.tombG || {}, tombC: rem.tombC || {}, caricati: rem.caricati || {}}) !== stabile(m);
       applica(m);
       if (cambiato){
         const p = await api("PUT", {message: "Aggiorna spese famiglia", content: b64e(JSON.stringify(m, null, 1)), sha});
@@ -460,14 +465,62 @@ async function sincronizza(aMano){
     syncInCorso = false; if (syncDiNuovo){ syncDiNuovo = false; programmaSync(); }
   }
 }
+/* ---------- soldi caricati sul conto (solo chi ha l'app completa li modifica) ---------- */
+const meseDi = s => s.slice(0, 7), meseOra = () => meseDi(oggi());
+const nomeMese = k => { const [y, m] = k.split("-").map(Number); return MESI[m - 1].charAt(0).toUpperCase() + MESI[m - 1].slice(1) + " " + y; };
+function rataCarico(){
+  if (FAM || !A.rate) return null; const L = A.rate();
+  return L.find(d => d.id === D.meta.caricoRata) || (D.meta.caricoRata === "" ? null : L.find(d => d.endless && /famil/i.test(d.name)) || L.find(d => d.endless)) || null;
+}
+function aggiornaCaricati(){ // la cifra di ogni mese segue le rate pagate, salvo correzione a mano
+  if (FAM || !D || !D.meta.sync) return false; const r = rataCarico(); if (!r) return false;
+  const auto = {}; r.inst.filter(i => i.status === "pagata").forEach(i => { const k = meseDi(i.due); auto[k] = Math.round(((auto[k] || 0) + i.amount * 100)) / 100; });
+  let cambiato = false; const ora = Date.now();
+  for (const k of new Set([...Object.keys(auto), ...Object.keys(D.meta.caricati)])){ const v = D.meta.caricati[k];
+    if (v && v.mano) continue; const a = auto[k] || 0;
+    if (!v ? a > 0 : v.a !== a){ D.meta.caricati[k] = {a, mod: ora}; cambiato = true; } }
+  return cambiato;
+}
+function cartaCaricati(){
+  if (!D.meta.sync) return "";
+  const k = meseOra(), v = D.meta.caricati[k], prec = Object.keys(D.meta.caricati).filter(x => x < k && D.meta.caricati[x].a > 0).sort().reverse().slice(0, 4);
+  const r = rataCarico();
+  return `<div class="carta dv-carico"><div class="dv-carico-t"><span>Soldi caricati sul conto</span>${FAM ? "" : `<button class="dv-link" data-d="carico">Modifica</button>`}</div>
+    <b>${soldi(v ? v.a : 0)}</b><small>${nomeMese(k)}${v && v.a > 0 ? "" : " · non ancora caricati"}${!FAM && v && v.mano ? " · scritto a mano" : !FAM && r ? " · dalla rata “" + esc(r.name) + "”" : ""}</small>
+    ${prec.length ? `<div class="dv-carico-mesi">${prec.map(x => `<span>${nomeMese(x)}</span><span>${soldi(D.meta.caricati[x].a)}</span>`).join("")}</div>` : ""}</div>`;
+}
+function formCarico(){
+  const L = A.rate ? A.rate() : [], r = rataCarico(), mesi = [];
+  const t = parse(oggi()); for (let i = 0; i < 12; i++){ const d = new Date(t.getFullYear(), t.getMonth() - i, 1); mesi.push(iso(d).slice(0, 7)); }
+  let mese = meseOra();
+  const valore = () => { const v = D.meta.caricati[mese]; return v ? v.a : 0; };
+  A.sheet("Soldi caricati sul conto", `<span class="tenue">La tua compagna vede questa cifra in Spese famiglia, ma non può cambiarla.</span>
+    <div class="campo"><label>Prendi la cifra dalla rata</label><select id="cRata"><option value="">Nessuna, la scrivo io</option>${L.map(d => `<option value="${d.id}"${r && r.id === d.id ? " selected" : ""}>${esc(d.name)}</option>`).join("")}</select>
+      <span class="tenue">Quando segni “Pagata” la rata di quel mese, la cifra si aggiorna da sola.</span></div>
+    <div class="griglia2"><div class="campo"><label>Mese</label><select id="cMese">${mesi.map(k => `<option value="${k}">${nomeMese(k)}</option>`).join("")}</select></div>
+      <div class="campo"><label>Caricati</label><input id="cImp" inputmode="decimal" value="${numTxt(valore())}"></div></div>
+    <div id="cNota" class="tenue"></div>
+    <button class="btn grad" id="cOk">Salva</button><button class="btn vuoto" id="cAuto">Torna alla cifra della rata</button>`, f => {
+    const q = s => f.querySelector(s);
+    const nota = () => { const v = D.meta.caricati[mese]; q("#cNota").textContent = v && v.mano ? "Questo mese è scritto a mano." : "Questo mese segue la rata."; q("#cAuto").hidden = !(v && v.mano); };
+    q("#cMese").onchange = () => { mese = q("#cMese").value; q("#cImp").value = numTxt(valore()); nota(); };
+    q("#cRata").onchange = () => { D.meta.caricoRata = q("#cRata").value; if (aggiornaCaricati()) salva(); else salva(true); q("#cImp").value = numTxt(valore()); nota(); ridisegna(); };
+    q("#cOk").onclick = () => { const a = num(q("#cImp").value); if (isNaN(a) || a < 0) return A.avviso("Scrivi la cifra");
+      D.meta.caricati[mese] = {a: Math.round(a * 100) / 100, mod: Date.now(), mano: true}; salva(); A.close(); ridisegna(); A.avviso("Salvato ✓"); };
+    q("#cAuto").onclick = () => { delete D.meta.caricati[mese]; D.meta.caricati[mese] = {a: 0, mod: Date.now()}; aggiornaCaricati(); D.meta.caricati[mese].mod = Date.now(); salva(); A.close(); ridisegna(); };
+    nota();
+  });
+}
 function statoSync(){
   const c = D.meta.sync; if (!c || !haCondivisi()) return "";
   const ora = c.last ? new Date(c.last).toLocaleTimeString("it-IT", {hour: "2-digit", minute: "2-digit"}) : null;
   return `<div class="dv-sync${c.err ? " ko" : ""}"><span>${c.err ? "⚠︎ " + esc(c.err) : ora ? `☁︎ Aggiornato alle ${ora}` : "☁︎ Mai aggiornato"}</span><button class="dv-link" data-d="sincronizza">Aggiorna</button></div>`;
 }
 const codiceDa = c => "SPESE1:" + b64e(JSON.stringify({o: c.o, r: c.r, t: c.t, p: c.p}));
-function leggiCodice(t){ t = String(t || "").trim(); const i = t.indexOf("SPESE1:"); if (i < 0) return null;
-  try { const o = JSON.parse(b64d(t.slice(i + 7).split(/[\s#&]/)[0])); return o.o && o.r && o.t ? {o: o.o, r: o.r, t: o.t, p: o.p || "spese.json", last: null, err: null} : null; } catch(e){ return null; } }
+function leggiCodice(t){ // accetta il codice anche spezzato su più righe, con spazi o senza "SPESE1:"
+  t = String(t || "").replace(/[\s​ ]+/g, ""); const i = t.indexOf("SPESE1:"); let c = (i >= 0 ? t.slice(i + 7) : t).split(/[#&]/)[0].replace(/-/g, "+").replace(/_/g, "/");
+  while (c.length % 4) c += "=";
+  try { const o = JSON.parse(b64d(c)); return o.o && o.r && o.t ? {o: o.o, r: o.r, t: o.t, p: o.p || "spese.json", last: null, err: null} : null; } catch(e){ return null; } }
 async function provaAccesso(c){
   const r = await fetch(`https://api.github.com/repos/${c.o}/${c.r}`, {headers: {"Authorization": "Bearer " + c.t, "Accept": "application/vnd.github+json"}, cache: "no-store"});
   if (r.status === 401) throw new Error("La chiave non è valida"); if (!r.ok) throw new Error("Repository non trovato o chiave senza accesso");
@@ -481,8 +534,8 @@ async function collegaCodice(t){
 }
 function vCollega(){
   return `<div class="riga-titolo"><div><div class="sopra">Condivise in famiglia</div><h1>Spese famiglia</h1></div></div>
-    <div class="carta"><b>Collega l'app</b><span class="tenue">Incolla qui il codice di collegamento che ti hanno mandato (inizia con <b>SPESE1:</b>). Va fatto una volta sola.</span>
-      <textarea id="kCod" class="dv-input" rows="4" placeholder="SPESE1:…" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+    <div class="carta"><b>Collega l'app</b><span class="tenue">Incolla qui il codice di collegamento che ti hanno mandato (inizia con <b>SPESE1:</b>). Va fatto una volta sola, aprendo l'app dall'icona sulla schermata Home.</span>
+      <textarea id="kCod" class="dv-input" rows="4" placeholder="SPESE1:…" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
       <button class="btn grad" data-d="collega">Collega</button></div>`;
 }
 function formCondividi(){
@@ -754,6 +807,8 @@ window.DIVIDI = {
   backupDone: () => { if (!D) return; D.meta.lastBackup = oggi(); salva(); ridisegna(); },
   restore: o => { const s0 = D && D.meta.sync; D = sistema(JSON.parse(JSON.stringify(o))); if (s0) D.meta.sync = s0; else if (D.meta.sync && !D.meta.sync.t) D.meta.sync = null; ui.g = null; salva(); ridisegna(); },
   sincronizza: () => sincronizza(true),
+  rateCambiate: () => { if (D && aggiornaCaricati()){ salva(); ridisegna(); } },
+  _leggi: t => leggiCodice(t),
   _test: {unisci, ripartisci, calcola, saldi, semplifica, get D(){ return D; }}
 };
 })();

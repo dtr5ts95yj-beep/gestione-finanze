@@ -208,7 +208,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "18";
+const VERSIONE = "19";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -307,7 +307,7 @@ function load(){
   if (!S || !Array.isArray(S.debts)) S = seed();
   fix(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
 }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ avviso("Impossibile salvare i dati"); } scheduleSync(); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ avviso("Impossibile salvare i dati"); } scheduleSync(); if (window.DIVIDI && DIVIDI.rateCambiate) DIVIDI.rateCambiate(); }
 
 /* ---------- calcoli ---------- */
 const getDebt = id => S.debts.find(d => d.id === id);
@@ -1026,7 +1026,8 @@ function route(){
 }
 window.addEventListener("hashchange", route);
 
-window.APP = {esc, avviso, ask, sheet, close, vista: () => view, backup: () => ACT.backup()};
+window.APP = {esc, avviso, ask, sheet, close, vista: () => view, backup: () => ACT.backup(),
+  rate: () => S.debts.filter(d => d.type === "piano").map(d => ({id: d.id, name: d.name, endless: !!d.endless, inst: live(d).map(i => ({due: i.due, amount: i.amount, status: i.status}))}))};
 { const v = document.getElementById("sp-ver"); if (v) v.textContent = `versione ${VERSIONE}`; }
 load(); go("home");
 document.body.classList.add("intro"); setTimeout(() => document.body.classList.remove("intro"), 1400);
