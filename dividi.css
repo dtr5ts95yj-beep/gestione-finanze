@@ -68,3 +68,6 @@ textarea.dv-input{font-family:ui-monospace,Menlo,monospace;font-size:14px;resize
 .dv-totale .dv-carico-mesi{margin-top:2px;border-top:0;padding-top:0}
 .dv-tot-riga{display:flex;justify-content:space-between;align-items:baseline;padding-top:8px;border-top:1px solid var(--linea)}
 .dv-tot-riga span{font-weight:700}.dv-tot-riga b{font-size:24px;font-weight:900;letter-spacing:-.02em}
+.dv-mese-nav{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tenue)}
+.dv-mese-nav .dv-link{font-size:24px;line-height:1;padding:4px 12px}.dv-mese-nav .dv-link:disabled{opacity:.25}
+.dv-verdetto{font-size:14px;color:var(--tenue);padding-top:4px}.dv-verdetto b{color:var(--testo)}
