@@ -367,7 +367,7 @@ function formGruppo(g){
     <button class="btn grad" id="gSalva">${nuovo ? "Crea il gruppo" : "Salva"}</button>
     ${g ? `<h2><span>Esporta</span></h2><div class="affianca"><button class="btn secondario" id="gPdf">PDF</button><button class="btn vuoto" id="gCsv">CSV / Excel</button></div>` : ""}
     ${FAMIL ? `<h2><span>Altro</span></h2><div class="affianca"><button class="btn vuoto" id="gCat">Categorie</button>${FAM ? "" : `<button class="btn vuoto" id="gCond">Condivisione</button>`}</div>` : ""}
-    ${g && !FAMIL ? `<h2><span>Gruppo</span></h2><button class="btn vuoto" id="gArch">${g.archived ? "Riporta tra i gruppi attivi" : "Archivia il gruppo"}</button>
+    ${g && !FAMIL ? `<h2><span>Gruppo</span></h2>${A.sposta ? `<button class="btn secondario" id="gSposta">Sposta in Spese familiari</button>` : ""}<button class="btn vuoto" id="gArch">${g.archived ? "Riporta tra i gruppi attivi" : "Archivia il gruppo"}</button>
       <button class="btn pericolo" id="gDel">Elimina il gruppo</button>` : ""}`;
   const leggiNomi = f => f.querySelectorAll("[data-n]").forEach(i => pers[+i.dataset.n].name = i.value);
   const disegna = () => { A.sheet(nuovo ? "Nuovo gruppo" : "Modifica gruppo", html(), f => {
@@ -400,7 +400,8 @@ function formGruppo(g){
       f.querySelector("#gPdf").onclick = () => esportaPdf(g);
       f.querySelector("#gCsv").onclick = () => esportaCsv(g);
       if (FAMIL){ f.querySelector("#gCat").onclick = () => formCategorie(); if (!FAM) f.querySelector("#gCond").onclick = () => formCondividi(); }
-      else f.querySelector("#gArch").onclick = () => { g.archived = !g.archived; g.mod = Date.now(); salva(); A.close(); if (g.archived) ui.g = null; ridisegna(); A.avviso(g.archived ? "Gruppo archiviato" : "Gruppo riportato tra gli attivi"); };
+      if (!FAMIL && A.sposta) f.querySelector("#gSposta").onclick = () => A.sposta(JSON.parse(JSON.stringify(g)), () => { D.groups = D.groups.filter(x => x.id !== g.id); ui.g = null; salva(); ridisegna(); });
+      if (!FAMIL) f.querySelector("#gArch").onclick = () => { g.archived = !g.archived; g.mod = Date.now(); salva(); A.close(); if (g.archived) ui.g = null; ridisegna(); A.avviso(g.archived ? "Gruppo archiviato" : "Gruppo riportato tra gli attivi"); };
       if (!FAMIL) f.querySelector("#gDel").onclick = () => { if (!A.ask(`Elimino il gruppo “${g.name}” con tutte le sue spese? Non si può annullare.`)) return;
         if (g.shared) D.meta.tombG[g.id] = Date.now();
         D.groups = D.groups.filter(x => x.id !== g.id); ui.g = null; salva(); A.close(); ridisegna(); A.avviso("Gruppo eliminato"); };
@@ -863,6 +864,19 @@ return {
   sincronizza: () => sincronizza(true),
   rateCambiate: () => { if (D && aggiornaCaricati()){ salva(); ridisegna(); } },
   _leggi: t => leggiCodice(t),
+  famiglia: () => D && getG(GID) ? JSON.parse(JSON.stringify(getG(GID).people)) : [],
+  importa: (src, mappa, togliOrigine) => { // porta le spese di un gruppo di Dividi spese nelle Spese familiari
+    const g = getG(GID); if (!g) return false; const ora = Date.now();
+    for (const [vecchio, nuovo] of Object.entries(mappa)) if (nuovo === "+"){ const pp = src.people.find(p => p.id === vecchio); const id = uid();
+      g.people.push({id, name: pp.name, mod: ora}); mappa[vecchio] = id; }
+    const m = id => mappa[id] || id, cambio = src.currency !== g.currency;
+    src.items.forEach(e => { const n = JSON.parse(JSON.stringify(e)); n.id = uid(); n.mod = ora;
+      if (n.type === "rimborso"){ n.from = m(n.from); n.to = m(n.to); }
+      else { n.payers.forEach(p => p.pid = m(p.pid)); n.split.parts.forEach(p => p.pid = m(p.pid)); if (!n.cat) n.cat = "regali";
+        if (!n.currency || n.currency === src.currency){ n.currency = src.currency; } if (cambio && (!n.rate || n.currency === src.currency)) n.rate = n.rate && n.currency !== src.currency ? n.rate : 1; }
+      g.items.push(n); });
+    g.mod = ora; salva(); ridisegna(); togliOrigine && togliOrigine(); return true;
+  },
   _test: {unisci, ripartisci, calcola, saldi, semplifica, get D(){ return D; }}
 };
 };
