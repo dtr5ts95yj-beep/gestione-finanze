@@ -373,26 +373,27 @@ function formGruppo(g){
   const base = FAMIL && getG(GID);
   const pers = g ? g.people.map(p => ({...p})) : base ? base.people.map(p => ({id: p.id, name: p.name, me: !!p.me})) : [{id: uid(), name: D.meta.myName || "Io", me: true}];
   const haSpese = g && g.items.length > 0;
-  const html = () => `<div class="campo"><label>Nome del gruppo</label><input id="gNome" maxlength="60" placeholder="es. Weekend al Garda" value="${esc(g ? g.name : "")}"></div>
-    <div class="campo"><label>Valuta del gruppo</label><select id="gVal" ${haSpese ? "disabled" : ""}>${opzValute(g ? g.currency : "EUR")}</select>
+  const html = () => `<div class="campo"><label>Nome del gruppo</label><input id="gNome" maxlength="60" placeholder="${FAMIL ? "es. Regali, Vacanze" : "es. Weekend al Garda"}" value="${esc(g ? g.name : "")}"></div>
+    <div class="campo" ${FAMIL ? "hidden" : ""}><label>Valuta del gruppo</label><select id="gVal" ${haSpese ? "disabled" : ""}>${opzValute(g ? g.currency : "EUR")}</select>
       ${haSpese ? `<span class="tenue">Non si cambia quando ci sono già spese. Le spese in altre valute le inserisci con il loro cambio.</span>` : ""}</div>
     ${FAM ? `<h2><span>Persone</span></h2><div class="lista">${pers.map(p => `<div class="voce"><span class="corpo"><b>${esc(p.name)}</b></span>${p.me ? `<span class="pill rosa">tu</span>` : ""}</div>`).join("")}</div>
       <span class="tenue">Le persone le decide Andrea dalla sua app.</span>` : ""}
-    <div ${FAM ? "hidden" : ""}>
-    <h2><span>Persone</span><span>tocca ● per dire chi sei tu</span></h2>
+    ${FAMIL && nuovo ? `<span class="tenue">Ci saranno ${esc(pers.map(p => p.name).join(" e "))}, come nelle spese mensili.</span>` : ""}
+    <div ${FAM || (FAMIL && nuovo) ? "hidden" : ""}>
+    <h2><span>Persone</span><span>${FAMIL ? "tocca un nome per cambiarlo" : "tocca ● per dire chi sei tu"}</span></h2>
     <div class="lista" id="gPers">${pers.map((p, k) => `<div class="voce dv-pers"><button type="button" class="dv-io${p.me ? " on" : ""}" data-k="${k}" aria-label="Sono io">${p.me ? "io" : ""}</button>
       <input value="${esc(p.name)}" data-n="${k}" maxlength="40" placeholder="Nome">
       ${g && collegata(g, p.id) ? `<span class="tenue dv-lock" title="Ha spese collegate">🔒</span>` : `<button type="button" class="dv-x" data-x="${k}" aria-label="Togli">✕</button>`}</div>`).join("")}</div>
     <div class="affianca"><input id="gNuova" class="dv-input" placeholder="Nome di una persona" maxlength="40"><button type="button" class="btn secondario piccolo" id="gAdd" style="flex:0 0 auto">Aggiungi</button></div>
     </div>
     ${g && !FAM ? `<span class="tenue">Chi ha spese o rimborsi collegati non si può togliere (🔒): puoi solo cambiargli il nome.</span>` : ""}
-    ${FAMIL && !FAM ? `<span class="tenue">Puoi aggiungere altri familiari: li vedrete tutti e due.</span>` : ""}
+    ${FAMIL && !FAM && g ? `<span class="tenue">Puoi aggiungere altri familiari: li vedrete tutti e due.</span>` : ""}
     <button class="btn grad" id="gSalva">${nuovo ? "Crea il gruppo" : "Salva"}</button>
     ${g ? `<h2><span>Esporta</span></h2><div class="affianca"><button class="btn secondario" id="gPdf">PDF</button><button class="btn vuoto" id="gCsv">CSV / Excel</button></div>` : ""}
     ${FAMIL && g && g.id === GID ? `<h2><span>Spese fisse ogni mese</span></h2><div class="lista">${fisse().map(x => `<button type="button" class="voce" data-fx="${x.id}"><span class="corpo"><b>${esc(x.desc)}</b>
       <small>${x.tipo === "rata" ? "dalla rata, quando la segni pagata" : `${fc(Math.round(x.amount * 100))} · il ${+x.day === 31 ? "fine mese" : x.day}`} · paga ${esc(nome(g, x.payer))}${x.off ? " · spenta" : ""}</small></span></button>`).join("") || `<div class="vuoto-msg">Nessuna</div>`}</div>
       <button type="button" class="btn vuoto" id="gFx">+ Spesa fissa</button>` : ""}
-    ${FAMIL ? `<h2><span>Altro</span></h2>${g ? `<button class="btn secondario" id="gNew">+ Nuovo gruppo (es. Regali, Vacanze)</button>` : ""}<div class="affianca"><button class="btn vuoto" id="gCat">Categorie</button>${FAM ? "" : `<button class="btn vuoto" id="gCond">Condivisione</button>`}</div>` : ""}
+    ${FAMIL && g ? `<h2><span>Altro</span></h2>${g ? `<button class="btn secondario" id="gNew">+ Nuovo gruppo (es. Regali, Vacanze)</button>` : ""}<div class="affianca"><button class="btn vuoto" id="gCat">Categorie</button>${FAM ? "" : `<button class="btn vuoto" id="gCond">Condivisione</button>`}</div>` : ""}
     ${g && !(FAMIL && g.id === GID) ? `<h2><span>Gruppo</span></h2>${A.sposta && !FAMIL ? `<button class="btn secondario" id="gSposta">Sposta in Spese familiari</button>` : ""}<button class="btn vuoto" id="gArch">${g.archived ? "Riporta tra i gruppi attivi" : "Archivia il gruppo"}</button>
       <button class="btn pericolo" id="gDel">Elimina il gruppo</button>` : ""}`;
   const leggiNomi = f => f.querySelectorAll("[data-n]").forEach(i => pers[+i.dataset.n].name = i.value);
@@ -643,10 +644,10 @@ function vFamiglia(g){ // stile pulito: un riquadro grande col mese, i pulsanti 
   return `<div class="fm-top"><h1 class="dv-fam-tit">Spese familiari</h1>${D.meta.sync ? `<button class="fm-sync${D.meta.sync.err ? " ko" : ""}" data-d="sincronizza" aria-label="Aggiorna">${D.meta.sync.err ? "⚠︎" : "☁︎"}</button>` : ""}</div>
     ${D.meta.sync && D.meta.sync.err ? `<div class="dv-sync ko"><span>⚠︎ ${esc(D.meta.sync.err)}</span></div>` : ""}
     ${!FAM && !D.meta.sync ? `<button class="fm-banner" data-d="condividi"><b>Condividi con Alessia</b><span>Tocca per collegare</span></button>` : ""}
-    ${gruppi.length > 1 ? `<div class="fm-seg">${gruppi.map(y => `<button type="button" class="${y.id === g.id ? "on" : ""}" data-d="apriF" data-a="${y.id}">${y.id === GID ? "Mensili" : esc(y.name)}</button>`).join("")}</div>` : ""}
+    <div class="fm-seg">${gruppi.map(y => `<button type="button" class="${y.id === g.id ? "on" : ""}" data-d="apriF" data-a="${y.id}">${y.id === GID ? "Mensili" : esc(y.name)}</button>`).join("")}<button type="button" class="fm-piu" data-d="nuovoGruppo" aria-label="Nuovo gruppo">＋ Gruppo</button></div>
     ${g.people.length && !io(g) ? `<div class="carta avviso-carta"><b>Chi sei tu?</b><div class="dv-chips">${cand.map(p => `<button type="button" class="chip-g" data-d="sonoIo" data-a="${p.id}">${esc(p.name)}</button>`).join("")}</div></div>` : ""}
     <div class="fm-hero">
-      ${main ? `<div class="fm-mese"><button data-d="mese" data-a="-1" aria-label="Mese prima">‹</button><span>${nomeMese(k)}</span><button data-d="mese" data-a="1" aria-label="Mese dopo"${k >= meseOra() ? " disabled" : ""}>›</button></div>` : `<div class="fm-mese"><span>${esc(g.name)}</span></div>`}
+      ${main ? `<div class="fm-mese"><button data-d="mese" data-a="-1" aria-label="Mese prima">‹</button><span>${nomeMese(k)}</span><button data-d="mese" data-a="1" aria-label="Mese dopo"${k >= meseOra() ? " disabled" : ""}>›</button></div>` : `<div class="fm-mese"><span>${esc(g.name)}</span><button data-d="impGruppo" aria-label="Rinomina">✎</button></div>`}
       <div class="fm-cifra">${fc(x.tot)}</div>
       <div class="fm-chi">${P.map(r => `<div><i style="--c:${COL_G[r.i % COL_G.length]}">${esc(r.p.name.charAt(0).toUpperCase())}</i><span>${esc(r.p.name)}</span><b>${fc(r.c)}</b></div>`).join("")}</div>
       <div class="fm-frase">${frase}</div>
@@ -936,9 +937,36 @@ function formSpesa(g, e){
       salva(); A.close(); ridisegna(); A.avviso(nuova ? "Spesa aggiunta ✓" : "Spesa salvata ✓"); };
     if (!nuova) q("#sDel").onclick = () => { if (!A.ask(`Elimino la spesa “${st.desc}”?`)) return;
       g.tomb ||= {}; g.tomb[st.id] = Date.now(); g.items = g.items.filter(i => i.id !== st.id); salva(); A.close(); ridisegna(); A.avviso("Spesa eliminata"); };
+    if (FAMIL) semplificaFormSpesa(f, g, nuova);
     controlla();
-    if (nuova) setTimeout(() => { const i = q("#sDesc"); try { i.focus({preventScroll: true}); } catch(_){} }, 300);
+    if (nuova) setTimeout(() => { const i = q(FAMIL ? "#sImp" : "#sDesc"); try { i.focus({preventScroll: true}); } catch(_){} }, 300);
   });
+}
+
+function semplificaFormSpesa(f, g, nuova){ // famiglia: importo grande, chi ha pagato con un tocco, il resto in "Altre opzioni"
+  const q = s => f.querySelector(s), fm = q("#sForm"), campo = el => el && el.closest(".campo");
+  const imp = campo(q("#sImp")), grid = imp.parentElement, val = campo(q("#sVal"));
+  imp.classList.add("fm-importo"); q("#sImp").placeholder = "0,00 €"; fm.prepend(imp);
+  const desc = campo(q("#sDesc")); desc.querySelector("label").textContent = "Cosa"; q("#sDesc").placeholder = "es. Spesa Conad";
+  imp.after(desc);
+  const me = io(g) || g.people[0], sel = q("#sPag");
+  const pag = document.createElement("div"); pag.className = "campo";
+  pag.innerHTML = `<label>Chi ha pagato</label><div class="fm-pag">${g.people.map(p => `<button type="button" data-qp="${p.id}" class="${p.id === sel.value ? "on" : ""}">${esc(p.name)}</button>`).join("")}</div>`;
+  desc.after(pag);
+  pag.querySelectorAll("[data-qp]").forEach(b => b.onclick = () => { const m1 = q('[data-m="1"]'); if (m1.getAttribute("aria-pressed") !== "true") m1.click();
+    sel.value = b.dataset.qp; sel.dispatchEvent(new Event("change", {bubbles: true})); pag.querySelectorAll("[data-qp]").forEach(x => x.classList.toggle("on", x === b)); });
+  const cat = campo(q("#sCat")); pag.after(cat);
+  const data = campo(q("#sData")); cat.after(data);
+  const det = document.createElement("details"); det.className = "fm-altro";
+  det.innerHTML = `<summary>Altre opzioni <small>divisione, più pagatori, valuta${q("#sGrp") ? ", gruppo" : ""}</small></summary><div class="fm-altro-in"></div>`;
+  const dentro = det.querySelector(".fm-altro-in");
+  const salva = q("#sSalva"); salva.before(det);
+  [val, q("#sCambioBox")].forEach(x => x && dentro.append(x));
+  if (grid && !grid.children.length) grid.remove();
+  // tutto ciò che sta tra "Chi ha pagato" (vecchio) e il pulsante Salva va dentro
+  let n = [...fm.children].find(x => x.tagName === "H2"); const fine = det;
+  while (n && n !== fine){ const nx = n.nextElementSibling; dentro.append(n); n = nx; }
+  if (!nuova && (q('[data-m="2"]').getAttribute("aria-pressed") === "true" || q('[data-s="uguale"]').getAttribute("aria-pressed") !== "true")) det.open = true;
 }
 
 /* ---------- foglio: rimborso ---------- */

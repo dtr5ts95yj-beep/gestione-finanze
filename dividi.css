@@ -117,3 +117,12 @@ textarea.dv-input{font-family:ui-monospace,Menlo,monospace;font-size:14px;resize
 .fm-imp{font-weight:900;font-size:17px;white-space:nowrap}
 .fm-vuoto{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:28px 10px;color:var(--tenue)}.fm-vuoto b{font-size:18px;color:var(--testo)}
 html[data-tema="chiaro"] .fm-azioni button:not(.prima),html[data-tema="chiaro"] .fm-voce,html[data-tema="chiaro"] .fm-seg{box-shadow:var(--ombra);border-color:var(--filo)}
+.fm-piu{flex:0 0 auto!important;color:var(--rosa)!important}
+.fm-importo label{display:none}.fm-importo input{font-size:40px!important;font-weight:900;text-align:center;min-height:72px!important;letter-spacing:-.02em}
+.fm-pag{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.fm-pag button{min-height:50px;border-radius:14px;border:1px solid var(--bordo);background:var(--fondo);color:var(--testo);font-weight:800;font-size:16px}
+.fm-pag button.on{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;color:#fff}
+.fm-altro{border:1px solid var(--bordo);border-radius:16px;padding:0 14px}
+.fm-altro summary{list-style:none;cursor:pointer;padding:14px 0;font-weight:700;display:flex;flex-direction:column;gap:2px}
+.fm-altro summary::-webkit-details-marker{display:none}.fm-altro summary small{font-weight:500;font-size:12px;color:var(--tenue)}
+.fm-altro-in{display:flex;flex-direction:column;gap:14px;padding-bottom:14px}
