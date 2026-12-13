@@ -267,7 +267,7 @@ function rigaVoce(g, e){
   const chi = Object.keys(r.pag).length > 1 ? `${Object.keys(r.pag).length} persone` : esc(nome(g, e.payers[0] && e.payers[0].pid));
   const estera = e.currency && e.currency !== g.currency ? ` · ${soldi(+e.amount, e.currency)}` : "";
   return `<button class="voce" data-d="apriVoce" data-a="${e.id}"><span class="dv-cat" style="--c:${c.c}">${svg(c.i)}</span>
-    <span class="corpo"><b class="taglia">${esc(e.desc)}</b><small>Pagato da ${chi}${estera}</small>${mia ? `<small>La mia parte ${fc(mia, g.currency)}</small>` : ""}</span>
+    <span class="corpo"><b class="taglia">${esc(e.desc)}</b><small>${FAMIL ? chi : `Pagato da ${chi}`}${estera}</small>${mia && !FAMIL ? `<small>La mia parte ${fc(mia, g.currency)}</small>` : ""}</span>
     <span class="imp">${fc(r.tot, g.currency)}</span></button>`;
 }
 function tabSpese(g){
@@ -326,7 +326,8 @@ function lega(root){
   if (fA) fA.onchange = () => { ui.fA = fA.value; ridisegna(); };
 }
 const AZ = {
-  vaiMese: k => { ui.mese = k; ridisegna(); window.scrollTo(0, 0); },
+  vaiMese: k => { ui.mese = k; A.close(); ridisegna(); window.scrollTo(0, 0); },
+  riepilogo: () => formRiepilogo(),
   apriF: id => { ui.g = id; ridisegna(); window.scrollTo(0, 0); },
   apri: id => { ui.g = id; ui.tab = "spese"; ui.fP = ""; ui.fT = "tutto"; ridisegna(); window.scrollTo(0, 0); },
   indietro: () => { ui.g = null; ridisegna(); window.scrollTo(0, 0); },
@@ -339,9 +340,9 @@ const AZ = {
     D.groups = D.groups.filter(x => x.id !== id); if (!D.groups.length) ui.mod = false; salva(); ridisegna(); A.avviso("Gruppo eliminato"); },
   categorie: () => formCategorie(),
   carico: () => formCarico(),
-  mese: d => { const k = ui.mese || meseOra(); const [y, m] = k.split("-").map(Number); const n = iso(new Date(y, m - 1 + (+d), 1)).slice(0, 7); ui.mese = n > meseOra() ? meseOra() : n; ridisegna(); },
+  mese: d => { const k = ui.mese || meseOra(); const [y, m] = k.split("-").map(Number); const n = iso(new Date(y, m - 1 + (+d), 1)).slice(0, 7); ui.mese = n > meseOra() ? meseOra() : n; ridisegna(); if (FAMIL && !document.getElementById("foglio").hidden && document.querySelector("#foglio .dv-mese-nav")) formRiepilogo(); },
   azzera: () => { if (!A.ask("Azzero il totale? Da adesso riparte da zero. Le spese restano nell'elenco.")) return;
-    D.meta.azzerato = {ts: Date.now(), mod: Date.now()}; salva(); ridisegna(); A.avviso("Totale azzerato ✓"); },
+    D.meta.azzerato = {ts: Date.now(), mod: Date.now()}; salva(); ridisegna(); if (FAMIL && !document.getElementById("foglio").hidden) formRiepilogo(); A.avviso("Totale azzerato ✓"); },
   condividi: () => formCondividi(),
   sincronizza: () => sincronizza(true),
   sonoIo: pid => { const g = getG(ui.g); D.meta.io[g.id] = pid; if (FAM && !D.meta.ioFam) D.meta.ioFam = pid; g.people.forEach(p => p.me = p.id === pid); salva(true); ridisegna(); },
@@ -391,7 +392,7 @@ function formGruppo(g){
     ${FAMIL && g && g.id === GID ? `<h2><span>Spese fisse ogni mese</span></h2><div class="lista">${fisse().map(x => `<button type="button" class="voce" data-fx="${x.id}"><span class="corpo"><b>${esc(x.desc)}</b>
       <small>${x.tipo === "rata" ? "dalla rata, quando la segni pagata" : `${fc(Math.round(x.amount * 100))} · il ${+x.day === 31 ? "fine mese" : x.day}`} · paga ${esc(nome(g, x.payer))}${x.off ? " · spenta" : ""}</small></span></button>`).join("") || `<div class="vuoto-msg">Nessuna</div>`}</div>
       <button type="button" class="btn vuoto" id="gFx">+ Spesa fissa</button>` : ""}
-    ${FAMIL ? `<h2><span>Altro</span></h2><div class="affianca"><button class="btn vuoto" id="gCat">Categorie</button>${FAM ? "" : `<button class="btn vuoto" id="gCond">Condivisione</button>`}</div>` : ""}
+    ${FAMIL ? `<h2><span>Altro</span></h2>${g ? `<button class="btn secondario" id="gNew">+ Nuovo gruppo (es. Regali, Vacanze)</button>` : ""}<div class="affianca"><button class="btn vuoto" id="gCat">Categorie</button>${FAM ? "" : `<button class="btn vuoto" id="gCond">Condivisione</button>`}</div>` : ""}
     ${g && !(FAMIL && g.id === GID) ? `<h2><span>Gruppo</span></h2>${A.sposta && !FAMIL ? `<button class="btn secondario" id="gSposta">Sposta in Spese familiari</button>` : ""}<button class="btn vuoto" id="gArch">${g.archived ? "Riporta tra i gruppi attivi" : "Archivia il gruppo"}</button>
       <button class="btn pericolo" id="gDel">Elimina il gruppo</button>` : ""}`;
   const leggiNomi = f => f.querySelectorAll("[data-n]").forEach(i => pers[+i.dataset.n].name = i.value);
@@ -425,6 +426,7 @@ function formGruppo(g){
       f.querySelector("#gPdf").onclick = () => esportaPdf(g);
       f.querySelector("#gCsv").onclick = () => esportaCsv(g);
       if (FAMIL && g.id === GID){ f.querySelectorAll("[data-fx]").forEach(b => b.onclick = () => formFissa(fisse().find(x => x.id === b.dataset.fx))); f.querySelector("#gFx").onclick = () => formFissa(); }
+      if (FAMIL && f.querySelector("#gNew")) f.querySelector("#gNew").onclick = () => formGruppo();
       if (FAMIL){ f.querySelector("#gCat").onclick = () => formCategorie(); if (!FAM) f.querySelector("#gCond").onclick = () => formCondividi(); }
       if (!FAMIL && A.sposta) f.querySelector("#gSposta").onclick = () => A.sposta(JSON.parse(JSON.stringify(g)), () => { D.groups = D.groups.filter(x => x.id !== g.id); ui.g = null; salva(); ridisegna(); });
       if (!(FAMIL && g.id === GID)) f.querySelector("#gArch").onclick = () => { g.archived = !g.archived; g.mod = Date.now(); salva(); A.close(); if (g.archived) ui.g = null; ridisegna(); A.avviso(g.archived ? "Gruppo archiviato" : "Gruppo riportato tra gli attivi"); };
@@ -629,26 +631,30 @@ function righePagato(g, x){
     <div class="dv-verdetto">${verdetto}</div>`;
 }
 /* ---------- Spese familiari: una schermata sola, semplice ---------- */
-function vFamiglia(g){
+function vFamiglia(g){ // solo l'elenco delle spese; i conti stanno in "Riepilogo"
   const main = g.id === GID, gruppi = D.groups.filter(x => !x.archived || x.id === g.id).sort((a, b) => (b.id === GID) - (a.id === GID));
   const k = ui.mese || meseOra();
   const L = g.items.filter(e => !main || meseDi(e.date) === k).sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
   const giorni = []; L.forEach(e => { const u = giorni[giorni.length - 1]; if (u && u.d === e.date) u.l.push(e); else giorni.push({d: e.date, l: [e]}); });
   const cand = g.people.filter(p => !(FAM && p.id === (g.owner || OWNER)));
-  const tutto = pagatoNel(g, () => true);
-  return `<div class="riga-titolo"><div style="min-width:0"><div class="sopra">${esc(g.people.map(p => p.name).join(" e ").replace(/ e (?=.* e )/g, ", "))}</div><h1>Spese familiari</h1></div>
-      <button class="btn piccolo vuoto" data-d="impGruppo">Opzioni</button></div>
-    ${statoSync()}
-    ${!FAM && !D.meta.sync ? `<div class="carta"><b>Condividi con Alessia</b><span class="tenue">Collega a GitHub: Alessia vede e aggiunge le spese dalla sua app.</span><button class="btn secondario" data-d="condividi">Collega e condividi</button></div>` : ""}
-    <div class="dv-chips dv-gruppi">${gruppi.map(x => `<button type="button" class="chip-g${x.id === g.id ? " on" : ""}" data-d="apriF" data-a="${x.id}">${x.id === GID ? "Mensili" : esc(x.name)}</button>`).join("")}<button type="button" class="chip-g dv-nuova" data-d="nuovoGruppo">+ Gruppo</button></div>
+  const tot = L.filter(e => e.type !== "rimborso").reduce((a, e) => a + calcola(g, e).tot, 0);
+  return `<div class="riga-titolo"><div style="min-width:0"><h1 class="dv-fam-tit">Spese familiari</h1></div>
+      <div class="affianca" style="flex:0 0 auto"><button class="btn piccolo secondario" data-d="riepilogo">Riepilogo</button><button class="btn piccolo vuoto" data-d="impGruppo" aria-label="Opzioni">⋯</button></div></div>
+    ${!FAM && !D.meta.sync ? `<div class="carta"><b>Condividi con Alessia</b><button class="btn secondario" data-d="condividi">Collega e condividi</button></div>` : ""}
+    ${D.meta.sync && D.meta.sync.err ? statoSync() : ""}
+    ${gruppi.length > 1 ? `<div class="dv-chips dv-gruppi">${gruppi.map(x => `<button type="button" class="chip-g${x.id === g.id ? " on" : ""}" data-d="apriF" data-a="${x.id}">${x.id === GID ? "Mensili" : esc(x.name)}</button>`).join("")}</div>` : ""}
     ${g.people.length && !io(g) ? `<div class="carta avviso-carta"><b>Chi sei tu?</b><div class="dv-chips">${cand.map(p => `<button type="button" class="chip-g" data-d="sonoIo" data-a="${p.id}">${esc(p.name)}</button>`).join("")}</div></div>` : ""}
-    ${main ? cartaMese(g) : `<div class="carta dv-totale"><div class="dv-tot-riga" style="border:0;padding:0"><span>${esc(g.name)}</span><b>${fc(tutto.tot)}</b></div>${righePagato(g, tutto)}</div>`}
-    ${giorni.length ? giorni.map(x => `<h2><span>${fmtD(x.d)}</span></h2><div class="lista">${x.l.map(e => rigaVoce(g, e)).join("")}</div>`).join("")
+    <div class="dv-mese-nav dv-mese-sola">${main ? `<button class="dv-link" data-d="mese" data-a="-1" aria-label="Mese prima">‹</button><span>${nomeMese(k)} · ${fc(tot)}</span><button class="dv-link" data-d="mese" data-a="1" aria-label="Mese dopo"${k >= meseOra() ? " disabled" : ""}>›</button>` : `<span>${esc(g.name)} · ${fc(tot)}</span>`}</div>
+    ${giorni.length ? `<div class="lista">${giorni.map(x => x.l.map(e => rigaVoce(g, e).replace('<span class="corpo">', `<span class="corpo"><small class="dv-data">${fmtD(x.d)}</small>`)).join("")).join("")}</div>`
       : `<div class="vuoto-msg">${main ? "Nessuna spesa in questo mese." : "Nessuna spesa."} Tocca + per aggiungerne una.</div>`}
-    ${main ? cartaTotale(g) : ""}
-    <div class="affianca"><button class="btn vuoto piccolo" data-d="nuovoRimb">Registra un rimborso</button><button class="btn vuoto piccolo" data-d="pdf">Esporta PDF</button></div>
     <div style="height:64px" aria-hidden="true"></div>
     <button class="dv-fab" data-d="nuovaSpesa" aria-label="Aggiungi spesa"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`;
+}
+function formRiepilogo(){
+  const g = getG(ui.g) || getG(GID), main = g.id === GID, tutto = pagatoNel(g, () => true);
+  A.sheet(main ? "Riepilogo" : esc(g.name), `${main ? cartaMese(g) + cartaTotale(g) : `<div class="carta dv-totale"><div class="dv-tot-riga" style="border:0;padding:0"><span>Totale</span><b>${fc(tutto.tot)}</b></div>${righePagato(g, tutto)}</div>`}
+    <div class="affianca"><button class="btn vuoto piccolo" data-d="nuovoRimb">Registra un rimborso</button><button class="btn vuoto piccolo" data-d="pdf">Esporta PDF</button></div>
+    ${statoSync()}`, f => lega(f));
 }
 function cartaMese(g){
   const k = ui.mese || meseOra(), x = pagatoNel(g, e => meseDi(e.date) === k);
