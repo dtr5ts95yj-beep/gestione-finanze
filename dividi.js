@@ -631,24 +631,38 @@ function righePagato(g, x){
     <div class="dv-verdetto">${verdetto}</div>`;
 }
 /* ---------- Spese familiari: una schermata sola, semplice ---------- */
-function vFamiglia(g){ // solo l'elenco delle spese; i conti stanno in "Riepilogo"
+function vFamiglia(g){ // stile pulito: un riquadro grande col mese, i pulsanti a portata di dito, l'elenco
   const main = g.id === GID, gruppi = D.groups.filter(x => !x.archived || x.id === g.id).sort((a, b) => (b.id === GID) - (a.id === GID));
   const k = ui.mese || meseOra();
   const L = g.items.filter(e => !main || meseDi(e.date) === k).sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
-  const giorni = []; L.forEach(e => { const u = giorni[giorni.length - 1]; if (u && u.d === e.date) u.l.push(e); else giorni.push({d: e.date, l: [e]}); });
   const cand = g.people.filter(p => !(FAM && p.id === (g.owner || OWNER)));
-  const tot = L.filter(e => e.type !== "rimborso").reduce((a, e) => a + calcola(g, e).tot, 0);
-  return `<div class="riga-titolo"><div style="min-width:0"><h1 class="dv-fam-tit">Spese familiari</h1></div>
-      <div class="affianca" style="flex:0 0 auto"><button class="btn piccolo secondario" data-d="riepilogo">Riepilogo</button><button class="btn piccolo vuoto" data-d="impGruppo" aria-label="Opzioni">⋯</button></div></div>
-    ${!FAM && !D.meta.sync ? `<div class="carta"><b>Condividi con Alessia</b><button class="btn secondario" data-d="condividi">Collega e condividi</button></div>` : ""}
-    ${D.meta.sync && D.meta.sync.err ? statoSync() : ""}
-    ${gruppi.length > 1 ? `<div class="dv-chips dv-gruppi">${gruppi.map(x => `<button type="button" class="chip-g${x.id === g.id ? " on" : ""}" data-d="apriF" data-a="${x.id}">${x.id === GID ? "Mensili" : esc(x.name)}</button>`).join("")}</div>` : ""}
+  const x = pagatoNel(g, e => !main || meseDi(e.date) === k);
+  const P = g.people.map((p, i) => ({p, i, c: x.pag[p.id] || 0})), ord = [...P].sort((a, b) => b.c - a.c);
+  const frase = !x.tot ? "Ancora nessuna spesa" : ord.length < 2 || ord[0].c === ord[1].c ? "Avete pagato uguale 👍" : `${esc(ord[0].p.name)} ha pagato ${fc(ord[0].c - ord[1].c)} in più`;
+  const ic = (d, t) => `<svg class="ico" viewBox="0 0 24 24">${d}</svg><span>${t}</span>`;
+  return `<div class="fm-top"><h1 class="dv-fam-tit">Spese familiari</h1>${D.meta.sync ? `<button class="fm-sync${D.meta.sync.err ? " ko" : ""}" data-d="sincronizza" aria-label="Aggiorna">${D.meta.sync.err ? "⚠︎" : "☁︎"}</button>` : ""}</div>
+    ${D.meta.sync && D.meta.sync.err ? `<div class="dv-sync ko"><span>⚠︎ ${esc(D.meta.sync.err)}</span></div>` : ""}
+    ${!FAM && !D.meta.sync ? `<button class="fm-banner" data-d="condividi"><b>Condividi con Alessia</b><span>Tocca per collegare</span></button>` : ""}
+    ${gruppi.length > 1 ? `<div class="fm-seg">${gruppi.map(y => `<button type="button" class="${y.id === g.id ? "on" : ""}" data-d="apriF" data-a="${y.id}">${y.id === GID ? "Mensili" : esc(y.name)}</button>`).join("")}</div>` : ""}
     ${g.people.length && !io(g) ? `<div class="carta avviso-carta"><b>Chi sei tu?</b><div class="dv-chips">${cand.map(p => `<button type="button" class="chip-g" data-d="sonoIo" data-a="${p.id}">${esc(p.name)}</button>`).join("")}</div></div>` : ""}
-    <div class="dv-mese-nav dv-mese-sola">${main ? `<button class="dv-link" data-d="mese" data-a="-1" aria-label="Mese prima">‹</button><span>${nomeMese(k)} · ${fc(tot)}</span><button class="dv-link" data-d="mese" data-a="1" aria-label="Mese dopo"${k >= meseOra() ? " disabled" : ""}>›</button>` : `<span>${esc(g.name)} · ${fc(tot)}</span>`}</div>
-    ${giorni.length ? `<div class="lista">${giorni.map(x => x.l.map(e => rigaVoce(g, e).replace('<span class="corpo">', `<span class="corpo"><small class="dv-data">${fmtD(x.d)}</small>`)).join("")).join("")}</div>`
-      : `<div class="vuoto-msg">${main ? "Nessuna spesa in questo mese." : "Nessuna spesa."} Tocca + per aggiungerne una.</div>`}
-    <div style="height:64px" aria-hidden="true"></div>
-    <button class="dv-fab" data-d="nuovaSpesa" aria-label="Aggiungi spesa"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`;
+    <div class="fm-hero">
+      ${main ? `<div class="fm-mese"><button data-d="mese" data-a="-1" aria-label="Mese prima">‹</button><span>${nomeMese(k)}</span><button data-d="mese" data-a="1" aria-label="Mese dopo"${k >= meseOra() ? " disabled" : ""}>›</button></div>` : `<div class="fm-mese"><span>${esc(g.name)}</span></div>`}
+      <div class="fm-cifra">${fc(x.tot)}</div>
+      <div class="fm-chi">${P.map(r => `<div><i style="--c:${COL_G[r.i % COL_G.length]}">${esc(r.p.name.charAt(0).toUpperCase())}</i><span>${esc(r.p.name)}</span><b>${fc(r.c)}</b></div>`).join("")}</div>
+      <div class="fm-frase">${frase}</div>
+    </div>
+    <div class="fm-azioni">
+      <button data-d="nuovaSpesa" class="prima">${ic('<path d="M12 5v14M5 12h14"/>', "Spesa")}</button>
+      <button data-d="riepilogo">${ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', "Riepilogo")}</button>
+      <button data-d="nuovoRimb">${ic('<path d="M7 7h13l-4-4M17 17H4l4 4"/>', "Rimborso")}</button>
+      <button data-d="impGruppo">${ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', "Opzioni")}</button>
+    </div>
+    ${L.length ? `<div class="fm-lista">${L.map(e => { const r = calcola(g, e), c = e.type === "rimborso" ? {c: "#ffd166", i: ICO_RIMB} : cat(e.cat);
+        const chi = e.type === "rimborso" ? `${esc(nome(g, e.from))} → ${esc(nome(g, e.to))}` : Object.keys(r.pag).map(id => esc(nome(g, id))).join(", ");
+        return `<button class="fm-voce${e.type === "rimborso" ? " rimb" : ""}" data-d="apriVoce" data-a="${e.id}"><span class="fm-ic" style="--c:${c.c}">${svg(c.i)}</span>
+          <span class="fm-testo"><b>${esc(e.type === "rimborso" ? "Rimborso" : e.desc)}</b><small>${chi} · ${fmtD(e.date).replace(/ \d{4}$/, "")}</small></span><span class="fm-imp">${fc(r.tot)}</span></button>`; }).join("")}</div>`
+      : `<div class="fm-vuoto"><b>Tutto pulito ✨</b><span>${main ? "Nessuna spesa in questo mese." : "Nessuna spesa."} Tocca “Spesa” per aggiungerne una.</span></div>`}
+    <div style="height:24px" aria-hidden="true"></div>`;
 }
 function formRiepilogo(){
   const g = getG(ui.g) || getG(GID), main = g.id === GID, tutto = pagatoNel(g, () => true);
