@@ -35,3 +35,5 @@ html[data-tema="chiaro"] .ic.on{box-shadow:0 0 0 2px #ddd6fe}
 html[data-tema="chiaro"] .dv-x{background:#ffe5e9}
 .seg3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 html[data-tema="chiaro"] .eroe .sopra{color:#5b21b6!important}
+html[data-tema="chiaro"] .pr{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 10%,#fff),#fff 60%);border:1px solid var(--filo);box-shadow:var(--ombra);color:var(--testo)}
+html[data-tema="chiaro"] .pr-barra{background:#ebe7f5}
