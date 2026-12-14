@@ -225,7 +225,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "44";
+const VERSIONE = "45";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -326,6 +326,11 @@ function fix(){
       S.debts.push({id: uid(), type:"piano", endless:true, amount, day, icon, photo:null, name, channel, notes:"Abbonamento mensile.",
         color, daily:false, archived:false, created: todayIso(), installments: [], payments: []});
     });
+  }
+  if (!S.migr.claude){ S.migr.claude = 1;
+    if (!S.debts.some(d => /claude/i.test(d.name || "")))
+      S.debts.push({id: uid(), type:"piano", endless:true, amount: 22, day: 3, icon:"monitor", photo:null, name:"Claude",
+        channel:"Abbonamento Apple · carta", notes:"Abbonamento mensile, si rinnova il 3.", color:"#ffb08a", daily:false, archived:false, created: todayIso(), installments: [], payments: []});
   }
   S.carta = Object.assign({giorno: 15, mesi: {}}, S.carta || {}); S.carta.mesi ||= {};
   if (S.carta.spese){ S.carta.spese.forEach(x => { const k = addMonths(x.date.slice(0, 7) + "-01", S.carta.quando === "dopo" ? 1 : 0, 1).slice(0, 7); S.carta.mesi[k] = r2((S.carta.mesi[k] || 0) + +x.amount); }); delete S.carta.spese; delete S.carta.quando; }
