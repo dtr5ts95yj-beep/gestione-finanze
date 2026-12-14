@@ -225,7 +225,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "39";
+const VERSIONE = "40";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -367,7 +367,7 @@ function checkClosed(d){
   if (!d.archived && residuo(d) <= 0.004){ d.archived = true; d.closedOn = todayIso(); avviso(`“${d.name}” è finito: spostato nell'archivio 🎉`); }
 }
 const autoCal = () => !!S.settings.gh.token;
-/* ---------- carta di credito: le spese di un mese vanno giù il giorno scelto del mese dopo ---------- */
+/* ---------- carta di credito: estratto conto mensile addebitato il giorno scelto ---------- */
 const dataAddebito = k => addMonths(k + "-01", 0, Math.min(+S.carta.giorno || 15, 31));
 /* ---------- carta di credito: un solo importo al mese (il riepilogo), addebitato il giorno scelto ---------- */
 function syncCarta(){
@@ -385,24 +385,24 @@ function openCarta(){
   const mesi = Object.keys(S.carta.mesi).filter(k => S.carta.mesi[k] > 0).sort().reverse();
   const opz = [-1, 0, 1].map(n => addMonths(oggi + "-01", n, 1).slice(0, 7));
   const nomeM = k => MESI[+k.slice(5) - 1] + " " + k.slice(0, 4);
-  sheet("Carta di credito", `<span class="tenue">Scrivi il totale del riepilogo della carta: va giù il ${S.carta.giorno} del mese.</span>
+  sheet("Carta di credito", `<span class="tenue">Inserisci il saldo dell'estratto conto: l'addebito in conto avviene il ${S.carta.giorno} del mese.</span>
     <div class="griglia2"><div class="campo"><label>Mese di addebito</label><select id="cMese">${opz.map(k => `<option value="${k}"${k === oggi ? " selected" : ""}>${nomeM(k)}</option>`).join("")}</select></div>
-      <div class="campo"><label>Importo</label><input inputmode="decimal" id="cImp" placeholder="0,00" value="${S.carta.mesi[oggi] ? String(S.carta.mesi[oggi]).replace(".", ",") : ""}"></div></div>
+      <div class="campo"><label>Saldo estratto conto</label><input inputmode="decimal" id="cImp" placeholder="0,00" value="${S.carta.mesi[oggi] ? String(S.carta.mesi[oggi]).replace(".", ",") : ""}"></div></div>
     <button class="btn grad" id="cSalva">Salva</button>
-    ${mesi.length ? `<h2><span>Addebiti</span></h2><div class="lista">${mesi.map(k => { const i = d.installments.find(x => x.mese === k);
-      return `<div class="voce"><span class="corpo"><b>${nomeM(k)}</b><small>${i && i.status === "pagata" ? "addebitato ✓" : "va giù il " + fmtDb(dataAddebito(k))}</small></span><span class="imp">${eur(S.carta.mesi[k])}</span>
+    ${mesi.length ? `<h2><span>Storico addebiti</span></h2><div class="lista">${mesi.map(k => { const i = d.installments.find(x => x.mese === k);
+      return `<div class="voce"><span class="corpo"><b>${nomeM(k)}</b><small>${i && i.status === "pagata" ? "addebito eseguito ✓" : "addebito previsto il " + fmtDb(dataAddebito(k))}</small></span><span class="imp">${eur(S.carta.mesi[k])}</span>
         <button type="button" class="dv-x" data-cx="${k}" aria-label="Togli">✕</button></div>`; }).join("")}</div>` : ""}
-    <h2><span>Giorno di addebito</span></h2>
+    <h2><span>Giorno di addebito in conto</span></h2>
     <div class="campo"><input type="number" min="1" max="31" id="cGiorno" value="${S.carta.giorno}"></div>
-    <span class="tenue">Se cambi banca e l'addebito passa al 10, scrivi 10: gli addebiti ancora da pagare si spostano da soli.</span>`, f => {
+    <span class="tenue">Data valuta dell'addebito in conto. Se cambia (es. il 10), gli addebiti non ancora eseguiti vengono aggiornati in automatico.</span>`, f => {
     const q = s => f.querySelector(s);
     q("#cMese").onchange = () => { const v = S.carta.mesi[q("#cMese").value]; q("#cImp").value = v ? String(v).replace(".", ",") : ""; };
     q("#cGiorno").onchange = () => { const g = Math.min(31, Math.max(1, parseInt(q("#cGiorno").value) || 15)); S.carta.giorno = g; syncCarta(); save(); render(); openCarta(); avviso(`Addebito il ${g} del mese ✓`); };
     q("#cSalva").onclick = () => { const a = parseFloat(String(q("#cImp").value).replace(",", ".")); if (!(a > 0)) return avviso("Scrivi l'importo");
-      S.carta.mesi[q("#cMese").value] = r2(a); syncCarta(); save(); render(); close(); avviso("Carta aggiornata ✓"); };
-    f.querySelectorAll("[data-cx]").forEach(b => b.onclick = () => { if (!ask("Tolgo questo addebito?")) return; delete S.carta.mesi[b.dataset.cx]; syncCarta(); save(); render(); openCarta(); });
+      S.carta.mesi[q("#cMese").value] = r2(a); syncCarta(); save(); render(); close(); avviso("Estratto conto registrato ✓"); };
+    f.querySelectorAll("[data-cx]").forEach(b => b.onclick = () => { if (!ask("Elimino questo addebito?")) return; delete S.carta.mesi[b.dataset.cx]; syncCarta(); save(); render(); openCarta(); });
     if (cartaFocus){ cartaFocus = false; setTimeout(() => q("#cImp").focus(), 250); }
-  }, "Riepilogo del mese");
+  }, "Estratto conto mensile");
 }
 
 const ICONE = {
@@ -609,7 +609,7 @@ function listaPrestiti(act){
 function cartaCard(){
   const d = getDebt("carta"); if (!d) return "";
   const k = todayIso().slice(0, 7), imp = S.carta.mesi[k] || 0, i = d.installments.find(x => x.mese === k), due = dataAddebito(k);
-  const sotto = !imp ? "tocca per scrivere il riepilogo del mese" : i && i.status === "pagata" ? `addebitata il ${fmtDb(due)} ✓` : daysTo(due) === 0 ? "va giù oggi" : daysTo(due) > 0 ? `va giù il ${fmtDb(due)}` : `da segnare: giù il ${fmtDb(due)}`;
+  const sotto = !imp ? "tocca per inserire l'estratto conto" : i && i.status === "pagata" ? `addebito eseguito il ${fmtDb(due)} ✓` : daysTo(due) === 0 ? "addebito in data odierna" : daysTo(due) > 0 ? `addebito previsto il ${fmtDb(due)}` : `addebito del ${fmtDb(due)} da confermare`;
   return `<button class="pr cc-riga" data-act="carta" style="--c:#8fb4ff"><span class="thumb ic-t" style="--c:#8fb4ff">${icoSvg("carta")}</span>
     <span class="pr-c"><b>Carta di credito</b><small>${sotto}</small></span>
     <span class="pr-d"><strong>${imp ? eur(imp) : "—"}</strong><span>${MESI[+k.slice(5) - 1]}</span></span></button>`;
