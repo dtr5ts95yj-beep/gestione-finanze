@@ -225,7 +225,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "43";
+const VERSIONE = "44";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -319,6 +319,13 @@ function fix(){
   }
   if (!S.migr.apple2){ S.migr.apple2 = 1; // tolto: Apple l'ha già aggiunto lui a mano
     S.debts = S.debts.filter(d => !(d.notes === "Abbonamento Apple: ogni mese il 14 (dall'estratto conto)." && d.channel === "Carta · Apple.com/bill" && !(d.installments || []).some(i => i.status === "pagata")));
+  }
+  if (!S.migr.abbonamenti){ S.migr.abbonamenti = 1; // abbonamenti presi dall'estratto conto
+    [["Spotify", 11.99, 15, "musica", "PayPal", "#6ee7b7"], ["Netflix", 6.99, 21, "tv", "Carta", "#ff6b81"], ["WindTre", 10.99, 10, "telefono", "PayPal", "#ffb36b"]].forEach(([name, amount, day, icon, channel, color]) => {
+      if (S.debts.some(d => (d.name || "").toLowerCase().replace(/\s/g, "") === name.toLowerCase())) return;
+      S.debts.push({id: uid(), type:"piano", endless:true, amount, day, icon, photo:null, name, channel, notes:"Abbonamento mensile.",
+        color, daily:false, archived:false, created: todayIso(), installments: [], payments: []});
+    });
   }
   S.carta = Object.assign({giorno: 15, mesi: {}}, S.carta || {}); S.carta.mesi ||= {};
   if (S.carta.spese){ S.carta.spese.forEach(x => { const k = addMonths(x.date.slice(0, 7) + "-01", S.carta.quando === "dopo" ? 1 : 0, 1).slice(0, 7); S.carta.mesi[k] = r2((S.carta.mesi[k] || 0) + +x.amount); }); delete S.carta.spese; delete S.carta.quando; }
