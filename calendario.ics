@@ -3,15 +3,15 @@ VERSION:2.0
 PRODID:-//gestione-rate//IT
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
-X-WR-CALNAME:Rate
+X-WR-CALNAME:Gestione Spese
 X-PUBLISHED-TTL:PT15M
 REFRESH-INTERVAL;VALUE=DURATION:PT15M
 BEGIN:VEVENT
 UID:1kv0kgtm@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270110T090000
 DTEND:20270110T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-1kv0kgtm
@@ -19,7 +19,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  1kv0kgtm
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -30,7 +30,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-11@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270111T090000
 DTEND:20270111T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -47,7 +47,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-12@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270112T090000
 DTEND:20270112T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -64,7 +64,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-13@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270113T090000
 DTEND:20270113T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -81,7 +81,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-14@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270114T090000
 DTEND:20270114T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -98,7 +98,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-15@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270115T090000
 DTEND:20270115T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -115,7 +115,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-16@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270116T090000
 DTEND:20270116T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -132,7 +132,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-17@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270117T090000
 DTEND:20270117T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -149,7 +149,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-18@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270118T090000
 DTEND:20270118T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -166,7 +166,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-19@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270119T090000
 DTEND:20270119T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -183,7 +183,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-20@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270120T090000
 DTEND:20270120T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -200,7 +200,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-21@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270121T090000
 DTEND:20270121T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -217,7 +217,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-22@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270122T090000
 DTEND:20270122T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -234,7 +234,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-23@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270123T090000
 DTEND:20270123T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -251,7 +251,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-24@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270124T090000
 DTEND:20270124T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -268,7 +268,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-25@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270125T090000
 DTEND:20270125T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -285,7 +285,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-26@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270126T090000
 DTEND:20270126T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -302,7 +302,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-27@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270127T090000
 DTEND:20270127T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -319,7 +319,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-28@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270128T090000
 DTEND:20270128T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -336,7 +336,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-29@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270129T090000
 DTEND:20270129T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -353,7 +353,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-30@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270130T090000
 DTEND:20270130T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -370,7 +370,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-01-31@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270131T090000
 DTEND:20270131T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -387,7 +387,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-02-01@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270201T090000
 DTEND:20270201T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -404,7 +404,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-02-02@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270202T090000
 DTEND:20270202T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -421,7 +421,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-02-03@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270203T090000
 DTEND:20270203T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -438,7 +438,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-02-04@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270204T090000
 DTEND:20270204T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -455,7 +455,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-02-05@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270205T090000
 DTEND:20270205T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -472,7 +472,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-02-06@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270206T090000
 DTEND:20270206T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -489,7 +489,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-02-07@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270207T090000
 DTEND:20270207T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -506,7 +506,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-02-08@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270208T090000
 DTEND:20270208T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -523,7 +523,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1kv0kgtm-2027-02-09@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270209T090000
 DTEND:20270209T091500
 SUMMARY:Da pagare – Prestito Skoda 166\,00 €
@@ -540,10 +540,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:d1u8q62v@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270210T090000
 DTEND:20270210T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-d1u8q62v
@@ -551,7 +551,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  d1u8q62v
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -562,10 +562,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:2ldyw9lh@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270310T090000
 DTEND:20270310T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-2ldyw9lh
@@ -573,7 +573,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  2ldyw9lh
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -584,10 +584,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:gce5jm50@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270410T090000
 DTEND:20270410T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-gce5jm50
@@ -595,7 +595,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  gce5jm50
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -606,10 +606,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:friku4vv@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270510T090000
 DTEND:20270510T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-friku4vv
@@ -617,7 +617,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  friku4vv
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -628,10 +628,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:8yo1zux3@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270610T090000
 DTEND:20270610T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-8yo1zux3
@@ -639,7 +639,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  8yo1zux3
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -650,10 +650,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ene08n89@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270710T090000
 DTEND:20270710T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-ene08n89
@@ -661,7 +661,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  ene08n89
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -672,10 +672,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:mir7wcj4@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270810T090000
 DTEND:20270810T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-mir7wcj4
@@ -683,7 +683,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  mir7wcj4
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -694,10 +694,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:9s63jazx@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270910T090000
 DTEND:20270910T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-9s63jazx
@@ -705,7 +705,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  9s63jazx
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -716,10 +716,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:pvu54y4t@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271010T090000
 DTEND:20271010T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-pvu54y4t
@@ -727,7 +727,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  pvu54y4t
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -738,10 +738,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:7p6ra8ht@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271110T090000
 DTEND:20271110T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-7p6ra8ht
@@ -749,7 +749,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  7p6ra8ht
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -760,10 +760,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:poy3mfz9@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271210T090000
 DTEND:20271210T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-poy3mfz9
@@ -771,7 +771,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  poy3mfz9
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -782,10 +782,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:bhnb6ymp@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280110T090000
 DTEND:20280110T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-bhnb6ymp
@@ -793,7 +793,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  bhnb6ymp
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -804,10 +804,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:lqfw8xi6@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280210T090000
 DTEND:20280210T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-lqfw8xi6
@@ -815,7 +815,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  lqfw8xi6
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -826,10 +826,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:jlyrjrye@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280310T090000
 DTEND:20280310T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-jlyrjrye
@@ -837,7 +837,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  jlyrjrye
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -848,10 +848,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:34j72mt5@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280410T090000
 DTEND:20280410T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-34j72mt5
@@ -859,7 +859,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  34j72mt5
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -870,10 +870,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:n2kl0s6g@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280510T090000
 DTEND:20280510T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-n2kl0s6g
@@ -881,7 +881,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  n2kl0s6g
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -892,10 +892,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:7ofp80aj@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280610T090000
 DTEND:20280610T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-7ofp80aj
@@ -903,7 +903,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  7ofp80aj
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -914,10 +914,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:7gajrhe1@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280710T090000
 DTEND:20280710T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-7gajrhe1
@@ -925,7 +925,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  7gajrhe1
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -936,10 +936,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:r3anjyby@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280810T090000
 DTEND:20280810T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-r3anjyby
@@ -947,7 +947,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  r3anjyby
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -958,10 +958,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:kt0eosgu@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280910T090000
 DTEND:20280910T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-kt0eosgu
@@ -969,7 +969,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  kt0eosgu
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -980,10 +980,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:0mq43ao9@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20281010T090000
 DTEND:20281010T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-0mq43ao9
@@ -991,7 +991,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  0mq43ao9
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1002,10 +1002,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:9cczkge7@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20281110T090000
 DTEND:20281110T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-9cczkge7
@@ -1013,7 +1013,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  9cczkge7
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1024,10 +1024,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:vv7ra1ps@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20281210T090000
 DTEND:20281210T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-vv7ra1ps
@@ -1035,7 +1035,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  vv7ra1ps
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1046,10 +1046,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:4rvsrb9x@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290110T090000
 DTEND:20290110T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-4rvsrb9x
@@ -1057,7 +1057,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  4rvsrb9x
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1068,10 +1068,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:otx9oxii@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290210T090000
 DTEND:20290210T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-otx9oxii
@@ -1079,7 +1079,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  otx9oxii
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1090,10 +1090,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:4mdadi4y@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290310T090000
 DTEND:20290310T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-4mdadi4y
@@ -1101,7 +1101,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  4mdadi4y
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1112,10 +1112,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:lf1pqsyw@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290410T090000
 DTEND:20290410T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-lf1pqsyw
@@ -1123,7 +1123,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  lf1pqsyw
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1134,10 +1134,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:jcjvahce@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290510T090000
 DTEND:20290510T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-jcjvahce
@@ -1145,7 +1145,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  jcjvahce
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1156,10 +1156,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:cmxy8ewe@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290610T090000
 DTEND:20290610T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-cmxy8ewe
@@ -1167,7 +1167,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  cmxy8ewe
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1178,10 +1178,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:g3prt1j7@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290710T090000
 DTEND:20290710T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-g3prt1j7
@@ -1189,7 +1189,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  g3prt1j7
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1200,10 +1200,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:xx5qvhfa@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290810T090000
 DTEND:20290810T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-xx5qvhfa
@@ -1211,7 +1211,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  xx5qvhfa
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1222,10 +1222,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:a4rv4276@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290910T090000
 DTEND:20290910T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-a4rv4276
@@ -1233,7 +1233,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  a4rv4276
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1244,10 +1244,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:62zx7ues@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20291010T090000
 DTEND:20291010T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-62zx7ues
@@ -1255,7 +1255,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  62zx7ues
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1266,10 +1266,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:dd81kazk@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20291110T090000
 DTEND:20291110T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-dd81kazk
@@ -1277,7 +1277,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  dd81kazk
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1288,10 +1288,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ppgu2n7t@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20291210T090000
 DTEND:20291210T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-ppgu2n7t
@@ -1299,7 +1299,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  ppgu2n7t
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1310,10 +1310,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:m4uefzid@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20300110T090000
 DTEND:20300110T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-m4uefzid
@@ -1321,7 +1321,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  m4uefzid
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1332,10 +1332,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:lqhl9g4u@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20300210T090000
 DTEND:20300210T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-lqhl9g4u
@@ -1343,7 +1343,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  lqhl9g4u
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1354,10 +1354,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:m6h17bui@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20300310T090000
 DTEND:20300310T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-m6h17bui
@@ -1365,7 +1365,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  m6h17bui
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1376,10 +1376,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ma5wszo8@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20300410T090000
 DTEND:20300410T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-ma5wszo8
@@ -1387,7 +1387,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  ma5wszo8
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1398,10 +1398,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:zgmrxiqg@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20300510T090000
 DTEND:20300510T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-zgmrxiqg
@@ -1409,7 +1409,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  zgmrxiqg
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1420,10 +1420,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ngzef1mo@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20300610T090000
 DTEND:20300610T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-ngzef1mo
@@ -1431,7 +1431,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  ngzef1mo
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1442,10 +1442,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:j1ot94is@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20300710T090000
 DTEND:20300710T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-j1ot94is
@@ -1453,7 +1453,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  j1ot94is
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1464,10 +1464,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:jf6rmaok@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20300810T090000
 DTEND:20300810T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-jf6rmaok
@@ -1475,7 +1475,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  jf6rmaok
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1486,10 +1486,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:71i7e47i@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20300910T090000
 DTEND:20300910T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-71i7e47i
@@ -1497,7 +1497,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  71i7e47i
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1508,10 +1508,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:o99mvg68@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20301010T090000
 DTEND:20301010T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-o99mvg68
@@ -1519,7 +1519,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  o99mvg68
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1530,10 +1530,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:nyspak8f@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20301110T090000
 DTEND:20301110T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-nyspak8f
@@ -1541,7 +1541,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  nyspak8f
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1552,10 +1552,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:yzwg04rt@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20301210T090000
 DTEND:20301210T091500
-SUMMARY:Rata – Prestito Skoda 166\,00 €
+SUMMARY:Prestito Skoda 166\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 1
  66\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gesti
  one-finanze/#rata-x7phqlio-yzwg04rt
@@ -1563,7 +1563,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  yzwg04rt
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1574,10 +1574,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:nhe0j9km@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20310110T090000
 DTEND:20310110T091500
-SUMMARY:Rata – Prestito Skoda 40\,00 €
+SUMMARY:Prestito Skoda 40\,00 €
 DESCRIPTION:Prestito Skoda · Genitori · bonifico da Intesa\nImporto: 4
  0\,00 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gestio
  ne-finanze/#rata-x7phqlio-nhe0j9km
@@ -1585,7 +1585,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-x7phqlio-
  nhe0j9km
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1596,10 +1596,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:fchio5p1@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270101T090000
 DTEND:20270101T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-fchio5p1
@@ -1607,7 +1607,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  fchio5p1
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1618,10 +1618,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:4eos05et@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270201T090000
 DTEND:20270201T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-4eos05et
@@ -1629,7 +1629,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  4eos05et
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1640,10 +1640,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:0t0bsqce@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270301T090000
 DTEND:20270301T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-0t0bsqce
@@ -1651,7 +1651,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  0t0bsqce
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1662,10 +1662,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:maqb2eii@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270401T090000
 DTEND:20270401T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-maqb2eii
@@ -1673,7 +1673,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  maqb2eii
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1684,10 +1684,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:mbo5pdl2@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270501T090000
 DTEND:20270501T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-mbo5pdl2
@@ -1695,7 +1695,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  mbo5pdl2
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1706,10 +1706,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:it18q7k4@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270601T090000
 DTEND:20270601T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-it18q7k4
@@ -1717,7 +1717,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  it18q7k4
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1728,10 +1728,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1vdmf1sw@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270701T090000
 DTEND:20270701T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-1vdmf1sw
@@ -1739,7 +1739,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  1vdmf1sw
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1750,10 +1750,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ypktohtq@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270801T090000
 DTEND:20270801T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-ypktohtq
@@ -1761,7 +1761,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  ypktohtq
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1772,10 +1772,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:axwjf5gj@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270901T090000
 DTEND:20270901T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-axwjf5gj
@@ -1783,7 +1783,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  axwjf5gj
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1794,10 +1794,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:0ne5epxq@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271001T090000
 DTEND:20271001T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-0ne5epxq
@@ -1805,7 +1805,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  0ne5epxq
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1816,10 +1816,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ic04l7ze@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271101T090000
 DTEND:20271101T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-ic04l7ze
@@ -1827,7 +1827,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  ic04l7ze
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1838,10 +1838,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:fmhmgm6i@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271201T090000
 DTEND:20271201T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-fmhmgm6i
@@ -1849,7 +1849,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  fmhmgm6i
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1860,10 +1860,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:pge5ctt1@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280101T090000
 DTEND:20280101T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-pge5ctt1
@@ -1871,7 +1871,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  pge5ctt1
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1882,10 +1882,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:cfwf86kc@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280201T090000
 DTEND:20280201T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-cfwf86kc
@@ -1893,7 +1893,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  cfwf86kc
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1904,10 +1904,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:bvkuuv8n@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280301T090000
 DTEND:20280301T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-bvkuuv8n
@@ -1915,7 +1915,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  bvkuuv8n
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1926,10 +1926,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:2t98f28f@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280401T090000
 DTEND:20280401T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-2t98f28f
@@ -1937,7 +1937,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  2t98f28f
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1948,10 +1948,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:05cbnvur@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280501T090000
 DTEND:20280501T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-05cbnvur
@@ -1959,7 +1959,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  05cbnvur
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1970,10 +1970,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:uqxp487n@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280601T090000
 DTEND:20280601T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-uqxp487n
@@ -1981,7 +1981,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  uqxp487n
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -1992,10 +1992,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:220qll5b@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280701T090000
 DTEND:20280701T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-220qll5b
@@ -2003,7 +2003,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  220qll5b
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2014,10 +2014,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1x96xk6r@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280801T090000
 DTEND:20280801T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-1x96xk6r
@@ -2025,7 +2025,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  1x96xk6r
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2036,10 +2036,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:zh1xjklw@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280901T090000
 DTEND:20280901T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-zh1xjklw
@@ -2047,7 +2047,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  zh1xjklw
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2058,10 +2058,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:f7wkspj9@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20281001T090000
 DTEND:20281001T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-f7wkspj9
@@ -2069,7 +2069,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  f7wkspj9
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2080,10 +2080,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:4d5io4u5@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20281101T090000
 DTEND:20281101T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-4d5io4u5
@@ -2091,7 +2091,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  4d5io4u5
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2102,10 +2102,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ei8lcc6h@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20281201T090000
 DTEND:20281201T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-ei8lcc6h
@@ -2113,7 +2113,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  ei8lcc6h
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2124,10 +2124,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:i77xhwzl@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290101T090000
 DTEND:20290101T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-i77xhwzl
@@ -2135,7 +2135,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  i77xhwzl
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2146,10 +2146,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:c19zrb2p@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290201T090000
 DTEND:20290201T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-c19zrb2p
@@ -2157,7 +2157,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  c19zrb2p
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2168,10 +2168,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:jfrd61w5@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290301T090000
 DTEND:20290301T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-jfrd61w5
@@ -2179,7 +2179,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  jfrd61w5
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2190,10 +2190,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:23obnex5@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290401T090000
 DTEND:20290401T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-23obnex5
@@ -2201,7 +2201,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  23obnex5
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2212,10 +2212,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:v57uz1hx@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290501T090000
 DTEND:20290501T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-v57uz1hx
@@ -2223,7 +2223,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  v57uz1hx
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2234,10 +2234,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:58vjtgnk@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290601T090000
 DTEND:20290601T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-58vjtgnk
@@ -2245,7 +2245,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  58vjtgnk
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2256,10 +2256,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:6vvso4w3@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290701T090000
 DTEND:20290701T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-6vvso4w3
@@ -2267,7 +2267,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  6vvso4w3
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2278,10 +2278,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:a0hj94y2@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290801T090000
 DTEND:20290801T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-a0hj94y2
@@ -2289,7 +2289,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  a0hj94y2
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2300,10 +2300,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:xec1hz5j@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20290901T090000
 DTEND:20290901T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-xec1hz5j
@@ -2311,7 +2311,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  xec1hz5j
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2322,10 +2322,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:8o9n21rl@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20291001T090000
 DTEND:20291001T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-8o9n21rl
@@ -2333,7 +2333,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  8o9n21rl
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2344,10 +2344,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:978dy6bp@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20291101T090000
 DTEND:20291101T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-978dy6bp
@@ -2355,7 +2355,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  978dy6bp
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2366,10 +2366,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1d4yphqt@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20291201T090000
 DTEND:20291201T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-1d4yphqt
@@ -2377,7 +2377,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  1d4yphqt
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2388,10 +2388,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:5omdwqbj@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20300101T090000
 DTEND:20300101T091500
-SUMMARY:Rata – Prestito moto 71\,96 €
+SUMMARY:Prestito moto 71\,96 €
 DESCRIPTION:Prestito moto · Revolut\nImporto: 71\,96 €\nRegistra pagam
  ento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624
  rm-5omdwqbj
@@ -2399,7 +2399,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-opz624rm-
  5omdwqbj
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2410,10 +2410,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:om70sdsz@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270102T090000
 DTEND:20270102T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-om70
  sdsz
@@ -2421,7 +2421,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  om70sdsz
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2432,10 +2432,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:pzhfkocz@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270202T090000
 DTEND:20270202T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-pzhf
  kocz
@@ -2443,7 +2443,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  pzhfkocz
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2454,10 +2454,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:yt5o1ns6@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270302T090000
 DTEND:20270302T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-yt5o
  1ns6
@@ -2465,7 +2465,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  yt5o1ns6
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2476,10 +2476,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:i11e0l9l@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270402T090000
 DTEND:20270402T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-i11e
  0l9l
@@ -2487,7 +2487,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  i11e0l9l
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2498,10 +2498,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:6kxkzf4y@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270502T090000
 DTEND:20270502T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-6kxk
  zf4y
@@ -2509,7 +2509,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  6kxkzf4y
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2520,10 +2520,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:796d5k8v@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270602T090000
 DTEND:20270602T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-796d
  5k8v
@@ -2531,7 +2531,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  796d5k8v
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2542,10 +2542,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:rlkgwspn@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270702T090000
 DTEND:20270702T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-rlkg
  wspn
@@ -2553,7 +2553,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  rlkgwspn
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2564,10 +2564,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:o2rq18op@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270802T090000
 DTEND:20270802T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-o2rq
  18op
@@ -2575,7 +2575,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  o2rq18op
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2586,10 +2586,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:2ls6m4by@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270902T090000
 DTEND:20270902T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-2ls6
  m4by
@@ -2597,7 +2597,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  2ls6m4by
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2608,10 +2608,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:5rb1n0yf@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271002T090000
 DTEND:20271002T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-5rb1
  n0yf
@@ -2619,7 +2619,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  5rb1n0yf
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2630,10 +2630,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:m5xehuc3@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271102T090000
 DTEND:20271102T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-m5xe
  huc3
@@ -2641,7 +2641,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  m5xehuc3
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2652,10 +2652,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:mjpdx5ui@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271202T090000
 DTEND:20271202T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-mjpd
  x5ui
@@ -2663,7 +2663,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  mjpdx5ui
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2674,10 +2674,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ah3qy5ws@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280102T090000
 DTEND:20280102T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-ah3q
  y5ws
@@ -2685,7 +2685,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  ah3qy5ws
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2696,10 +2696,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:0faza29z@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280202T090000
 DTEND:20280202T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-0faz
  a29z
@@ -2707,7 +2707,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  0faza29z
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2718,10 +2718,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:3uz4w0iw@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280302T090000
 DTEND:20280302T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-3uz4
  w0iw
@@ -2729,7 +2729,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  3uz4w0iw
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2740,10 +2740,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ik9l8q62@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280402T090000
 DTEND:20280402T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-ik9l
  8q62
@@ -2751,7 +2751,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  ik9l8q62
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2762,10 +2762,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:4k9kcn34@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280502T090000
 DTEND:20280502T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-4k9k
  cn34
@@ -2773,7 +2773,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  4k9kcn34
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2784,10 +2784,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:iq5bfl9g@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280602T090000
 DTEND:20280602T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-iq5b
  fl9g
@@ -2795,7 +2795,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  iq5bfl9g
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2806,10 +2806,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:5aql2wn2@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280702T090000
 DTEND:20280702T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-5aql
  2wn2
@@ -2817,7 +2817,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  5aql2wn2
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2828,10 +2828,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:p1f9glle@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280802T090000
 DTEND:20280802T091500
-SUMMARY:Rata – Monitor 35\,97 €
+SUMMARY:Monitor 35\,97 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,97 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-p1f9
  glle
@@ -2839,7 +2839,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  p1f9glle
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2850,10 +2850,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:nf2n4gdt@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280902T090000
 DTEND:20280902T091500
-SUMMARY:Rata – Monitor 35\,88 €
+SUMMARY:Monitor 35\,88 €
 DESCRIPTION:Monitor · PayPal\nImporto: 35\,88 €\nRegistra pagamento: h
  ttps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-nf2n
  4gdt
@@ -2861,7 +2861,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-w97si2i6-
  nf2n4gdt
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2872,10 +2872,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hhu1e6lj@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270101T090000
 DTEND:20270101T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  hhu1e6lj
@@ -2883,7 +2883,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  hhu1e6lj
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2894,10 +2894,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:5jwo2syi@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270201T090000
 DTEND:20270201T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  5jwo2syi
@@ -2905,7 +2905,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  5jwo2syi
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2916,10 +2916,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:d3ai3mph@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270301T090000
 DTEND:20270301T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  d3ai3mph
@@ -2927,7 +2927,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  d3ai3mph
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2938,10 +2938,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:mh6khmhv@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270401T090000
 DTEND:20270401T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  mh6khmhv
@@ -2949,7 +2949,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  mh6khmhv
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2960,10 +2960,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:hde1kchv@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270501T090000
 DTEND:20270501T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  hde1kchv
@@ -2971,7 +2971,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  hde1kchv
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -2982,10 +2982,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ai1m92xz@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270601T090000
 DTEND:20270601T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  ai1m92xz
@@ -2993,7 +2993,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  ai1m92xz
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3004,10 +3004,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ru9ng9to@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270701T090000
 DTEND:20270701T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  ru9ng9to
@@ -3015,7 +3015,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  ru9ng9to
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3026,10 +3026,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:qq8bdb5g@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270801T090000
 DTEND:20270801T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  qq8bdb5g
@@ -3037,7 +3037,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  qq8bdb5g
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3048,10 +3048,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:0i99304j@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270901T090000
 DTEND:20270901T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  0i99304j
@@ -3059,7 +3059,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  0i99304j
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3070,10 +3070,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:18y1j7dh@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271001T090000
 DTEND:20271001T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  18y1j7dh
@@ -3081,7 +3081,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  18y1j7dh
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3092,10 +3092,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:1k9btt5p@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271101T090000
 DTEND:20271101T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  1k9btt5p
@@ -3103,7 +3103,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  1k9btt5p
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3114,10 +3114,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:u0fpyto3@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271201T090000
 DTEND:20271201T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  u0fpyto3
@@ -3125,7 +3125,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  u0fpyto3
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3136,10 +3136,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:t7bynvl5@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280101T090000
 DTEND:20280101T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  t7bynvl5
@@ -3147,7 +3147,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  t7bynvl5
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3158,10 +3158,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:adgmxdgm@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280201T090000
 DTEND:20280201T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  adgmxdgm
@@ -3169,7 +3169,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  adgmxdgm
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3180,10 +3180,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:zvyztqqp@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280301T090000
 DTEND:20280301T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  zvyztqqp
@@ -3191,7 +3191,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  zvyztqqp
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3202,10 +3202,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:k6vm3p9i@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280401T090000
 DTEND:20280401T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  k6vm3p9i
@@ -3213,7 +3213,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  k6vm3p9i
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3224,10 +3224,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:3w5pk3al@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280501T090000
 DTEND:20280501T091500
-SUMMARY:Rata – Lavasciuga 18\,61 €
+SUMMARY:Lavasciuga 18\,61 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,61 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  3w5pk3al
@@ -3235,7 +3235,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  3w5pk3al
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3246,10 +3246,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:iiz9ccny@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20280601T090000
 DTEND:20280601T091500
-SUMMARY:Rata – Lavasciuga 18\,63 €
+SUMMARY:Lavasciuga 18\,63 €
 DESCRIPTION:Lavasciuga · Cofidis\nImporto: 18\,63 €\nRegistra pagament
  o: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  iiz9ccny
@@ -3257,7 +3257,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-0udf9go9-
  iiz9ccny
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3268,10 +3268,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:7z64jso3@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270101T090000
 DTEND:20270101T091500
-SUMMARY:Rata – Casco 33\,60 €
+SUMMARY:Casco 33\,60 €
 DESCRIPTION:Casco · Cofidis\nImporto: 33\,60 €\nRegistra pagamento: ht
  tps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-xy6uy48x-7z64j
  so3
@@ -3279,7 +3279,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-xy6uy48x-
  7z64jso3
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3290,10 +3290,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:93c1bgv5@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270201T090000
 DTEND:20270201T091500
-SUMMARY:Rata – Casco 33\,60 €
+SUMMARY:Casco 33\,60 €
 DESCRIPTION:Casco · Cofidis\nImporto: 33\,60 €\nRegistra pagamento: ht
  tps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-xy6uy48x-93c1b
  gv5
@@ -3301,7 +3301,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-xy6uy48x-
  93c1bgv5
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3312,10 +3312,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:4bgydgky@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270301T090000
 DTEND:20270301T091500
-SUMMARY:Rata – Casco 33\,60 €
+SUMMARY:Casco 33\,60 €
 DESCRIPTION:Casco · Cofidis\nImporto: 33\,60 €\nRegistra pagamento: ht
  tps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-xy6uy48x-4bgyd
  gky
@@ -3323,7 +3323,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-xy6uy48x-
  4bgydgky
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3334,10 +3334,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:nhtvulu2@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270401T090000
 DTEND:20270401T091500
-SUMMARY:Rata – Casco 33\,60 €
+SUMMARY:Casco 33\,60 €
 DESCRIPTION:Casco · Cofidis\nImporto: 33\,60 €\nRegistra pagamento: ht
  tps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-xy6uy48x-nhtvu
  lu2
@@ -3345,7 +3345,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-xy6uy48x-
  nhtvulu2
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3356,10 +3356,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:50l6gkvz@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270501T090000
 DTEND:20270501T091500
-SUMMARY:Rata – Casco 33\,60 €
+SUMMARY:Casco 33\,60 €
 DESCRIPTION:Casco · Cofidis\nImporto: 33\,60 €\nRegistra pagamento: ht
  tps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-xy6uy48x-50l6g
  kvz
@@ -3367,7 +3367,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-xy6uy48x-
  50l6gkvz
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3378,10 +3378,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:cvdibrbc@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270601T090000
 DTEND:20270601T091500
-SUMMARY:Rata – Casco 33\,60 €
+SUMMARY:Casco 33\,60 €
 DESCRIPTION:Casco · Cofidis\nImporto: 33\,60 €\nRegistra pagamento: ht
  tps://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-xy6uy48x-cvdib
  rbc
@@ -3389,7 +3389,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-xy6uy48x-
  cvdibrbc
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3400,7 +3400,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:an05t1lj@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20261218T090000
 DTEND:20261218T091500
 SUMMARY:Scarpe Corsa 36\,10 €
@@ -3411,7 +3411,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-nfwef7hd-
  an05t1lj
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3422,7 +3422,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:9edloxmv@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270118T090000
 DTEND:20270118T091500
 SUMMARY:Scarpe Corsa 36\,10 €
@@ -3433,7 +3433,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-nfwef7hd-
  9edloxmv
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3444,7 +3444,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:rp9eueap@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270218T090000
 DTEND:20270218T091500
 SUMMARY:Scarpe Corsa 36\,10 €
@@ -3455,7 +3455,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-nfwef7hd-
  rp9eueap
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3466,7 +3466,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:mtxgt8f7@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270318T090000
 DTEND:20270318T091500
 SUMMARY:Scarpe Corsa 36\,10 €
@@ -3477,7 +3477,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-nfwef7hd-
  mtxgt8f7
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3488,7 +3488,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:is68p8ov@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270418T090000
 DTEND:20270418T091500
 SUMMARY:Scarpe Corsa 36\,10 €
@@ -3499,7 +3499,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-nfwef7hd-
  is68p8ov
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3510,7 +3510,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:0imo3g50@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270518T090000
 DTEND:20270518T091500
 SUMMARY:Scarpe Corsa 36\,10 €
@@ -3521,7 +3521,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-nfwef7hd-
  0imo3g50
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3532,10 +3532,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:r9wans6n@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20261226T090000
 DTEND:20261226T091500
-SUMMARY:Rata – Purple Disco Machine 79\,98 €
+SUMMARY:Purple Disco Machine 79\,98 €
 DESCRIPTION:Purple Disco Machine · PayPal Paga in 3 rate\nImporto: 79\
  ,98 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gestione
  -finanze/#rata-qaoi3fkf-r9wans6n
@@ -3543,7 +3543,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-qaoi3fkf-
  r9wans6n
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3554,10 +3554,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:ga0ks2m2@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270126T090000
 DTEND:20270126T091500
-SUMMARY:Rata – Purple Disco Machine 79\,98 €
+SUMMARY:Purple Disco Machine 79\,98 €
 DESCRIPTION:Purple Disco Machine · PayPal Paga in 3 rate\nImporto: 79\
  ,98 €\nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gestione
  -finanze/#rata-qaoi3fkf-ga0ks2m2
@@ -3565,7 +3565,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-qaoi3fkf-
  ga0ks2m2
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3576,10 +3576,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:3z6uoz87@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20261221T090000
 DTEND:20261221T091500
-SUMMARY:Rata – Tastiera Corsair 20\,00 €
+SUMMARY:Tastiera Corsair 20\,00 €
 DESCRIPTION:Tastiera Corsair · Amazon\nImporto: 20\,00 €\nRegistra pag
  amento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-7brd
  whzi-3z6uoz87
@@ -3587,7 +3587,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-7brdwhzi-
  3z6uoz87
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3598,10 +3598,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:i7drdhcs@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270121T090000
 DTEND:20270121T091500
-SUMMARY:Rata – Tastiera Corsair 19\,97 €
+SUMMARY:Tastiera Corsair 19\,97 €
 DESCRIPTION:Tastiera Corsair · Amazon\nImporto: 19\,97 €\nRegistra pag
  amento: https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-7brd
  whzi-i7drdhcs
@@ -3609,7 +3609,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-7brdwhzi-
  i7drdhcs
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3620,7 +3620,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:7af0f8ju@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20261231T090000
 DTEND:20261231T091500
 SUMMARY:Ricarica Revolut – spese familiari 450\,04 €
@@ -3631,7 +3631,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-jybup5kg-
  7af0f8ju
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3642,7 +3642,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:rh5l6osd@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270131T090000
 DTEND:20270131T091500
 SUMMARY:Ricarica Revolut – spese familiari 450\,04 €
@@ -3653,7 +3653,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-jybup5kg-
  rh5l6osd
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3664,7 +3664,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:bs3dsqn2@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270228T090000
 DTEND:20270228T091500
 SUMMARY:Ricarica Revolut – spese familiari 450\,04 €
@@ -3675,7 +3675,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-jybup5kg-
  bs3dsqn2
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3686,7 +3686,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:4sns73dh@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270331T090000
 DTEND:20270331T091500
 SUMMARY:Ricarica Revolut – spese familiari 450\,04 €
@@ -3697,7 +3697,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-jybup5kg-
  4sns73dh
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3708,7 +3708,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:51j1b6a4@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270430T090000
 DTEND:20270430T091500
 SUMMARY:Ricarica Revolut – spese familiari 450\,04 €
@@ -3719,7 +3719,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-jybup5kg-
  51j1b6a4
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3730,7 +3730,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:yeoew0i7@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270531T090000
 DTEND:20270531T091500
 SUMMARY:Ricarica Revolut – spese familiari 450\,04 €
@@ -3741,7 +3741,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-jybup5kg-
  yeoew0i7
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3752,7 +3752,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:5dfj5kiw@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270630T090000
 DTEND:20270630T091500
 SUMMARY:Ricarica Revolut – spese familiari 450\,04 €
@@ -3763,7 +3763,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-jybup5kg-
  5dfj5kiw
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3774,7 +3774,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:l5d4b2mv@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270731T090000
 DTEND:20270731T091500
 SUMMARY:Ricarica Revolut – spese familiari 450\,04 €
@@ -3785,7 +3785,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-jybup5kg-
  l5d4b2mv
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3796,7 +3796,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:auhaptpj@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270831T090000
 DTEND:20270831T091500
 SUMMARY:Ricarica Revolut – spese familiari 450\,04 €
@@ -3807,7 +3807,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-jybup5kg-
  auhaptpj
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3818,7 +3818,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:pvwu7x0q@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270930T090000
 DTEND:20270930T091500
 SUMMARY:Ricarica Revolut – spese familiari 450\,04 €
@@ -3829,7 +3829,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-jybup5kg-
  pvwu7x0q
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3840,7 +3840,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:wm8xwgsr@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271031T090000
 DTEND:20271031T091500
 SUMMARY:Ricarica Revolut – spese familiari 450\,04 €
@@ -3851,7 +3851,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-jybup5kg-
  wm8xwgsr
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3862,7 +3862,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:5z4h1exb@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271130T090000
 DTEND:20271130T091500
 SUMMARY:Ricarica Revolut – spese familiari 450\,04 €
@@ -3873,7 +3873,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-jybup5kg-
  5z4h1exb
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3884,7 +3884,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:h65of88t@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271231T090000
 DTEND:20271231T091500
 SUMMARY:Ricarica Revolut – spese familiari 450\,04 €
@@ -3895,7 +3895,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-jybup5kg-
  h65of88t
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3906,17 +3906,17 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:f5qrm2y3@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20261214T090000
 DTEND:20261214T091500
-SUMMARY:Rata – iCloud 2\,99 €
+SUMMARY:iCloud 2\,99 €
 DESCRIPTION:iCloud · \nImporto: 2\,99 €\nRegistra pagamento: https://d
  tr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-f5qrm2y3
 URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-
  f5qrm2y3
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3927,17 +3927,17 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:x17wp2dn@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270114T090000
 DTEND:20270114T091500
-SUMMARY:Rata – iCloud 2\,99 €
+SUMMARY:iCloud 2\,99 €
 DESCRIPTION:iCloud · \nImporto: 2\,99 €\nRegistra pagamento: https://d
  tr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-x17wp2dn
 URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-
  x17wp2dn
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3948,17 +3948,17 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:qxezrwfm@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270214T090000
 DTEND:20270214T091500
-SUMMARY:Rata – iCloud 2\,99 €
+SUMMARY:iCloud 2\,99 €
 DESCRIPTION:iCloud · \nImporto: 2\,99 €\nRegistra pagamento: https://d
  tr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-qxezrwfm
 URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-
  qxezrwfm
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3969,17 +3969,17 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:y3fr61ts@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270314T090000
 DTEND:20270314T091500
-SUMMARY:Rata – iCloud 2\,99 €
+SUMMARY:iCloud 2\,99 €
 DESCRIPTION:iCloud · \nImporto: 2\,99 €\nRegistra pagamento: https://d
  tr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-y3fr61ts
 URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-
  y3fr61ts
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -3990,17 +3990,17 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:gh6y9oo4@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270414T090000
 DTEND:20270414T091500
-SUMMARY:Rata – iCloud 2\,99 €
+SUMMARY:iCloud 2\,99 €
 DESCRIPTION:iCloud · \nImporto: 2\,99 €\nRegistra pagamento: https://d
  tr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-gh6y9oo4
 URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-
  gh6y9oo4
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -4011,17 +4011,17 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:kaim2tns@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270514T090000
 DTEND:20270514T091500
-SUMMARY:Rata – iCloud 2\,99 €
+SUMMARY:iCloud 2\,99 €
 DESCRIPTION:iCloud · \nImporto: 2\,99 €\nRegistra pagamento: https://d
  tr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-kaim2tns
 URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-
  kaim2tns
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -4032,17 +4032,17 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:y5qmyh18@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270614T090000
 DTEND:20270614T091500
-SUMMARY:Rata – iCloud 2\,99 €
+SUMMARY:iCloud 2\,99 €
 DESCRIPTION:iCloud · \nImporto: 2\,99 €\nRegistra pagamento: https://d
  tr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-y5qmyh18
 URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-
  y5qmyh18
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -4053,17 +4053,17 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:xpgkpvto@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270714T090000
 DTEND:20270714T091500
-SUMMARY:Rata – iCloud 2\,99 €
+SUMMARY:iCloud 2\,99 €
 DESCRIPTION:iCloud · \nImporto: 2\,99 €\nRegistra pagamento: https://d
  tr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-xpgkpvto
 URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-
  xpgkpvto
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -4074,17 +4074,17 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:sqgd6jot@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270814T090000
 DTEND:20270814T091500
-SUMMARY:Rata – iCloud 2\,99 €
+SUMMARY:iCloud 2\,99 €
 DESCRIPTION:iCloud · \nImporto: 2\,99 €\nRegistra pagamento: https://d
  tr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-sqgd6jot
 URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-
  sqgd6jot
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -4095,17 +4095,17 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:5mvysxfb@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20270914T090000
 DTEND:20270914T091500
-SUMMARY:Rata – iCloud 2\,99 €
+SUMMARY:iCloud 2\,99 €
 DESCRIPTION:iCloud · \nImporto: 2\,99 €\nRegistra pagamento: https://d
  tr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-5mvysxfb
 URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-
  5mvysxfb
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -4116,17 +4116,17 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:s0q2t3dn@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271014T090000
 DTEND:20271014T091500
-SUMMARY:Rata – iCloud 2\,99 €
+SUMMARY:iCloud 2\,99 €
 DESCRIPTION:iCloud · \nImporto: 2\,99 €\nRegistra pagamento: https://d
  tr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-s0q2t3dn
 URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-
  s0q2t3dn
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -4137,17 +4137,17 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:rcz0v5xx@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271114T090000
 DTEND:20271114T091500
-SUMMARY:Rata – iCloud 2\,99 €
+SUMMARY:iCloud 2\,99 €
 DESCRIPTION:iCloud · \nImporto: 2\,99 €\nRegistra pagamento: https://d
  tr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-rcz0v5xx
 URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-
  rcz0v5xx
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -4158,17 +4158,17 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:m1cnspg3@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20271214T090000
 DTEND:20271214T091500
-SUMMARY:Rata – iCloud 2\,99 €
+SUMMARY:iCloud 2\,99 €
 DESCRIPTION:iCloud · \nImporto: 2\,99 €\nRegistra pagamento: https://d
  tr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-m1cnspg3
 URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-hdwdq31x-
  m1cnspg3
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
@@ -4179,10 +4179,10 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:7fu4ke9d@gestione-rate
-DTSTAMP:20261214T072432Z
+DTSTAMP:20261214T074830Z
 DTSTART:20261215T090000
 DTEND:20261215T091500
-SUMMARY:Rata – Carta di credito 255\,00 €
+SUMMARY:Carta di credito 255\,00 €
 DESCRIPTION:Carta di credito · Addebito sul conto\nImporto: 255\,00 €\
  nRegistra pagamento: https://dtr5ts95yj-beep.github.io/gestione-finan
  ze/#rata-carta-7fu4ke9d
@@ -4190,7 +4190,7 @@ URL:https://dtr5ts95yj-beep.github.io/gestione-finanze/#rata-carta-7fu
  4ke9d
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Rata in scadenza
+DESCRIPTION:Pagamento in scadenza
 TRIGGER:-P1D
 END:VALARM
 BEGIN:VALARM
