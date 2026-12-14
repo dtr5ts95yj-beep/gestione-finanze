@@ -137,22 +137,8 @@ h2{margin:10px 0 0;font-size:12px;font-weight:600;color:var(--tenue);text-transf
 .pr-d{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .pr-d strong{font-size:19px;font-weight:900;line-height:1}.pr-d strong small{font-size:12px;color:var(--tenue);font-weight:700}
 .pr-d span{font-size:11.5px;color:var(--tenue)}
-/* carta di credito */
-.cc{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:24px;color:#fff;
-  background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 35%,#7c3aed 100%);box-shadow:0 14px 34px -14px rgba(37,99,235,.7)}
-.cc::before{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%)}
-.cc::after{content:"";position:absolute;left:-40px;bottom:-90px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(125,211,252,.25),transparent 65%)}
-.cc>*{position:relative;z-index:1}
-.cc-testa{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.cc-testa b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;letter-spacing:.02em}
-.cc-testa b .ico{width:22px;height:22px}
-.cc-chip{font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.18);letter-spacing:.03em;white-space:nowrap}
-.cc-imp{font-size:38px;font-weight:900;line-height:1;letter-spacing:-.02em}
-.cc-sotto{font-size:13px;color:rgba(255,255,255,.85);margin-top:-6px}
-.cc-azioni{display:grid;grid-template-columns:1fr auto;gap:8px}
-.cc-azioni button{border:0;border-radius:14px;padding:12px 14px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
-.cc-agg{background:#fff;color:#1d3fbf}.cc-vedi{background:rgba(255,255,255,.18);color:#fff}
-.cc.pagata{background:linear-gradient(135deg,#0f766e,#2563eb 60%,#4f46e5)}
+.cc-riga{border-style:dashed;border-color:rgba(143,180,255,.35)}
+.cc-riga + h2{margin-top:18px}
 /* dettaglio */
 .tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tre>div{background:var(--scheda);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;border:1px solid var(--filo)}
@@ -239,7 +225,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "38";
+const VERSIONE = "39";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -331,7 +317,8 @@ function fix(){
       S.reminders = S.reminders.filter(x => x !== r);
     }
   }
-  S.carta = Object.assign({giorno: 15, quando: "stesso", spese: []}, S.carta || {});
+  S.carta = Object.assign({giorno: 15, mesi: {}}, S.carta || {}); S.carta.mesi ||= {};
+  if (S.carta.spese){ S.carta.spese.forEach(x => { const k = addMonths(x.date.slice(0, 7) + "-01", S.carta.quando === "dopo" ? 1 : 0, 1).slice(0, 7); S.carta.mesi[k] = r2((S.carta.mesi[k] || 0) + +x.amount); }); delete S.carta.spese; delete S.carta.quando; }
   if (!S.debts.some(d => d.id === "carta")) S.debts.push({id: "carta", type: "piano", name: "Carta di credito", channel: "Addebito sul conto", icon: "carta", color: "#7cc4ff", photo: null, daily: false, archived: false, created: todayIso(), installments: [], payments: []});
   syncCarta();
   S.debts.forEach((d, k) => { d.color ||= COLORI[k % COLORI.length]; d.icon ||= ({"Prestito Skoda":"auto","Prestito moto":"moto","Monitor":"monitor","Lavasciuga":"lavatrice","Casco":"casco","Scarpe Mr Running":"scarpe","Purple Disco Machine":"musica","Tastiera Corsair":"tastiera","Prestito cerchi":"cerchio"})[d.name] || "soldi"; d.payments ||= []; if (d.name === "Prestito Skoda" && d.daily === undefined) d.daily = true; extend(d); });
@@ -381,42 +368,41 @@ function checkClosed(d){
 }
 const autoCal = () => !!S.settings.gh.token;
 /* ---------- carta di credito: le spese di un mese vanno giù il giorno scelto del mese dopo ---------- */
-const dataAddebito = k => addMonths(k + "-01", S.carta.quando === "dopo" ? 1 : 0, Math.min(+S.carta.giorno || 15, 31));
+const dataAddebito = k => addMonths(k + "-01", 0, Math.min(+S.carta.giorno || 15, 31));
+/* ---------- carta di credito: un solo importo al mese (il riepilogo), addebitato il giorno scelto ---------- */
 function syncCarta(){
   const d = S.debts.find(x => x.id === "carta"); if (!d) return; d.archived = false;
-  const per = {}; (S.carta.spese || []).forEach(x => { const k = x.date.slice(0, 7); per[k] = r2((per[k] || 0) + +x.amount); });
-  const dovuta = dataAddebito;
-  d.installments = d.installments.filter(i => i.status === "pagata" || per[i.mese]);
-  for (const [k, a] of Object.entries(per)){ const i = d.installments.find(x => x.mese === k);
-    if (!i) d.installments.push({id: uid(), mese: k, due: dovuta(k), amount: a, status: "da pagare", paidOn: null});
-    else if (i.status !== "pagata"){ if (i.due !== dovuta(k)){ delete S.calendar[i.id]; i.due = dovuta(k); } i.amount = a; } }
+  const per = S.carta.mesi || {};
+  d.installments = d.installments.filter(i => i.status === "pagata" || per[i.mese] > 0);
+  for (const [k, a] of Object.entries(per)){ if (!(a > 0)) continue; const i = d.installments.find(x => x.mese === k);
+    if (!i) d.installments.push({id: uid(), mese: k, due: dataAddebito(k), amount: r2(a), status: "da pagare", paidOn: null});
+    else { i.amount = r2(a); if (i.status !== "pagata" && i.due !== dataAddebito(k)){ delete S.calendar[i.id]; i.due = dataAddebito(k); } } }
   d.installments.sort((a, b) => a.due.localeCompare(b.due));
 }
 let cartaFocus = false;
 function openCarta(){
-  const d = getDebt("carta"), per = {};
-  (S.carta.spese || []).forEach(x => (per[x.date.slice(0, 7)] ||= []).push(x));
-  const mesi = Object.keys(per).sort().reverse();
-  sheet("Carta di credito", `<h2><span>Aggiungi una spesa</span></h2>
-    <div class="griglia2"><div class="campo"><label>Data</label><input type="date" id="cData" value="${todayIso()}"></div><div class="campo"><label>Importo</label><input inputmode="decimal" id="cImp" placeholder="0,00"></div></div>
-    <div class="campo"><label>Cosa</label><input id="cDesc" placeholder="es. Amazon, benzina"></div>
-    <button class="btn grad" id="cAdd">Aggiungi</button>
-    ${mesi.map(k => { const i = d.installments.find(x => x.mese === k), tot = per[k].reduce((a, x) => a + +x.amount, 0);
-      return `<h2><span>${MESI[+k.slice(5) - 1]} ${k.slice(0, 4)}</span><span>${i ? (i.status === "pagata" ? "addebitato ✓" : "giù il " + fmtDb(i.due)) : ""} · ${eur(tot)}</span></h2>
-      <div class="lista">${per[k].slice().sort((a, b) => b.date.localeCompare(a.date)).map(x => `<div class="voce"><span class="corpo"><b>${esc(x.desc || "Spesa")}</b><small>${fmtD(x.date)}</small></span><span class="imp">${eur(x.amount)}</span>
-        <button type="button" class="dv-x" data-cx="${x.id}" aria-label="Togli">✕</button></div>`).join("")}</div>`; }).join("") || `<div class="vuoto-msg">Nessuna spesa con la carta</div>`}
-    <h2><span>Impostazioni carta</span></h2><div class="azioni"><div class="campo"><label>Giorno di addebito</label><input type="number" min="1" max="31" id="cGiorno" value="${S.carta.giorno}"></div>
-      <div class="campo"><label>Va giù</label><div class="segmenti" id="cQuando"><button type="button" data-q="stesso" aria-pressed="${S.carta.quando !== "dopo"}">Stesso mese</button><button type="button" data-q="dopo" aria-pressed="${S.carta.quando === "dopo"}">Mese dopo</button></div></div></div>
-    <span class="tenue">${S.carta.quando === "dopo" ? `Le spese di dicembre vanno giù il ${S.carta.giorno} gennaio.` : `Le spese del mese vanno giù il ${S.carta.giorno} dello stesso mese.`}</span>
-    `, f => {
+  const d = getDebt("carta"), oggi = todayIso().slice(0, 7);
+  const mesi = Object.keys(S.carta.mesi).filter(k => S.carta.mesi[k] > 0).sort().reverse();
+  const opz = [-1, 0, 1].map(n => addMonths(oggi + "-01", n, 1).slice(0, 7));
+  const nomeM = k => MESI[+k.slice(5) - 1] + " " + k.slice(0, 4);
+  sheet("Carta di credito", `<span class="tenue">Scrivi il totale del riepilogo della carta: va giù il ${S.carta.giorno} del mese.</span>
+    <div class="griglia2"><div class="campo"><label>Mese di addebito</label><select id="cMese">${opz.map(k => `<option value="${k}"${k === oggi ? " selected" : ""}>${nomeM(k)}</option>`).join("")}</select></div>
+      <div class="campo"><label>Importo</label><input inputmode="decimal" id="cImp" placeholder="0,00" value="${S.carta.mesi[oggi] ? String(S.carta.mesi[oggi]).replace(".", ",") : ""}"></div></div>
+    <button class="btn grad" id="cSalva">Salva</button>
+    ${mesi.length ? `<h2><span>Addebiti</span></h2><div class="lista">${mesi.map(k => { const i = d.installments.find(x => x.mese === k);
+      return `<div class="voce"><span class="corpo"><b>${nomeM(k)}</b><small>${i && i.status === "pagata" ? "addebitato ✓" : "va giù il " + fmtDb(dataAddebito(k))}</small></span><span class="imp">${eur(S.carta.mesi[k])}</span>
+        <button type="button" class="dv-x" data-cx="${k}" aria-label="Togli">✕</button></div>`; }).join("")}</div>` : ""}
+    <h2><span>Giorno di addebito</span></h2>
+    <div class="campo"><input type="number" min="1" max="31" id="cGiorno" value="${S.carta.giorno}"></div>
+    <span class="tenue">Se cambi banca e l'addebito passa al 10, scrivi 10: gli addebiti ancora da pagare si spostano da soli.</span>`, f => {
     const q = s => f.querySelector(s);
+    q("#cMese").onchange = () => { const v = S.carta.mesi[q("#cMese").value]; q("#cImp").value = v ? String(v).replace(".", ",") : ""; };
     q("#cGiorno").onchange = () => { const g = Math.min(31, Math.max(1, parseInt(q("#cGiorno").value) || 15)); S.carta.giorno = g; syncCarta(); save(); render(); openCarta(); avviso(`Addebito il ${g} del mese ✓`); };
-    f.querySelectorAll("#cQuando button").forEach(b => b.onclick = () => { S.carta.quando = b.dataset.q; syncCarta(); save(); render(); openCarta(); });
+    q("#cSalva").onclick = () => { const a = parseFloat(String(q("#cImp").value).replace(",", ".")); if (!(a > 0)) return avviso("Scrivi l'importo");
+      S.carta.mesi[q("#cMese").value] = r2(a); syncCarta(); save(); render(); close(); avviso("Carta aggiornata ✓"); };
+    f.querySelectorAll("[data-cx]").forEach(b => b.onclick = () => { if (!ask("Tolgo questo addebito?")) return; delete S.carta.mesi[b.dataset.cx]; syncCarta(); save(); render(); openCarta(); });
     if (cartaFocus){ cartaFocus = false; setTimeout(() => q("#cImp").focus(), 250); }
-    q("#cAdd").onclick = () => { const a = parseFloat(String(q("#cImp").value).replace(",", ".")), dt = q("#cData").value; if (!(a > 0) || !dt) return avviso("Scrivi data e importo");
-      S.carta.spese.push({id: uid(), date: dt, desc: q("#cDesc").value.trim(), amount: r2(a)}); syncCarta(); save(); render(); openCarta(); avviso("Spesa aggiunta ✓"); };
-    f.querySelectorAll("[data-cx]").forEach(b => b.onclick = () => { if (!ask("Tolgo questa spesa?")) return; S.carta.spese = S.carta.spese.filter(x => x.id !== b.dataset.cx); syncCarta(); save(); render(); openCarta(); });
-  }, "Spese con la carta e addebito del mese");
+  }, "Riepilogo del mese");
 }
 
 const ICONE = {
@@ -622,15 +608,11 @@ function listaPrestiti(act){
 }
 function cartaCard(){
   const d = getDebt("carta"); if (!d) return "";
-  const k = todayIso().slice(0, 7), spese = (S.carta.spese || []).filter(x => x.date.slice(0, 7) === k);
-  const tot = spese.reduce((a, x) => a + +x.amount, 0), i = d.installments.find(x => x.mese === k);
-  const due = i ? i.due : dataAddebito(k), pagata = i && i.status === "pagata";
-  const quando = daysTo(due) === 0 ? "va giù oggi" : daysTo(due) > 0 ? `va giù il ${fmtDb(due)}` : `andata giù il ${fmtDb(due)}`;
-  return `<div class="cc${pagata ? " pagata" : ""}">
-    <div class="cc-testa"><b>${icoSvg("carta")}Carta di credito</b><span class="cc-chip">${pagata ? "Addebitata ✓" : "Aggiorna ogni mese"}</span></div>
-    <div><div class="cc-imp">${eur(tot)}</div></div>
-    <div class="cc-sotto">Spese di ${MESI[+k.slice(5) - 1]} · ${spese.length} ${spese.length === 1 ? "movimento" : "movimenti"} · ${quando}</div>
-    <div class="cc-azioni"><button class="cc-agg" data-act="cartaAgg">＋ Aggiungi spesa</button><button class="cc-vedi" data-act="carta">Elenco</button></div></div>`;
+  const k = todayIso().slice(0, 7), imp = S.carta.mesi[k] || 0, i = d.installments.find(x => x.mese === k), due = dataAddebito(k);
+  const sotto = !imp ? "tocca per scrivere il riepilogo del mese" : i && i.status === "pagata" ? `addebitata il ${fmtDb(due)} ✓` : daysTo(due) === 0 ? "va giù oggi" : daysTo(due) > 0 ? `va giù il ${fmtDb(due)}` : `da segnare: giù il ${fmtDb(due)}`;
+  return `<button class="pr cc-riga" data-act="carta" style="--c:#8fb4ff"><span class="thumb ic-t" style="--c:#8fb4ff">${icoSvg("carta")}</span>
+    <span class="pr-c"><b>Carta di credito</b><small>${sotto}</small></span>
+    <span class="pr-d"><strong>${imp ? eur(imp) : "—"}</strong><span>${MESI[+k.slice(5) - 1]}</span></span></button>`;
 }
 
 /* ---------- viste ---------- */
@@ -1051,7 +1033,7 @@ async function sync(manual){
 
 /* ---------- azioni ---------- */
 const ACT = {
-  carta: () => openCarta(),
+  carta: () => { cartaFocus = !S.carta.mesi[todayIso().slice(0, 7)]; openCarta(); },
   cartaAgg: () => { cartaFocus = true; openCarta(); },
   newDebt: () => openDebtForm(),
   editDebt: id => openDebtForm(id),
