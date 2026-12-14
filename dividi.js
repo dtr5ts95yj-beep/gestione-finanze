@@ -212,7 +212,7 @@ function promemoriaBackup(){
   const lb = D.meta.lastBackup;
   if (lb && giorniDa(lb) < 30) return "";
   return `<div class="carta avviso-carta"><b>${lb ? `Ultimo backup ${giorniDa(lb)} giorni fa` : "Non hai ancora fatto un backup"}</b>
-    <span class="tenue">I dati sono solo su questo telefono. Un backup salva pagamenti e spese di gruppo in un file (es. su iCloud Drive).</span>
+    <span class="tenue">I dati sono solo su questo telefono. Un backup salva rate e spese di gruppo in un file (es. su iCloud Drive).</span>
     <button class="btn secondario" data-d="backup">Fai il backup ora</button></div>`;
 }
 function vElenco(){
@@ -391,7 +391,7 @@ function formGruppo(g){
     <button class="btn grad" id="gSalva">${nuovo ? "Crea il gruppo" : "Salva"}</button>
     ${g ? `<h2><span>Esporta</span></h2><div class="affianca"><button class="btn secondario" id="gPdf">PDF</button><button class="btn vuoto" id="gCsv">CSV / Excel</button></div>` : ""}
     ${FAMIL && g && g.id === GID ? `<h2><span>Spese fisse ogni mese</span></h2><div class="lista">${fisse().map(x => `<button type="button" class="voce" data-fx="${x.id}"><span class="corpo"><b>${esc(x.desc)}</b>
-      <small>${x.tipo === "rata" ? "dal pagamento “Spese familiari Revolut”, quando lo segni fatto" : `${fc(Math.round(x.amount * 100))} · il ${+x.day === 31 ? "fine mese" : x.day}`} · paga ${esc(nome(g, x.payer))}${x.off ? " · spenta" : ""}</small></span></button>`).join("") || `<div class="vuoto-msg">Nessuna</div>`}</div>
+      <small>${x.tipo === "rata" ? "dalla rata, quando la segni pagata" : `${fc(Math.round(x.amount * 100))} · il ${+x.day === 31 ? "fine mese" : x.day}`} · paga ${esc(nome(g, x.payer))}${x.off ? " · spenta" : ""}</small></span></button>`).join("") || `<div class="vuoto-msg">Nessuna</div>`}</div>
       <button type="button" class="btn vuoto" id="gFx">+ Spesa fissa</button>` : ""}
     ${FAMIL && g ? `<h2><span>Altro</span></h2>${g ? `<button class="btn secondario" id="gNew">+ Nuovo gruppo (es. Regali, Vacanze)</button>` : ""}<div class="affianca"><button class="btn vuoto" id="gCat">Categorie</button>${FAM ? "" : `<button class="btn vuoto" id="gCond">Condivisione</button>`}</div>` : ""}
     ${g && !(FAMIL && g.id === GID) ? `<h2><span>Gruppo</span></h2>${A.sposta && !FAMIL ? `<button class="btn secondario" id="gSposta">Sposta in Spese familiari</button>` : ""}<button class="btn vuoto" id="gArch">${g.archived ? "Riporta tra i gruppi attivi" : "Archivia il gruppo"}</button>
@@ -561,7 +561,7 @@ function cartaCaricati(){
   const k = meseOra(), v = caricatoMese(k), mesi = new Set([...Object.keys(D.meta.caricati).map(meseDi), ...ricariche().map(r => meseDi(r.date))]);
   const prec = [...mesi].filter(x => x < k && caricatoMese(x) > 0).sort().reverse().slice(0, 4), r = rataCarico();
   return `<div class="carta dv-carico"><div class="dv-carico-t"><span>Soldi caricati sul conto</span>${FAM ? "" : `<button class="dv-link" data-d="carico">Aggiungi / modifica</button>`}</div>
-    <b>${fc(v)}</b><small>${nomeMese(k)}${v > 0 ? "" : " · non ancora caricati"}${!FAM && r ? " · pagamento “" + esc(r.name) + "” + ricariche a mano" : ""}</small>
+    <b>${fc(v)}</b><small>${nomeMese(k)}${v > 0 ? "" : " · non ancora caricati"}${!FAM && r ? " · rata “" + esc(r.name) + "” + ricariche a mano" : ""}</small>
     ${prec.length ? `<div class="dv-carico-mesi">${prec.map(x => `<span>${nomeMese(x)}</span><span>${fc(caricatoMese(x))}</span>`).join("")}</div>` : ""}</div>`;
 }
 function totaliDalReset(g){
@@ -603,7 +603,7 @@ function formFissa(f){
   const g = getG(GID), nuova = !f; f = f ? {...f} : {id: uid(), tipo: "giorno", desc: "", amount: "", payer: io(g) ? io(g).id : OWNER, day: 1, cat: "", from: meseOra()};
   A.sheet(nuova ? "Nuova spesa fissa" : "Spesa fissa", `<span class="tenue">Ogni mese l'app la aggiunge da sola nelle Spese mensili, divisa in parti uguali.</span>
     <div class="campo"><label>Descrizione</label><input id="fDesc" maxlength="60" value="${esc(f.desc)}" placeholder="es. Affitto"></div>
-    ${f.tipo === "rata" ? `<span class="tenue">L'importo e la data li prende dal pagamento “${esc((rataCarico() || {name: "?"}).name)}”: si aggiunge quando lo segni “Pagato”.</span>` :
+    ${f.tipo === "rata" ? `<span class="tenue">L'importo e la data li prende dalla rata “${esc((rataCarico() || {name: "?"}).name)}”: si aggiunge quando la segni “Pagata”.</span>` :
     `<div class="griglia2"><div class="campo"><label>Importo</label><input id="fImp" inputmode="decimal" value="${numTxt(f.amount)}"></div>
       <div class="campo"><label>Giorno del mese</label><select id="fDay">${Array.from({length: 28}, (_, k) => `<option value="${k + 1}"${+f.day === k + 1 ? " selected" : ""}>${k + 1}</option>`).join("")}<option value="31"${+f.day === 31 ? " selected" : ""}>Fine mese</option></select></div></div>`}
     <div class="campo"><label>Chi paga</label><select id="fPag">${g.people.map(p => `<option value="${p.id}"${p.id === f.payer ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select></div>
@@ -700,8 +700,8 @@ function formCarico(){
     <h2><span>Caricati a mano</span><span>${lista.length}</span></h2>
     <div class="lista">${lista.map(x => `<div class="voce"><span class="corpo"><b>${fc(Math.round(x.a * 100))}</b><small>${fmtD(x.date)}${x.n ? " · " + esc(x.n) : ""}</small></span><button type="button" class="dv-x" data-cdel="${x.id}" aria-label="Togli">✕</button></div>`).join("") || `<div class="vuoto-msg">Nessuna</div>`}</div>
     <h2><span>Automatico</span></h2>
-    <div class="campo"><label>Prendi le cifre dal pagamento</label><select id="cRata"><option value="">Nessuna</option>${L.map(d => `<option value="${d.id}"${r && r.id === d.id ? " selected" : ""}>${esc(d.name)}</option>`).join("")}</select>
-      <span class="tenue">Quando segni “Pagato” un pagamento, la sua cifra si aggiunge da sola.</span></div>`, f => {
+    <div class="campo"><label>Prendi le cifre dalla rata</label><select id="cRata"><option value="">Nessuna</option>${L.map(d => `<option value="${d.id}"${r && r.id === d.id ? " selected" : ""}>${esc(d.name)}</option>`).join("")}</select>
+      <span class="tenue">Quando segni “Pagata” una rata, la sua cifra si aggiunge da sola.</span></div>`, f => {
       const q = s => f.querySelector(s);
       q("#cOk").onclick = () => { const a = num(q("#cImp").value); if (!(a > 0)) return A.avviso("Scrivi l'importo");
         D.meta.ricariche ||= []; D.meta.ricariche.push({id: uid(), date: q("#cData").value || oggi(), a: Math.round(a * 100) / 100, n: q("#cNota").value.trim(), ts: Date.now(), mod: Date.now()});

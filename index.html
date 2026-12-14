@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Rate">
+<meta name="apple-mobile-web-app-title" content="Spese">
 <meta name="robots" content="noindex, nofollow">
-<title>Gestione Rate</title>
+<title>Gestione Spese</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -187,7 +187,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
     <circle cx="55" cy="55" r="44" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/>
     <circle cx="55" cy="55" r="44" fill="none" stroke="url(#sp-g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="80" transform="rotate(-90 55 55)"/>
     <text x="55" y="68" text-anchor="middle" font-family="Inter,system-ui" font-size="40" font-weight="900" fill="#fff">€</text></svg>
-  <div class="sp-nome"><span>GESTIONE</span><b>RATE</b></div>
+  <div class="sp-nome"><span>GESTIONE</span><b>SPESE</b></div>
   <div class="sp-ver" id="sp-ver"></div>
 </div>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gr-anello" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fb5"/><stop offset=".6" stop-color="#b44dff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs></svg>
@@ -209,7 +209,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "36";
+const VERSIONE = "37";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -301,6 +301,9 @@ function fix(){
       S.reminders = S.reminders.filter(x => x !== r);
     }
   }
+  S.carta = Object.assign({giorno: 15, spese: []}, S.carta || {});
+  if (!S.debts.some(d => d.id === "carta")) S.debts.push({id: "carta", type: "piano", name: "Carta di credito", channel: "Addebito sul conto", icon: "carta", color: "#7cc4ff", photo: null, daily: false, archived: false, created: todayIso(), installments: [], payments: []});
+  syncCarta();
   S.debts.forEach((d, k) => { d.color ||= COLORI[k % COLORI.length]; d.icon ||= ({"Prestito Skoda":"auto","Prestito moto":"moto","Monitor":"monitor","Lavasciuga":"lavatrice","Casco":"casco","Scarpe Mr Running":"scarpe","Purple Disco Machine":"musica","Tastiera Corsair":"tastiera","Prestito cerchi":"cerchio"})[d.name] || "soldi"; d.payments ||= []; if (d.name === "Prestito Skoda" && d.daily === undefined) d.daily = true; extend(d); });
 }
 function load(){
@@ -320,6 +323,8 @@ function extend(d){
   while (last < target){ last = addMonths(last, 1, d.day); d.installments.push({id: uid(), due: last, amount: r2(d.amount), status:"da pagare", paidOn:null}); }
 }
 const live = d => d.type === "piano" ? d.installments.filter(i => !i.skipped) : [];
+const unica = d => d.type === "piano" && !d.endless && d.id !== "carta" && (d.installments || []).filter(i => !i.skipped).length === 1; // una volta sola = spesa
+const parola = d => unica(d) ? "spesa" : "rata", Parola = d => unica(d) ? "Spesa" : "Rata";
 function residuo(d){
   if (d.type === "libero") return r2(d.total - d.payments.reduce((a,p)=>a + +p.amount, 0));
   return r2(live(d).filter(i => i.status !== "pagata").reduce((a,i)=>a + +i.amount, 0));
@@ -340,9 +345,43 @@ function allOpen(){
 }
 function checkClosed(d){
   if (d.endless){ extend(d); return; }
+  if (d.id === "carta") return;
+  if (unica(d)){ if (!d.archived && residuo(d) <= 0.004){ d.archived = true; d.closedOn = todayIso(); } return; }
   if (!d.archived && residuo(d) <= 0.004){ d.archived = true; d.closedOn = todayIso(); avviso(`“${d.name}” è finito: spostato nell'archivio 🎉`); }
 }
 const autoCal = () => !!S.settings.gh.token;
+/* ---------- carta di credito: le spese di un mese vanno giù il giorno scelto del mese dopo ---------- */
+function syncCarta(){
+  const d = S.debts.find(x => x.id === "carta"); if (!d) return; d.archived = false;
+  const per = {}; (S.carta.spese || []).forEach(x => { const k = x.date.slice(0, 7); per[k] = r2((per[k] || 0) + +x.amount); });
+  const dovuta = k => addMonths(k + "-01", 1, Math.min(+S.carta.giorno || 15, 31));
+  d.installments = d.installments.filter(i => i.status === "pagata" || per[i.mese]);
+  for (const [k, a] of Object.entries(per)){ const i = d.installments.find(x => x.mese === k);
+    if (!i) d.installments.push({id: uid(), mese: k, due: dovuta(k), amount: a, status: "da pagare", paidOn: null});
+    else if (i.status !== "pagata"){ if (i.due !== dovuta(k)){ delete S.calendar[i.id]; i.due = dovuta(k); } i.amount = a; } }
+  d.installments.sort((a, b) => a.due.localeCompare(b.due));
+}
+function openCarta(){
+  const d = getDebt("carta"), per = {};
+  (S.carta.spese || []).forEach(x => (per[x.date.slice(0, 7)] ||= []).push(x));
+  const mesi = Object.keys(per).sort().reverse();
+  sheet("Carta di credito", `<div class="griglia2"><div class="campo"><label>Giorno di addebito</label><input type="number" min="1" max="31" id="cGiorno" value="${S.carta.giorno}"></div>
+      <div class="campo"><label>&nbsp;</label><span class="tenue" style="padding-top:10px">Le spese di un mese vanno giù questo giorno del mese dopo.</span></div></div>
+    <h2><span>Aggiungi una spesa</span></h2>
+    <div class="griglia2"><div class="campo"><label>Data</label><input type="date" id="cData" value="${todayIso()}"></div><div class="campo"><label>Importo</label><input inputmode="decimal" id="cImp" placeholder="0,00"></div></div>
+    <div class="campo"><label>Cosa</label><input id="cDesc" placeholder="es. Amazon, benzina"></div>
+    <button class="btn grad" id="cAdd">Aggiungi</button>
+    ${mesi.map(k => { const i = d.installments.find(x => x.mese === k), tot = per[k].reduce((a, x) => a + +x.amount, 0);
+      return `<h2><span>${MESI[+k.slice(5) - 1]} ${k.slice(0, 4)}</span><span>${i ? (i.status === "pagata" ? "addebitato ✓" : "giù il " + fmtDb(i.due)) : ""} · ${eur(tot)}</span></h2>
+      <div class="lista">${per[k].slice().sort((a, b) => b.date.localeCompare(a.date)).map(x => `<div class="voce"><span class="corpo"><b>${esc(x.desc || "Spesa")}</b><small>${fmtD(x.date)}</small></span><span class="imp">${eur(x.amount)}</span>
+        <button type="button" class="dv-x" data-cx="${x.id}" aria-label="Togli">✕</button></div>`).join("")}</div>`; }).join("") || `<div class="vuoto-msg">Nessuna spesa con la carta</div>`}`, f => {
+    const q = s => f.querySelector(s);
+    q("#cGiorno").onchange = () => { const g = Math.min(31, Math.max(1, parseInt(q("#cGiorno").value) || 15)); S.carta.giorno = g; syncCarta(); save(); render(); openCarta(); avviso(`Addebito il ${g} del mese ✓`); };
+    q("#cAdd").onclick = () => { const a = parseFloat(String(q("#cImp").value).replace(",", ".")), dt = q("#cData").value; if (!(a > 0) || !dt) return avviso("Scrivi data e importo");
+      S.carta.spese.push({id: uid(), date: dt, desc: q("#cDesc").value.trim(), amount: r2(a)}); syncCarta(); save(); render(); openCarta(); avviso("Spesa aggiunta ✓"); };
+    f.querySelectorAll("[data-cx]").forEach(b => b.onclick = () => { if (!ask("Tolgo questa spesa?")) return; S.carta.spese = S.carta.spese.filter(x => x.id !== b.dataset.cx); syncCarta(); save(); render(); openCarta(); });
+  }, "Spese con la carta e addebito del mese");
+}
 
 const ICONE = {
   // veicoli
@@ -492,7 +531,7 @@ function bind(root){
 /* ---------- pezzi ---------- */
 function instRow(d, i, withDebt = true){
   const late = isLate(i), dd = daysTo(i.due);
-  const pill = i.status === "pagata" ? `<span class="pill verde">Pagato${i.paidOn ? " " + fmtDb(i.paidOn) : ""}</span>`
+  const pill = i.status === "pagata" ? `<span class="pill verde">Pagata${i.paidOn ? " " + fmtDb(i.paidOn) : ""}</span>`
     : late ? `<span class="pill rosso">In ritardo</span>`
     : dd <= 7 ? `<span class="pill rosa">${dd === 0 ? "Oggi" : dd === 1 ? "Domani" : "Tra " + dd + " giorni"}</span>` : "";
   return `<button class="voce" data-pay="${d.id}:${i.id}"><span class="punto" style="--c:${d.color}"></span>
@@ -509,6 +548,15 @@ function wid(d){
   }
   const L = live(d), paidN = L.filter(i => i.status === "pagata").length, n = nextInst(d), last = L[L.length - 1];
   const late = n && isLate(n);
+  if (d.id === "carta"){ const prox = L.filter(i => i.status !== "pagata")[0];
+    return `<button class="wid" data-debt="${d.id}" style="--c:${d.color}">${thumb(d)}<span class="wid-tit">${esc(d.name)}</span>
+    <strong>${prox ? eur(prox.amount).replace(/,\d\d/, "") : "0"}<small>${prox ? "" : " €"}</small></strong>
+    <span class="wid-sotto">${prox ? `addebito il ${fmtDb(prox.due)}` : "nessun addebito"}<br>tocca per aggiungere</span>
+    <span class="mini-barra"><i style="width:100%"></i></span></button>`; }
+  if (unica(d)) return `<button class="wid" data-debt="${d.id}" style="--c:${d.color}">${thumb(d)}<span class="wid-tit">${esc(d.name)}</span>
+    <strong>${eur(L[0].amount).replace(/,00(?=\s)/, "")}</strong>
+    <span class="wid-sotto">${L[0].status === "pagata" ? "pagata" : late ? `<span style="color:var(--rosso);font-weight:700">da pagare dal ${fmtDb(L[0].due)}</span>` : `spesa del ${fmtDb(L[0].due)}`}<br>una volta sola</span>
+    <span class="mini-barra"><i style="width:${paidN ? 100 : 0}%"></i></span></button>`;
   if (d.endless) return `<button class="wid" data-debt="${d.id}" style="--c:${d.color}">${thumb(d)}<span class="wid-tit">${esc(d.name)}</span>
     <strong>∞<small> ogni mese</small></strong>
     <span class="wid-sotto">${n ? (late ? `<span style="color:var(--rosso);font-weight:700">da pagare dal ${fmtDb(n.due)}</span>` : `prossima ${fmtDb(n.due)} · ${eur(n.amount)}`) : ""}<br>senza fine</span>
@@ -531,15 +579,15 @@ function vHome(){
   const C = 2 * Math.PI * 70;
   const nx = open.find(x => !isLate(x.i));
   const in30 = open.filter(x => !isLate(x.i) && daysTo(x.i.due) <= 30);
-  let h = `<div class="riga-titolo"><div><div class="sopra">${GIORNI[now.getDay()]} ${now.getDate()} ${MESI[now.getMonth()]}</div><h1>I tuoi pagamenti</h1></div></div>`;
-  if (late.length) h += `<div class="carta avviso-carta"><b style="color:var(--arancio)">${late.length === 1 ? "1 pagamento da registrare" : late.length + " pagamenti da registrare"}</b>
-    <span class="tenue" style="margin-top:-6px">Sono scaduti: tocca e segna se li hai fatti.</span>
+  let h = `<div class="riga-titolo"><div><div class="sopra">${GIORNI[now.getDay()]} ${now.getDate()} ${MESI[now.getMonth()]}</div><h1>Rate e spese</h1></div></div>`;
+  if (late.length) h += `<div class="carta avviso-carta"><b style="color:var(--arancio)">${late.length === 1 ? "1 rata da registrare" : late.length + " rate da registrare"}</b>
+    <span class="tenue" style="margin-top:-6px">Sono scadute: tocca e segna se le hai pagate.</span>
     <div class="lista">${late.map(x => instRow(x.d, x.i)).join("")}</div></div>`;
   h += `<div class="eroe"><div class="eroe-testa"><div><div class="sopra" style="color:#e6dcff">Questo mese</div><h1>${MESI[now.getMonth()][0].toUpperCase() + MESI[now.getMonth()].slice(1)}</h1></div>
       <span class="pill ${late.length ? "rosso" : "verde"}">${late.length ? late.length + " in ritardo" : "Tutto in ordine"}</span></div>
     <div class="anello"><svg viewBox="0 0 160 160"><circle class="base" cx="80" cy="80" r="70"/><circle class="val" cx="80" cy="80" r="70" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg>
-      <div class="dentro"><strong>${fatte}<span style="font-size:22px;color:var(--tenue)">/${mese.length}</span></strong><span>pagamenti fatti</span><small>${mese.length - fatte ? (mese.length - fatte) + " ancora da pagare" : "mese completato"}</small></div></div>
-    ${nx ? `<button class="stampa" data-pay="${nx.d.id}:${nx.i.id}"><span><small>Prossimo pagamento · ${daysTo(nx.i.due) === 0 ? "oggi" : daysTo(nx.i.due) === 1 ? "domani" : fmtD(nx.i.due)}</small>${esc(nx.d.name)}</span><b>${eur(nx.i.amount)}</b></button>` : ""}</div>`;
+      <div class="dentro"><strong>${fatte}<span style="font-size:22px;color:var(--tenue)">/${mese.length}</span></strong><span>rate pagate</span><small>${mese.length - fatte ? (mese.length - fatte) + " ancora da pagare" : "mese completato"}</small></div></div>
+    ${nx ? `<button class="stampa" data-pay="${nx.d.id}:${nx.i.id}"><span><small>Prossima rata · ${daysTo(nx.i.due) === 0 ? "oggi" : daysTo(nx.i.due) === 1 ? "domani" : fmtD(nx.i.due)}</small>${esc(nx.d.name)}</span><b>${eur(nx.i.amount)}</b></button>` : ""}</div>`;
   h += `<h2><span>I tuoi prestiti</span><span>${act.length}</span></h2><div class="widget-griglia">${act.map(wid).join("") || `<div class="carta vuoto-msg wid largo">Nessun prestito attivo</div>`}</div>`;
   h += `<h2><span>Prossimi 30 giorni</span></h2>` + (in30.length ? `<div class="lista">${in30.map(x => instRow(x.d, x.i)).join("")}</div>` : `<div class="carta vuoto-msg">Nessuna scadenza nei prossimi 30 giorni</div>`);
   if (S.reminders.length) h += `<h2><span>Promemoria fissi</span></h2><div class="lista">${S.reminders.map(r => `<div class="voce"><span class="punto" style="--c:var(--tenue)"></span><span class="corpo"><b>${esc(r.title)}</b><small>${r.day === "last" ? "Ultimo giorno del mese" : "Il " + r.day + " del mese"}</small></span></div>`).join("")}</div>`;
@@ -582,26 +630,26 @@ function vScad(){
         <div class="conto"><b>${gg}</b><span>${gg === 1 ? "giorno" : "giorni"}</span></div></div>
       <div class="giorni"><i style="width:${Math.min(100, passati / Math.max(1, durata) * 100)}%"></i></div>
       <div class="grande-cifra"><span>Escono ancora</span><b>${eur(daUscire + fisseTot)}</b>
-        <small>${nelPeriodo.length} ${nelPeriodo.length === 1 ? "pagamento" : "pagamenti"}${fisse.length ? " + " + fisse.length + (fisse.length === 1 ? " uscita fissa" : " uscite fisse") : ""} fino al ${fmtDb(P.end)}</small></div>
+        <small>${nelPeriodo.length} ${nelPeriodo.length === 1 ? "rata" : "rate"}${fisse.length ? " + " + fisse.length + (fisse.length === 1 ? " uscita fissa" : " uscite fisse") : ""} fino al ${fmtDb(P.end)}</small></div>
       <div class="dueparti"><i class="pag" style="width:${pctP}%"></i><i class="res" style="width:${100 - pctP}%"></i></div>
       <div class="legenda"><span><i style="background:var(--verde)"></i>Già uscito <b>${eur(uscito + giaFisse)}</b></span><span><i style="background:linear-gradient(90deg,var(--a1),var(--a2))"></i>Totale mese <b>${eur(totP)}</b></span></div>
-      <div class="chips"><div><span>Pagamenti</span><b>${eur(daUscire)}</b></div><div><span>Uscite fisse</span><b>${eur(fisseTot)}</b></div><div><span>Fatti</span><b>${pagateP.length}</b></div></div>
+      <div class="chips"><div><span>Rate</span><b>${eur(daUscire)}</b></div><div><span>Uscite fisse</span><b>${eur(fisseTot)}</b></div><div><span>Pagate</span><b>${pagateP.length}</b></div></div>
       ${stip ? `<div class="resta ${resta < 0 ? "neg" : ""}"><div><span>Stipendio ${eur(stip)}</span><small>meno tutte le uscite del periodo</small></div><b>${resta < 0 ? "−" : ""}${eur(Math.abs(resta))}</b></div>`
         : `<button class="resta vuota" data-act="goSet"><span>Inserisci lo stipendio in Opzioni per vedere quanto ti resta</span></button>`}
     </div>`;
   h += `<h2><span>Fino al ${fmtDb(P.end)}</span><span>${eur(daUscire + fisseTot)}</span></h2>` +
     (nelPeriodo.length || fisse.length ? `<div class="lista">${nelPeriodo.map(x => instRow(x.d, x.i)).join("")}${fisse.map(x => `<div class="voce"><span class="punto" style="--c:var(--tenue)"></span><span class="corpo"><b class="taglia">${esc(x.r.title)}</b><small>${fmtD(x.date)} · uscita fissa</small></span><span class="imp">${eur(x.r.amount)}</span></div>`).join("")}</div>`
-      : `<div class="carta vuoto-msg">Nessun pagamento fino allo stipendio 🎉</div>`);
+      : `<div class="carta vuoto-msg">Nessuna rata fino allo stipendio 🎉</div>`);
   if (!dopo.length) return h;
   const by = {}; dopo.forEach(x => { const k = x.i.due.slice(0,7); (by[k] ||= []).push(x); });
   return h + `<h2 style="margin-top:18px"><span>Dopo lo stipendio</span></h2>` + Object.keys(by).sort().slice(0, 40).map(k =>
-    `<h2><span>${fmtM(k + "-01")}</span><span>${by[k].length} ${by[k].length === 1 ? "pagamento" : "pagamenti"} · ${eur(by[k].reduce((a,x)=>a + +x.i.amount,0))}</span></h2><div class="lista">${by[k].map(x => instRow(x.d, x.i)).join("")}</div>`).join("");
+    `<h2><span>${fmtM(k + "-01")}</span><span>${by[k].length} ${by[k].length === 1 ? "rata" : "rate"} · ${eur(by[k].reduce((a,x)=>a + +x.i.amount,0))}</span></h2><div class="lista">${by[k].map(x => instRow(x.d, x.i)).join("")}</div>`).join("");
 }
 function vDebiti(){
   const act = S.debts.filter(d => !d.archived), arc = S.debts.filter(d => d.archived);
-  let h = `<div class="riga-titolo"><div><div class="sopra">Tocca un prestito per i dettagli</div><h1>Prestiti</h1></div></div>
+  let h = `<div class="riga-titolo"><div><div class="sopra">Tocca per i dettagli</div><h1>Rate e spese</h1></div></div>
     <div class="widget-griglia">${act.map(wid).join("") || `<div class="carta vuoto-msg wid largo">Nessun prestito attivo</div>`}</div>
-    <button class="btn grad" data-act="newDebt"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Aggiungi prestito</button>`;
+    <button class="btn grad" data-act="newDebt"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Aggiungi rata o spesa</button>`;
   if (arc.length) h += `<h2><span>Finiti</span><span>${arc.length}</span></h2><div class="lista">${arc.map(d => `<button class="voce" data-debt="${d.id}"><span class="punto" style="--c:${d.color}"></span><span class="corpo"><b>${esc(d.name)}</b><small>Chiuso${d.closedOn ? " il " + fmtD(d.closedOn) : ""}</small></span><span class="pill verde">Finito</span></button>`).join("")}</div>`;
   return h;
 }
@@ -613,7 +661,7 @@ function vSet(){
     <div class="carta"><div class="segmenti seg3">${[["chiaro","Chiaro"],["scuro","Scuro"],["auto","Automatico"]].map(([v, t]) => `<button data-act="tema" data-arg="${v}" aria-pressed="${tema() === v}">${t}</button>`).join("")}</div>
     <span class="tenue">${tema() === "auto" ? `Automatico segue l'iPhone: adesso è <b style="color:var(--testo)">${eScuro() ? "scuro" : "chiaro"}</b>.` : tema() === "scuro" ? "Sempre scuro, viola e rosa." : "Sempre chiaro, bianco e viola."}</span></div>
     <h2><span>Calendario automatico</span>${autoCal() ? `<span class="pill verde">Attivo</span>` : ""}</h2>
-    <div class="carta"><span class="tenue">Con il calendario automatico le scadenze compaiono, si aggiornano e spariscono da sole dal Calendario dell'iPhone. Per la Skoda arriva un promemoria ogni giorno finché non segni “Pagato”.</span>
+    <div class="carta"><span class="tenue">Con il calendario automatico le scadenze compaiono, si aggiornano e spariscono da sole dal Calendario dell'iPhone. Per la Skoda arriva un promemoria ogni giorno finché non segni “Pagata”.</span>
     ${autoCal() ? `<span class="tenue">Ultimo aggiornamento: <b style="color:var(--testo)">${gh.last ? new Date(gh.last).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "mai"}</b></span>
       <a class="btn grad" href="${calUrl}">Iscriviti al calendario sull'iPhone</a>
       <div class="affianca"><button class="btn secondario piccolo" data-act="syncNow">Aggiorna ora</button><button class="btn vuoto piccolo" data-act="ghOff">Scollega</button></div>`
@@ -624,7 +672,7 @@ function vSet(){
     <span class="tenue">In Scadenze vedi cosa esce da oggi fino al giorno dello stipendio. Se cambi lavoro, cambia qui il giorno.</span>
     <div class="griglia2"><div class="campo"><label>Giorno dello stipendio</label><select id="sPay">${Array.from({length:28},(_,k)=>`<option value="${k+1}"${+st.payday === k+1 ? " selected" : ""}>${k+1} del mese</option>`).join("")}</select></div>
     <div class="campo"><label>Stipendio netto</label><input type="number" step="1" id="sSal" value="${st.salary || ""}" placeholder="facoltativo"></div></div>
-    <span class="tenue">Con lo stipendio inserito, Scadenze ti mostra anche quanto ti resta dopo pagamenti e uscite fisse.</span></div>
+    <span class="tenue">Con lo stipendio inserito, Scadenze ti mostra anche quanto ti resta dopo rate e uscite fisse.</span></div>
     <h2><span>Avvisi</span></h2><div class="carta">
     <div class="griglia2"><div class="campo"><label>Giorni prima</label><input type="number" min="0" max="30" id="sDays" value="${st.alertDays}"></div>
     <div class="campo"><label>All'ora</label><input type="time" id="sTime" value="${st.alertTime}"></div></div>
@@ -650,30 +698,31 @@ function close(){ $("#foglio").hidden = true; $("#velo").hidden = true; }
 $("#velo").onclick = close;
 
 function openInst(did, iid){
-  const d = getDebt(did); if (!d || d.type !== "piano") return avviso("Pagamento non trovato");
-  const i = d.installments.find(x => x.id === iid); if (!i) return avviso("Pagamento non trovato");
+  const d = getDebt(did); if (!d || d.type !== "piano") return avviso("Rata non trovata");
+  const i = d.installments.find(x => x.id === iid); if (!i) return avviso("Rata non trovata");
   const L = live(d); const idx = L.indexOf(i) + 1;
   const futura = i.status !== "pagata" && i.due > todayIso();
   sheet(d.name, `<div class="tre"><div><span>Importo</span><strong>${eur(i.amount)}</strong></div><div><span>Scadenza</span><strong style="font-size:17px">${fmtD(i.due)}</strong></div>
-      <div><span>Pagamento</span><strong>${idx}<small>/${L.length}</small></strong></div></div>
-    <span class="pill ${i.status === "pagata" ? "verde" : isLate(i) ? "rosso" : "rosa"}">${i.status === "pagata" ? "Pagato il " + fmtD(i.paidOn || i.due) : isLate(i) ? "In ritardo" : "Da pagare"}</span>
+      ${unica(d) ? "" : `<div><span>Rata</span><strong>${idx}<small>/${L.length}</small></strong></div>`}</div>
+    <span class="pill ${i.status === "pagata" ? "verde" : isLate(i) ? "rosso" : "rosa"}">${i.status === "pagata" ? "Pagata il " + fmtD(i.paidOn || i.due) : isLate(i) ? "In ritardo" : "Da pagare"}</span>
     ${i.status !== "pagata" ? `<div class="campo"><label>Data del pagamento</label><input type="date" id="payDate" value="${todayIso()}"></div>
-    <button class="btn verde" id="bPaid"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>${futura ? "Pagato in anticipo" : "Pagato"}</button>
-    <button class="btn vuoto" id="bSkip">Saltato: spostalo in fondo al piano</button>` : `<button class="btn vuoto" id="bUndo">Segna come da pagare</button>`}
-    <h2><span>Modifica pagamento</span></h2><div class="griglia2"><div class="campo"><label>Importo</label><input type="number" step="0.01" id="eAmt" value="${i.amount}"></div>
+    <button class="btn verde" id="bPaid"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>${futura ? "Pagata in anticipo" : "Pagata"}</button>
+    ${unica(d) ? "" : `<button class="btn vuoto" id="bSkip">Saltata: spostala in fondo al piano</button>`}` : `<button class="btn vuoto" id="bUndo">Segna come da pagare</button>`}
+    <h2><span>Modifica ${parola(d)}</span></h2><div class="griglia2"><div class="campo"><label>Importo</label><input type="number" step="0.01" id="eAmt" value="${i.amount}"></div>
     <div class="campo"><label>Scadenza</label><input type="date" id="eDue" value="${i.due}"></div></div>
     <div class="azioni"><button class="btn secondario" id="bSave">Salva modifiche</button>
-    <button class="btn vuoto" data-debt="${d.id}">Apri il prestito</button><button class="btn pericolo" id="bDel">Elimina questo pagamento</button></div>`, f => {
+    ${unica(d) ? "" : `<button class="btn vuoto" data-debt="${d.id}">Apri il prestito</button>`}<button class="btn pericolo" id="bDel">Elimina questa ${parola(d)}</button></div>`, f => {
     const q = s => f.querySelector(s);
     const pd = () => q("#payDate")?.value || todayIso();
     if (q("#bPaid")) q("#bPaid").onclick = () => { i.status = "pagata"; i.paidOn = pd(); checkClosed(d); save(); close(); render(); avviso("Pagamento registrato ✓"); };
     if (q("#bSkip")) q("#bSkip").onclick = () => {
       const L2 = live(d); const lastI = L2[L2.length - 1];
       d.installments.push({id: uid(), due: addMonths(lastI.due, 1), amount: i.amount, status: "da pagare", paidOn: null});
-      i.skipped = true; i.status = "saltata"; save(); close(); render(); avviso("Pagamento spostato in fondo al piano"); };
+      i.skipped = true; i.status = "saltata"; save(); close(); render(); avviso("Rata spostata in fondo al piano"); };
     if (q("#bUndo")) q("#bUndo").onclick = () => { i.status = "da pagare"; i.paidOn = null; if (d.archived && residuo(d) > 0){ d.archived = false; d.closedOn = null; } save(); close(); render(); };
-    q("#bDel").onclick = () => { if (!ask("Elimino questo pagamento dal piano?")) return;
-      d.installments = d.installments.filter(x => x.id !== i.id); delete S.calendar[i.id]; checkClosed(d); save(); close(); render(); avviso("Pagamento eliminato"); };
+    q("#bDel").onclick = () => { if (!ask(unica(d) ? "Elimino questa spesa?" : "Elimino questa rata dal piano?")) return;
+      d.installments = d.installments.filter(x => x.id !== i.id); delete S.calendar[i.id]; if (unica(d) || !d.installments.length){ S.debts = S.debts.filter(x => x !== d); save(); close(); render(); return avviso("Spesa eliminata"); }
+      checkClosed(d); save(); close(); render(); avviso("Rata eliminata"); };
     q("#bSave").onclick = () => {
       const a = parseFloat(q("#eAmt").value), du = q("#eDue").value;
       if (!(a >= 0) || !du) return avviso("Controlla importo e data");
@@ -681,7 +730,9 @@ function openInst(did, iid){
   }, `${esc(d.channel)}`);
 }
 function openDebt(id){
+  if (id === "carta") return openCarta();
   const d = getDebt(id); if (!d) return;
+  if (unica(d)) return openInst(d.id, d.installments.find(i => !i.skipped).id);
   const lp = lastPaid(d), tot = totale(d), pag = pagato(d), pct = tot ? pag / tot * 100 : 0;
   let body;
   if (d.type === "libero"){
@@ -695,32 +746,32 @@ function openDebt(id){
   } else {
     const L = live(d), open = L.filter(i => i.status !== "pagata"), paid = L.filter(i => i.status === "pagata"), last = L[L.length - 1];
     if (d.endless) body = `<div class="tre"><div><span>Al mese</span><strong>${eur(d.amount)}</strong><small>${d.day >= 31 ? "ultimo giorno" : "il " + d.day}</small></div>
-        <div><span>Pagato</span><strong>${eur(pag)}</strong><small>${paid.length} pagamenti</small></div>
+        <div><span>Pagato</span><strong>${eur(pag)}</strong><small>${paid.length} rate</small></div>
         <div><span>Finisce</span><strong>Mai</strong><small>senza fine</small></div></div>
       <div class="tre"><div><span>Prossima</span><strong style="font-size:16px">${open[0] ? fmtD(open[0].due) : "—"}</strong></div>
         <div><span>Ultimo pag.</span><strong style="font-size:16px">${lp ? fmtD(lp.date) : "—"}</strong></div><div><span>Da pagare</span><strong style="font-size:16px">${open.filter(i => i.due <= todayIso()).length}</strong></div></div>
       ${open.length ? `<button class="btn grad" data-act="early" data-arg="${d.id}"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Paga in anticipo</button>` : ""}
-      <label class="carta interr"><span><b>Promemoria ogni giorno</b><br><span class="tenue">Dal giorno della scadenza finché non segni “Pagato”</span></span><input type="checkbox" id="dDaily" ${d.daily ? "checked" : ""}></label>
+      <label class="carta interr"><span><b>Promemoria ogni giorno</b><br><span class="tenue">Dal giorno della scadenza finché non segni “Pagata”</span></span><input type="checkbox" id="dDaily" ${d.daily ? "checked" : ""}></label>
       ${autoCal() ? "" : `<button class="btn secondario" data-act="calDebt" data-arg="${d.id}">Aggiungi le scadenze al Calendario</button>`}
       <h2><span>Prossime</span><span>12 mesi</span></h2><div class="lista">${open.map(i => instRow(d, i, false)).join("") || `<div class="vuoto-msg">Niente</div>`}</div>
-      <h2><span>Già fatti</span><span>${paid.length}</span></h2><div class="lista">${paid.slice().reverse().map(i => instRow(d, i, false)).join("") || `<div class="vuoto-msg">Ancora nessuna</div>`}</div>`;
-    else body = `<div class="tre"><div><span>Mancano</span><strong>${eur(residuo(d))}</strong><small>${open.length} pagamenti</small></div>
-        <div><span>Pagato</span><strong>${eur(pag)}</strong><small>${paid.length} pagamenti</small></div>
-        <div><span>Totale</span><strong>${eur(tot)}</strong><small>${L.length} pagamenti</small></div></div>
+      <h2><span>Già pagate</span><span>${paid.length}</span></h2><div class="lista">${paid.slice().reverse().map(i => instRow(d, i, false)).join("") || `<div class="vuoto-msg">Ancora nessuna</div>`}</div>`;
+    else body = `<div class="tre"><div><span>Mancano</span><strong>${eur(residuo(d))}</strong><small>${open.length} rate</small></div>
+        <div><span>Pagato</span><strong>${eur(pag)}</strong><small>${paid.length} rate</small></div>
+        <div><span>Totale</span><strong>${eur(tot)}</strong><small>${L.length} rate</small></div></div>
       <div class="barra"><div style="width:${pct}%"></div></div>
       <div class="tre"><div><span>Prossima</span><strong style="font-size:16px">${open[0] ? fmtD(open[0].due) : "—"}</strong></div>
         <div><span>Finisce</span><strong style="font-size:16px">${last ? fmtMs(last.due).replace(/ (\d\d)$/," 20$1") : "—"}</strong></div>
         <div><span>Ultimo pag.</span><strong style="font-size:16px">${lp ? fmtD(lp.date) : "—"}</strong></div></div>
       ${open.length ? `<button class="btn grad" data-act="early" data-arg="${d.id}"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Paga in anticipo</button>` : ""}
-      <label class="carta interr"><span><b>Promemoria ogni giorno</b><br><span class="tenue">Dal giorno della scadenza finché non segni “Pagato”</span></span><input type="checkbox" id="dDaily" ${d.daily ? "checked" : ""}></label>
+      <label class="carta interr"><span><b>Promemoria ogni giorno</b><br><span class="tenue">Dal giorno della scadenza finché non segni “Pagata”</span></span><input type="checkbox" id="dDaily" ${d.daily ? "checked" : ""}></label>
       ${autoCal() ? "" : `<button class="btn secondario" data-act="calDebt" data-arg="${d.id}">Aggiungi le scadenze al Calendario</button>`}
       <h2><span>Da pagare</span><span>${open.length}</span></h2><div class="lista">${open.map(i => instRow(d, i, false)).join("") || `<div class="vuoto-msg">Niente</div>`}</div>
-      <button class="btn vuoto piccolo" data-act="addInst" data-arg="${d.id}">+ Aggiungi pagamenti al piano</button>
-      <h2><span>Già fatti</span><span>${paid.length}</span></h2><div class="lista">${paid.slice().reverse().map(i => instRow(d, i, false)).join("") || `<div class="vuoto-msg">Ancora nessuna</div>`}</div>`;
+      <button class="btn vuoto piccolo" data-act="addInst" data-arg="${d.id}">+ Aggiungi rate al piano</button>
+      <h2><span>Già pagate</span><span>${paid.length}</span></h2><div class="lista">${paid.slice().reverse().map(i => instRow(d, i, false)).join("") || `<div class="vuoto-msg">Ancora nessuna</div>`}</div>`;
   }
   body = (d.photo ? `<div class="banner"><img src="${d.photo}" alt=""></div>` : `<div class="banner ic-b" style="--c:${d.color}">${icoSvg(d.icon)}</div>`) + body;
   body += `${d.notes ? `<div class="carta tenue">${esc(d.notes)}</div>` : ""}<h2><span>Gestione</span></h2><div class="azioni">
-    <button class="btn secondario" data-act="editDebt" data-arg="${d.id}">Modifica prestito (nome, importi, pagamenti, date)</button>
+    <button class="btn secondario" data-act="editDebt" data-arg="${d.id}">Modifica prestito (nome, importi, rate, date)</button>
     ${d.endless && !d.archived ? `<button class="btn vuoto" data-act="stopEndless" data-arg="${d.id}">Interrompi (non pagare più)</button>` : d.archived ? `<button class="btn vuoto" data-act="unarchive" data-arg="${d.id}">Riporta tra i prestiti attivi</button>`
       : `<button class="btn vuoto" data-act="estingui" data-arg="${d.id}">Estingui tutto adesso</button>`}
     <button class="btn pericolo" data-act="delDebt" data-arg="${d.id}">Elimina prestito</button></div>`;
@@ -741,23 +792,23 @@ function openDebtForm(edit){
     const colori = COLORI.map(c => `<button type="button" class="col${c === d.color ? " on" : ""}" data-c="${c}" style="background:${c}" aria-label="Colore"></button>`).join("");
     return sheet("Modifica prestito", `<div class="campo"><label>Nome</label><input id="fName" value="${esc(d.name)}"></div>
       <div class="campo"><label>Creditore / canale</label><input id="fCh" value="${esc(d.channel)}"></div>
-      <div class="campo"><label>Nome sul calendario</label><input id="fCal" value="${esc(d.calName || "")}" placeholder="Pagamento – ${esc(d.name)}">
+      <div class="campo"><label>Nome sul calendario</label><input id="fCal" value="${esc(d.calName || "")}" placeholder="Rata – ${esc(d.name)}">
         <span class="tenue">Il testo che compare negli eventi del Calendario. L'importo viene aggiunto da solo.</span></div>
       ${pickerHtml(d.icon, d.photo)}
       <div class="campo"><label>Colore</label><div class="colori" id="fCol">${colori}</div></div>
       ${d.type === "libero" ? `<div class="campo"><label>Totale del prestito</label><input type="number" step="0.01" id="fTot" value="${d.total}"></div>
         <span class="tenue">I singoli pagamenti si modificano toccandoli nello storico del prestito.</span>` :
-      `<label class="carta interr"><span><b>Senza fine</b><br><span class="tenue">Un pagamento ogni mese, senza data di fine</span></span><input type="checkbox" id="eTog" ${d.endless ? "checked" : ""}></label>
-      <div id="eBox" ${d.endless ? "" : "hidden"}><h2><span>Pagamento senza fine</span></h2>
+      `<label class="carta interr"><span><b>Senza fine</b><br><span class="tenue">Una rata ogni mese, senza data di fine</span></span><input type="checkbox" id="eTog" ${d.endless ? "checked" : ""}></label>
+      <div id="eBox" ${d.endless ? "" : "hidden"}><h2><span>Rata senza fine</span></h2>
       <div class="griglia2"><div class="campo"><label>Importo al mese</label><input type="number" step="0.01" id="eAmt" value="${d.amount || base}"></div>
       <div class="campo"><label>Giorno del mese</label><select id="eDay"><option value="31">Ultimo giorno</option>${Array.from({length:28},(_,k)=>`<option value="${k+1}"${eDay === k+1 ? " selected" : ""}>${k+1}</option>`).join("")}</select></div></div>
-      <span class="tenue">Cambia i pagamenti non ancora fatti. Quelli fatti restano come sono.</span></div>
-      <div id="pBox" ${d.endless ? "hidden" : ""}><h2><span>Piano dei pagamenti</span></h2>
-      <div class="griglia2"><div class="campo"><label>Importo</label><input type="number" step="0.01" id="pAmt" value="${base}"></div>
-      <div class="campo"><label>Pagamenti da fare</label><input type="number" min="0" id="pN" value="${open.length}"></div></div>
+      <span class="tenue">Cambia le rate non ancora pagate. Quelle pagate restano come sono.</span></div>
+      <div id="pBox" ${d.endless ? "hidden" : ""}><h2><span>Piano delle rate da pagare</span></h2>
+      <div class="griglia2"><div class="campo"><label>Importo rata</label><input type="number" step="0.01" id="pAmt" value="${base}"></div>
+      <div class="campo"><label>Rate da pagare</label><input type="number" min="0" id="pN" value="${open.length}"></div></div>
       <div class="griglia2"><div class="campo"><label>Prossima scadenza</label><input type="date" id="pDue" value="${nx ? nx.due : todayIso()}"></div>
-      <div class="campo"><label>Ultimo pagamento diverso</label><input type="number" step="0.01" id="pLast" value="${lastDiff}" placeholder="facoltativa"></div></div>
-      <span class="tenue" id="pPrev">I pagamenti già fatti restano come sono. Per cambiarne uno solo, toccalo nell'elenco del prestito.</span></div>`}
+      <div class="campo"><label>Ultima rata diversa</label><input type="number" step="0.01" id="pLast" value="${lastDiff}" placeholder="facoltativa"></div></div>
+      <span class="tenue" id="pPrev">Le rate già pagate restano come sono. Per cambiare una sola rata, toccala nell'elenco del prestito.</span></div>`}
       <div class="campo"><label>Note</label><textarea id="fNotes">${esc(d.notes)}</textarea></div><button class="btn grad" id="fSave">Salva</button>`, f => {
       const q = s => f.querySelector(s);
       let col = d.color; const st = {icon: d.icon, photo: d.photo}; bindPicker(f, st);
@@ -781,7 +832,7 @@ function openDebtForm(edit){
           const a = +q("#pAmt").value, n = Math.max(0, parseInt(q("#pN").value) || 0), du = q("#pDue").value, l = q("#pLast").value;
           const changed = wasEndless || n !== open.length || (nx && (a !== nx.amount || du !== nx.due)) || String(l) !== String(lastDiff) || (!nx && n > 0);
           if (changed){
-            if (n > 0 && (!(a > 0) || !du)) return avviso("Controlla importo e prossima scadenza");
+            if (n > 0 && (!(a > 0) || !du)) return avviso("Controlla importo rata e prossima scadenza");
             open.forEach(x => delete S.calendar[x.id]);
             d.installments = d.installments.filter(x => x.status === "pagata" || x.skipped);
             if (n > 0) d.installments.push(...plan(du, n, a, l));
@@ -795,19 +846,23 @@ function openDebtForm(edit){
     }, esc(d.channel));
   }
   let tipo = "piano";
-  sheet("Nuovo prestito", `<div class="segmenti" id="fType"><button aria-pressed="true" data-t="piano">Mensile</button><button aria-pressed="false" data-t="libero">Prestito libero</button><button aria-pressed="false" data-t="fissa">Senza fine</button></div>
+  sheet("Aggiungi", `<div class="segmenti dv-seg4" id="fType"><button aria-pressed="true" data-t="piano">A rate</button><button aria-pressed="false" data-t="libero">Prestito libero</button><button aria-pressed="false" data-t="fissa">Senza fine</button><button aria-pressed="false" data-t="spesa">Spesa</button></div>
     <div class="campo"><label>Nome</label><input id="fName" placeholder="Es. Televisore"></div>
     <div class="campo"><label>Creditore / canale</label><input id="fCh" placeholder="Es. PayPal, Cofidis, Findomestic"></div>
     ${pickerHtml("soldi", null)}
-    <div id="pPiano" class="azioni"><div class="griglia2"><div class="campo"><label>Importo</label><input type="number" step="0.01" id="fAmt"></div>
-    <div class="campo"><label>Numero di pagamenti</label><input type="number" min="1" id="fCount"></div></div>
+    <div id="pPiano" class="azioni"><div class="griglia2"><div class="campo"><label>Importo rata</label><input type="number" step="0.01" id="fAmt"></div>
+    <div class="campo"><label>Numero di rate</label><input type="number" min="1" id="fCount"></div></div>
     <div class="griglia2"><div class="campo"><label>Prima scadenza</label><input type="date" id="fFirst" value="${todayIso()}"></div>
-    <div class="campo"><label>Ultimo pagamento diverso</label><input type="number" step="0.01" id="fLast" placeholder="facoltativa"></div></div>
-    <div class="campo"><label>Pagamenti già fatti</label><input type="number" min="0" id="fPaid" value="0"></div>
+    <div class="campo"><label>Ultima rata diversa</label><input type="number" step="0.01" id="fLast" placeholder="facoltativa"></div></div>
+    <div class="campo"><label>Rate già pagate</label><input type="number" min="0" id="fPaid" value="0"></div>
     <span class="tenue" id="fPrev"></span></div>
     <div id="pFissa" class="azioni" hidden><div class="griglia2"><div class="campo"><label>Importo al mese</label><input type="number" step="0.01" id="xAmt"></div>
     <div class="campo"><label>Giorno del mese</label><select id="xDay"><option value="31">Ultimo giorno</option>${Array.from({length:28},(_,k)=>`<option value="${k+1}">${k+1}</option>`).join("")}</select></div></div>
-    <span class="tenue">Un pagamento ogni mese, senza data di fine. Lo puoi interrompere quando vuoi.</span></div>
+    <span class="tenue">Una rata ogni mese, senza data di fine. La puoi interrompere quando vuoi.</span></div>
+    <div id="pSpesa" class="azioni" hidden><div class="griglia2"><div class="campo"><label>Importo</label><input type="number" step="0.01" id="sAmt"></div>
+    <div class="campo"><label>Data</label><input type="date" id="sDue" value="${todayIso()}"></div></div>
+    <label class="carta interr"><span><b>Già pagata</b></span><input type="checkbox" id="sPaid"></label>
+    <span class="tenue">Una spesa da pagare una volta sola.</span></div>
     <div id="pLib" hidden><div class="griglia2"><div class="campo"><label>Totale prestito</label><input type="number" step="0.01" id="fTot"></div>
     <div class="campo"><label>Già restituito</label><input type="number" step="0.01" id="fDone" value="0"></div></div></div>
     <div class="campo"><label>Note</label><textarea id="fNotes"></textarea></div>
@@ -815,17 +870,22 @@ function openDebtForm(edit){
     const q = s => f.querySelector(s); const st = {icon: "soldi", photo: null}; bindPicker(f, st);
     q("#fType").querySelectorAll("button").forEach(b => b.onclick = () => {
       tipo = b.dataset.t; q("#fType").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-      q("#pPiano").hidden = tipo !== "piano"; q("#pLib").hidden = tipo !== "libero"; q("#pFissa").hidden = tipo !== "fissa"; });
+      q("#pPiano").hidden = tipo !== "piano"; q("#pLib").hidden = tipo !== "libero"; q("#pFissa").hidden = tipo !== "fissa"; q("#pSpesa").hidden = tipo !== "spesa"; });
     const prev = () => { const a = +q("#fAmt").value, c = parseInt(q("#fCount").value), fi = q("#fFirst").value, l = q("#fLast").value;
-      q("#fPrev").textContent = a > 0 && c > 0 && fi ? `Ultimo pagamento a ${fmtM(addMonths(fi, c - 1, parse(fi).getDate()))}` : ""; };
+      q("#fPrev").textContent = a > 0 && c > 0 && fi ? `Ultima rata a ${fmtM(addMonths(fi, c - 1, parse(fi).getDate()))}` : ""; };
     ["#fAmt","#fCount","#fFirst","#fLast"].forEach(s => q(s).oninput = prev);
     q("#fSave").onclick = () => {
       const name = q("#fName").value.trim(); if (!name) return avviso("Scrivi il nome");
       const color = COLORI[S.debts.length % COLORI.length]; let nd;
       if (tipo === "piano"){
         const a = +q("#fAmt").value, c = parseInt(q("#fCount").value), fi = q("#fFirst").value, p = Math.max(0, parseInt(q("#fPaid").value) || 0);
-        if (!(a > 0) || !(c > 0) || !fi) return avviso("Compila importo, numero di pagamenti e prima scadenza");
+        if (!(a > 0) || !(c > 0) || !fi) return avviso("Compila importo, numero di rate e prima scadenza");
         nd = debtPiano({name, color, icon: st.icon, photo: st.photo, channel: q("#fCh").value.trim(), notes: q("#fNotes").value.trim(), first: fi, count: c, amount: a, lastAmount: q("#fLast").value, paid: Math.min(p, c)});
+      } else if (tipo === "spesa"){
+        const a = r2(+q("#sAmt").value), du = q("#sDue").value; if (!(a > 0) || !du) return avviso("Scrivi importo e data");
+        const pg = q("#sPaid").checked;
+        nd = {id: uid(), type:"piano", name, color, icon: st.icon, photo: st.photo, channel: q("#fCh").value.trim(), notes: q("#fNotes").value.trim(), daily:false, archived: pg, closedOn: pg ? todayIso() : null, created: todayIso(),
+          installments: [{id: uid(), due: du, amount: a, status: pg ? "pagata" : "da pagare", paidOn: pg ? du : null}], payments: []};
       } else if (tipo === "fissa"){
         const a = r2(+q("#xAmt").value), dy = +q("#xDay").value; if (!(a > 0)) return avviso("Scrivi l'importo al mese");
         nd = {id: uid(), type:"piano", endless:true, amount:a, day:dy, name, color, icon: st.icon, photo: st.photo, channel: q("#fCh").value.trim(), notes: q("#fNotes").value.trim(), daily:false, archived:false, created: todayIso(), installments: [], payments: []};
@@ -851,8 +911,8 @@ const stamp = () => new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z
 function evTimes(due){ const [h,m] = (S.settings.alertTime || "09:00").split(":"); const ds = due.replace(/-/g,""); return {s:`${ds}T${h}${m}00`, e:`${ds}T${h}${pad(Math.min(59, +m + 15))}00`}; }
 const ALARM0 = ["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Promemoria","TRIGGER:PT0M","END:VALARM"];
 function alarms(){ const n = +S.settings.alertDays || 0;
-  return n > 0 ? ["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Pagamento in scadenza",`TRIGGER:-P${n}D`,"END:VALARM", ...ALARM0] : ALARM0; }
-const calTitle = d => d.calName || ("Pagamento – " + d.name);
+  return n > 0 ? ["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Rata in scadenza",`TRIGGER:-P${n}D`,"END:VALARM", ...ALARM0] : ALARM0; }
+const calTitle = d => d.calName || ("Rata – " + d.name);
 const link = (d, i) => `${appUrl()}#rata-${d.id}-${i.id}`;
 function vevent(d, i){
   const t = evTimes(i.due);
@@ -890,7 +950,7 @@ function fullCalendar(){
     });
   });
   S.reminders.forEach(r => lines.push(...remEvent(r)));
-  return wrap(lines, "Pagamenti");
+  return wrap(lines, "Rate");
 }
 function downloadIcs(txt, name){
   const blob = new Blob([txt], {type:"text/calendar;charset=utf-8"});
@@ -929,25 +989,25 @@ const ACT = {
   closeSheet: () => close(),
   goSet: () => go("set"),
   early: id => { const d = getDebt(id); const open = live(d).filter(i => i.status !== "pagata");
-    sheet("Paga in anticipo", `<span class="tenue">Segna come fatti i prossimi pagamenti di “${esc(d.name)}”.</span>
-      <div class="griglia2"><div class="campo"><label>Quanti pagamenti</label><input type="number" min="1" max="${open.length}" id="nE" value="1"></div>
+    sheet("Paga in anticipo", `<span class="tenue">Segna come pagate le prossime rate di “${esc(d.name)}”.</span>
+      <div class="griglia2"><div class="campo"><label>Quante rate</label><input type="number" min="1" max="${open.length}" id="nE" value="1"></div>
       <div class="campo"><label>Data del pagamento</label><input type="date" id="dE" value="${todayIso()}"></div></div>
       <div class="carta" id="prevE"></div><button class="btn verde" id="okE">Registra pagamento anticipato</button>`, f => {
         const upd = () => { const n = Math.max(1, Math.min(open.length, parseInt(f.querySelector("#nE").value) || 1)); const sel = open.slice(0, n);
-          f.querySelector("#prevE").innerHTML = `<b>${n === 1 ? "1 pagamento" : n + " pagamenti"} · ${eur(sel.reduce((a,i)=>a + +i.amount, 0))}</b><span class="tenue">${sel.map(i => fmtD(i.due)).join(" · ")}</span>`; return sel; };
+          f.querySelector("#prevE").innerHTML = `<b>${n === 1 ? "1 rata" : n + " rate"} · ${eur(sel.reduce((a,i)=>a + +i.amount, 0))}</b><span class="tenue">${sel.map(i => fmtD(i.due)).join(" · ")}</span>`; return sel; };
         f.querySelector("#nE").oninput = upd; upd();
         f.querySelector("#okE").onclick = () => { const sel = upd(); const day = f.querySelector("#dE").value || todayIso();
-          sel.forEach(i => { i.status = "pagata"; i.paidOn = day; i.early = true; }); checkClosed(d); save(); render(); openDebt(d.id); avviso(`${sel.length === 1 ? "Pagamento registrato" : sel.length + " pagamenti registrate"} ✓`); };
+          sel.forEach(i => { i.status = "pagata"; i.paidOn = day; i.early = true; }); checkClosed(d); save(); render(); openDebt(d.id); avviso(`${sel.length === 1 ? "Rata registrata" : sel.length + " rate registrate"} ✓`); };
       }, esc(d.channel)); },
   addInst: id => { const d = getDebt(id); const L = live(d); const last = L[L.length - 1];
-    sheet("Aggiungi pagamenti", `<div class="griglia2"><div class="campo"><label>Importo</label><input type="number" step="0.01" id="aAmt" value="${last ? last.amount : ""}"></div>
-      <div class="campo"><label>Quanti pagamenti</label><input type="number" min="1" id="aN" value="1"></div></div>
+    sheet("Aggiungi rate", `<div class="griglia2"><div class="campo"><label>Importo</label><input type="number" step="0.01" id="aAmt" value="${last ? last.amount : ""}"></div>
+      <div class="campo"><label>Quante rate</label><input type="number" min="1" id="aN" value="1"></div></div>
       <div class="campo"><label>Prima scadenza</label><input type="date" id="aDue" value="${last ? addMonths(last.due, 1) : todayIso()}"></div>
       <button class="btn grad" id="aOk">Aggiungi</button>`, f => f.querySelector("#aOk").onclick = () => {
         const a = +f.querySelector("#aAmt").value, n = parseInt(f.querySelector("#aN").value), fi = f.querySelector("#aDue").value;
         if (!(a > 0) || !(n > 0) || !fi) return avviso("Compila importo, numero e data");
         d.installments.push(...plan(fi, n, a)); d.installments.sort((x,y) => x.due.localeCompare(y.due));
-        if (d.archived){ d.archived = false; d.closedOn = null; } save(); render(); openDebt(d.id); avviso("Pagamenti aggiunti"); }); },
+        if (d.archived){ d.archived = false; d.closedOn = null; } save(); render(); openDebt(d.id); avviso("Rate aggiunte"); }); },
   totali: () => { const act = S.debts.filter(d => !d.archived && !d.endless).sort((a,b) => residuo(b) - residuo(a));
     const tot = r2(act.reduce((a,d)=>a + residuo(d), 0));
     sheet("Totali dei prestiti", `<div class="lista">${act.map(d => `<button class="voce" data-debt="${d.id}"><span class="punto" style="--c:${d.color}"></span><span class="corpo"><b>${esc(d.name)}</b><small>pagato ${eur(pagato(d))} di ${eur(totale(d))}</small></span><span class="imp">${eur(residuo(d))}</span></button>`).join("")}</div>
@@ -962,7 +1022,7 @@ const ACT = {
   newRem: id => { const r = S.reminders.find(x => x.id === id);
     sheet(r ? "Modifica promemoria" : "Promemoria fisso", `<div class="campo"><label>Testo sul calendario</label><input id="rT" value="${esc(r ? r.title : "")}" placeholder="Es. Ricarica Revolut 522 €"></div>
     <div class="campo"><label>Importo (facoltativo)</label><input type="number" step="0.01" id="rA" value="${r && r.amount ? r.amount : ""}" placeholder="0,00">
-      <span class="tenue">Serve per contarlo nelle uscite fino allo stipendio. Se dentro c'è già un pagamento dell'app, metti solo la parte in più (es. 522 − 71,96 = 450,04).</span></div>
+      <span class="tenue">Serve per contarlo nelle uscite fino allo stipendio. Se dentro c'è già una rata dell'app, metti solo la parte in più (es. 522 − 71,96 = 450,04).</span></div>
     <div class="campo"><label>Giorno del mese</label><select id="rD"><option value="last">Ultimo giorno del mese</option>${Array.from({length:28},(_,k)=>`<option value="${k+1}"${r && r.day === k+1 ? " selected" : ""}>${k+1}</option>`).join("")}</select></div>
     <button class="btn grad" id="rS">Salva</button>${r ? `<button class="btn pericolo" data-act="delRem" data-arg="${r.id}">Elimina promemoria</button>` : ""}`, f => f.querySelector("#rS").onclick = () => {
       const t = f.querySelector("#rT").value.trim(); if (!t) return avviso("Scrivi il testo");
@@ -982,13 +1042,13 @@ const ACT = {
   delPay: arg => { const [did, pid] = arg.split(":"); const d = getDebt(did); if (!ask("Elimino questo pagamento?")) return;
     d.payments = d.payments.filter(p => p.id !== pid); if (d.archived && residuo(d) > 0){ d.archived = false; d.closedOn = null; } save(); render(); openDebt(did); },
   estingui: id => { const d = getDebt(id); const fut = live(d).filter(i => i.status !== "pagata");
-    sheet("Estingui tutto", `<span class="tenue">Segno “${esc(d.name)}” come estinto oggi${d.type === "piano" ? `: i ${fut.length} pagamenti rimasti diventano fatti` : ""}.</span>
-      ${!autoCal() && fut.some(i => S.calendar[i.id]) ? `<div class="carta"><b>Da togliere dal Calendario</b><span class="tenue">Cerca “Pagamento – ${esc(d.name)}” e cancella: ${fut.filter(i => S.calendar[i.id]).map(i => fmtD(i.due)).join(" · ")}</span></div>` : ""}
+    sheet("Estingui tutto", `<span class="tenue">Segno “${esc(d.name)}” come estinto oggi${d.type === "piano" ? `: le ${fut.length} rate rimaste diventano pagate` : ""}.</span>
+      ${!autoCal() && fut.some(i => S.calendar[i.id]) ? `<div class="carta"><b>Da togliere dal Calendario</b><span class="tenue">Cerca “Rata – ${esc(d.name)}” e cancella: ${fut.filter(i => S.calendar[i.id]).map(i => fmtD(i.due)).join(" · ")}</span></div>` : ""}
       <button class="btn verde" id="eOk">Estingui</button>`, f => f.querySelector("#eOk").onclick = () => {
         if (d.type === "piano") fut.forEach(i => { i.status = "pagata"; i.paidOn = todayIso(); i.early = true; });
         else { const r = residuo(d); if (r > 0) d.payments.push({id: uid(), date: todayIso(), amount: r, note: "Saldo"}); }
         d.archived = true; d.closedOn = todayIso(); save(); close(); render(); avviso("Prestito estinto 🎉"); }); },
-  stopEndless: id => { const d = getDebt(id); if (!ask(`Interrompo “${d.name}”? I pagamenti futuri non fatti vengono tolti.`)) return;
+  stopEndless: id => { const d = getDebt(id); if (!ask(`Interrompo “${d.name}”? Le rate future non pagate vengono tolte.`)) return;
     d.installments.filter(i => i.status !== "pagata").forEach(i => delete S.calendar[i.id]);
     d.installments = d.installments.filter(i => i.status === "pagata"); d.archived = true; d.closedOn = todayIso(); save(); close(); render(); avviso("Interrotta"); },
   unarchive: id => { const d = getDebt(id); d.archived = false; d.closedOn = null; extend(d); save(); close(); render(); },
