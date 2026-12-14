@@ -225,7 +225,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "40";
+const VERSIONE = "41";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -841,7 +841,7 @@ function openDebtForm(edit){
     const colori = COLORI.map(c => `<button type="button" class="col${c === d.color ? " on" : ""}" data-c="${c}" style="background:${c}" aria-label="Colore"></button>`).join("");
     return sheet("Modifica prestito", `<div class="campo"><label>Nome</label><input id="fName" value="${esc(d.name)}"></div>
       <div class="campo"><label>Creditore / canale</label><input id="fCh" value="${esc(d.channel)}"></div>
-      <div class="campo"><label>Nome sul calendario</label><input id="fCal" value="${esc(d.calName || "")}" placeholder="Rata – ${esc(d.name)}">
+      <div class="campo"><label>Nome sul calendario</label><input id="fCal" value="${esc(d.calName || "")}" placeholder="${esc(d.name)}">
         <span class="tenue">Il testo che compare negli eventi del Calendario. L'importo viene aggiunto da solo.</span></div>
       ${pickerHtml(d.icon, d.photo)}
       <div class="campo"><label>Colore</label><div class="colori" id="fCol">${colori}</div></div>
@@ -960,8 +960,8 @@ const stamp = () => new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z
 function evTimes(due){ const [h,m] = (S.settings.alertTime || "09:00").split(":"); const ds = due.replace(/-/g,""); return {s:`${ds}T${h}${m}00`, e:`${ds}T${h}${pad(Math.min(59, +m + 15))}00`}; }
 const ALARM0 = ["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Promemoria","TRIGGER:PT0M","END:VALARM"];
 function alarms(){ const n = +S.settings.alertDays || 0;
-  return n > 0 ? ["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Rata in scadenza",`TRIGGER:-P${n}D`,"END:VALARM", ...ALARM0] : ALARM0; }
-const calTitle = d => d.calName || ("Rata – " + d.name);
+  return n > 0 ? ["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Pagamento in scadenza",`TRIGGER:-P${n}D`,"END:VALARM", ...ALARM0] : ALARM0; }
+const calTitle = d => (d.calName || d.name).replace(/^\s*rata\s*[–-]\s*/i, "");
 const link = (d, i) => `${appUrl()}#rata-${d.id}-${i.id}`;
 function vevent(d, i){
   const t = evTimes(i.due);
@@ -975,7 +975,7 @@ function dailyEvents(d, i, nextDue){
   for (let day = from, k = 0; day <= until && k < 40; day = addDays(day, 1), k++){
     if (day === i.due) continue; const t = evTimes(day);
     out.push("BEGIN:VEVENT", `UID:${i.id}-${day}@gestione-rate`, `DTSTAMP:${stamp()}`, `DTSTART:${t.s}`, `DTEND:${t.e}`,
-      `SUMMARY:${icsEsc("Da pagare – " + (d.calName || d.name) + " " + eur(i.amount))}`,
+      `SUMMARY:${icsEsc("Da pagare – " + calTitle(d) + " " + eur(i.amount))}`,
       `DESCRIPTION:${icsEsc(`Scaduta il ${fmtD(i.due)}. Quando hai pagato, segnala qui: ${link(d, i)}`)}`, `URL:${link(d, i)}`, ...ALARM0, "END:VEVENT");
   }
   return out;
@@ -999,7 +999,7 @@ function fullCalendar(){
     });
   });
   S.reminders.forEach(r => lines.push(...remEvent(r)));
-  return wrap(lines, "Rate");
+  return wrap(lines, "Gestione Spese");
 }
 function downloadIcs(txt, name){
   const blob = new Blob([txt], {type:"text/calendar;charset=utf-8"});
@@ -1094,7 +1094,7 @@ const ACT = {
     d.payments = d.payments.filter(p => p.id !== pid); if (d.archived && residuo(d) > 0){ d.archived = false; d.closedOn = null; } save(); render(); openDebt(did); },
   estingui: id => { const d = getDebt(id); const fut = live(d).filter(i => i.status !== "pagata");
     sheet("Estingui tutto", `<span class="tenue">Segno “${esc(d.name)}” come estinto oggi${d.type === "piano" ? `: le ${fut.length} rate rimaste diventano pagate` : ""}.</span>
-      ${!autoCal() && fut.some(i => S.calendar[i.id]) ? `<div class="carta"><b>Da togliere dal Calendario</b><span class="tenue">Cerca “Rata – ${esc(d.name)}” e cancella: ${fut.filter(i => S.calendar[i.id]).map(i => fmtD(i.due)).join(" · ")}</span></div>` : ""}
+      ${!autoCal() && fut.some(i => S.calendar[i.id]) ? `<div class="carta"><b>Da togliere dal Calendario</b><span class="tenue">Cerca “${esc(calTitle(d))}” e cancella: ${fut.filter(i => S.calendar[i.id]).map(i => fmtD(i.due)).join(" · ")}</span></div>` : ""}
       <button class="btn verde" id="eOk">Estingui</button>`, f => f.querySelector("#eOk").onclick = () => {
         if (d.type === "piano") fut.forEach(i => { i.status = "pagata"; i.paidOn = todayIso(); i.early = true; });
         else { const r = residuo(d); if (r > 0) d.payments.push({id: uid(), date: todayIso(), amount: r, note: "Saldo"}); }
