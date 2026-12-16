@@ -387,17 +387,17 @@ function formGruppo(g){
     <div class="affianca"><input id="gNuova" class="dv-input" placeholder="Nome di una persona" maxlength="40"><button type="button" class="btn secondario piccolo" id="gAdd" style="flex:0 0 auto">Aggiungi</button></div>
     </div>
     ${g && !FAM ? `<span class="tenue">Chi ha spese o rimborsi collegati non si può togliere (🔒): puoi solo cambiargli il nome.</span>` : ""}
-    ${FAMIL && !FAM && g ? `<span class="tenue">Puoi aggiungere altri familiari: li vedrete tutti e due.</span>` : ""}
+    
     <button class="btn grad" id="gSalva">${nuovo ? "Crea il gruppo" : "Salva"}</button>
     ${g ? `<h2><span>Esporta</span></h2><div class="affianca"><button class="btn secondario" id="gPdf">PDF</button><button class="btn vuoto" id="gCsv">CSV / Excel</button></div>` : ""}
     ${FAMIL && g && g.id === GID ? `<h2><span>Spese fisse ogni mese</span></h2><div class="lista">${fisse().map(x => `<button type="button" class="voce" data-fx="${x.id}"><span class="corpo"><b>${esc(x.desc)}</b>
-      <small>${x.tipo === "rata" ? "dalla rata, quando la segni pagata" : `${fc(Math.round(x.amount * 100))} · il ${+x.day === 31 ? "fine mese" : x.day}`} · paga ${esc(nome(g, x.payer))}${x.off ? " · spenta" : ""}</small></span></button>`).join("") || `<div class="vuoto-msg">Nessuna</div>`}</div>
+      <small>${x.tipo === "rata" ? "quando segni pagata la rata" : `${fc(Math.round(x.amount * 100))} · il ${+x.day === 31 ? "fine mese" : x.day}`} · paga ${esc(nome(g, x.payer))}${x.off ? " · spenta" : ""}</small></span></button>`).join("") || `<div class="vuoto-msg">Nessuna</div>`}</div>
       <button type="button" class="btn vuoto" id="gFx">+ Spesa fissa</button>` : ""}
     ${FAMIL && g ? `<h2><span>Altro</span></h2>${g ? `<button class="btn secondario" id="gNew">+ Nuovo gruppo (es. Regali, Vacanze)</button>` : ""}<div class="affianca"><button class="btn vuoto" id="gCat">Categorie</button>${FAM ? "" : `<button class="btn vuoto" id="gCond">Condivisione</button>`}</div>` : ""}
     ${g && !(FAMIL && g.id === GID) ? `<h2><span>Gruppo</span></h2>${A.sposta && !FAMIL ? `<button class="btn secondario" id="gSposta">Sposta in Spese familiari</button>` : ""}<button class="btn vuoto" id="gArch">${g.archived ? "Riporta tra i gruppi attivi" : "Archivia il gruppo"}</button>
       <button class="btn pericolo" id="gDel">Elimina il gruppo</button>` : ""}`;
   const leggiNomi = f => f.querySelectorAll("[data-n]").forEach(i => pers[+i.dataset.n].name = i.value);
-  const disegna = () => { A.sheet(nuovo ? "Nuovo gruppo" : "Modifica gruppo", html(), f => {
+  const disegna = () => { A.sheet(nuovo ? "Nuovo gruppo" : (FAMIL ? "Impostazioni" : "Modifica gruppo"), html(), f => {
     f.querySelectorAll(".dv-io").forEach(b => b.onclick = () => { leggiNomi(f); pers.forEach((p, k) => p.me = k === +b.dataset.k); salvaTemp(f); disegna(); });
     f.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { leggiNomi(f); const k = +b.dataset.x; const era = pers[k].me; pers.splice(k, 1); if (era && pers[0]) pers[0].me = true; salvaTemp(f); disegna(); });
     const add = () => { leggiNomi(f); const v = f.querySelector("#gNuova").value.trim(); if (!v) return;
@@ -627,9 +627,24 @@ function pagatoNel(g, filtro){ // quanto ha pagato ognuno (solo spese, niente ri
 function righePagato(g, x){
   const L = g.people.map(p => ({p, c: x.pag[p.id] || 0})).sort((a, b) => b.c - a.c);
   const max = L[0], sec = L[1];
-  const verdetto = !x.tot ? "Nessuna spesa" : !sec || max.c === sec.c ? "Avete pagato uguale" : `Ha pagato di più <b>${esc(max.p.name)}</b>: ${fc(max.c - sec.c)} in più${L.length > 2 ? " del secondo" : ""}`;
+  const verdetto = !x.tot ? "Nessuna spesa" : !sec || max.c === sec.c ? "Avete pagato uguale" : `<b>${esc(max.p.name)}</b> ha pagato ${fc(max.c - sec.c)} più di ${esc(sec.p.name)}`;
   return `<div class="dv-carico-mesi">${L.map(r => `<span>${esc(r.p.name)} ha pagato</span><span>${fc(r.c)}</span>`).join("")}</div>
     <div class="dv-verdetto">${verdetto}</div>`;
+}
+function pareggio(g, filtro){ // chi deve dare quanto a chi, per essere pari (spese divise + rimborsi del periodo)
+  const b = Object.fromEntries(g.people.map(p => [p.id, 0]));
+  g.items.filter(filtro).forEach(e => { const r = calcola(g, e);
+    for (const [k, c] of Object.entries(r.pag)) b[k] = (b[k] || 0) + c;
+    for (const [k, c] of Object.entries(r.quote)) b[k] = (b[k] || 0) - c; });
+  const L = g.people.map(p => ({p, v: b[p.id] || 0})).sort((x, y) => x.v - y.v);
+  if (L.length < 2 || Math.abs(L[0].v) < 1) return "Siete pari 👍";
+  if (L.length === 2) return `Per essere pari, <b>${esc(L[0].p.name)}</b> dà <b>${fc(-L[0].v)}</b> ${/^[aeiouAEIOU]/.test(L[1].p.name) ? "ad" : "a"} ${esc(L[1].p.name)}`;
+  return L.filter(r => r.v <= -1).map(r => `${esc(r.p.name)} deve ${fc(-r.v)}`).join(" · ");
+}
+function elencoChi(g, filtro){ // per ognuno: le spese che ha pagato lui
+  const S = spese(g).filter(filtro).sort((a, b) => b.date.localeCompare(a.date));
+  return g.people.map(p => { const mie = S.map(e => ({e, c: calcola(g, e).pag[p.id] || 0})).filter(x => x.c > 0), tot = mie.reduce((t, x) => t + x.c, 0);
+    return `<h2><span>Ha pagato ${esc(p.name)}</span><span>${fc(tot)}</span></h2>${mie.length ? `<div class="lista">${mie.map(x => `<div class="voce"><span class="corpo"><b>${esc(x.e.desc)}</b><small>${fmtD(x.e.date).replace(/ \d{4}$/, "")}</small></span><span class="imp">${fc(x.c)}</span></div>`).join("")}</div>` : `<span class="tenue">Niente in questo periodo.</span>`}`; }).join("");
 }
 /* ---------- Spese familiari: una schermata sola, semplice ---------- */
 function vFamiglia(g){ // stile pulito: un riquadro grande col mese, i pulsanti a portata di dito, l'elenco
@@ -639,42 +654,47 @@ function vFamiglia(g){ // stile pulito: un riquadro grande col mese, i pulsanti 
   const cand = g.people.filter(p => !(FAM && p.id === (g.owner || OWNER)));
   const x = pagatoNel(g, e => !main || meseDi(e.date) === k);
   const P = g.people.map((p, i) => ({p, i, c: x.pag[p.id] || 0})), ord = [...P].sort((a, b) => b.c - a.c);
-  const frase = !x.tot ? "Ancora nessuna spesa" : ord.length < 2 || ord[0].c === ord[1].c ? "Avete pagato uguale 👍" : `${esc(ord[0].p.name)} ha pagato ${fc(ord[0].c - ord[1].c)} in più`;
+  const frase = !x.tot ? "Ancora nessuna spesa" : ord.length < 2 || ord[0].c === ord[1].c ? "Avete pagato uguale 👍" : `Ha pagato di più ${esc(ord[0].p.name)}`;
   const ic = (d, t) => `<svg class="ico" viewBox="0 0 24 24">${d}</svg><span>${t}</span>`;
   return `<div class="fm-top"><h1 class="dv-fam-tit">Spese familiari</h1>${D.meta.sync ? `<button class="fm-sync${D.meta.sync.err ? " ko" : ""}" data-d="sincronizza" aria-label="Aggiorna">${D.meta.sync.err ? "⚠︎" : "☁︎"}</button>` : ""}</div>
     ${D.meta.sync && D.meta.sync.err ? `<div class="dv-sync ko"><span>⚠︎ ${esc(D.meta.sync.err)}</span></div>` : ""}
-    ${!FAM && !D.meta.sync ? `<button class="fm-banner" data-d="condividi"><b>Condividi con Alessia</b><span>Tocca per collegare</span></button>` : ""}
+    ${!FAM && !D.meta.sync ? `<button class="fm-banner" data-d="condividi"><b>Collega il telefono di Alessia</b><span>Così vedete le stesse spese</span></button>` : ""}
     <div class="fm-seg">${gruppi.map(y => `<button type="button" class="${y.id === g.id ? "on" : ""}" data-d="apriF" data-a="${y.id}">${y.id === GID ? "Mensili" : esc(y.name)}</button>`).join("")}<button type="button" class="fm-piu" data-d="nuovoGruppo" aria-label="Nuovo gruppo">＋ Gruppo</button></div>
     ${g.people.length && !io(g) ? `<div class="carta avviso-carta"><b>Chi sei tu?</b><div class="dv-chips">${cand.map(p => `<button type="button" class="chip-g" data-d="sonoIo" data-a="${p.id}">${esc(p.name)}</button>`).join("")}</div></div>` : ""}
     <div class="fm-hero">
       ${main ? `<div class="fm-mese"><button data-d="mese" data-a="-1" aria-label="Mese prima">‹</button><span>${nomeMese(k)}</span><button data-d="mese" data-a="1" aria-label="Mese dopo"${k >= meseOra() ? " disabled" : ""}>›</button></div>` : `<div class="fm-mese"><span>${esc(g.name)}</span><button data-d="impGruppo" aria-label="Rinomina">✎</button></div>`}
+      <div class="fm-etich">${main ? "Speso in famiglia" : "Speso in tutto"}</div>
       <div class="fm-cifra">${fc(x.tot)}</div>
-      <div class="fm-chi">${P.map(r => `<div><i style="--c:${COL_G[r.i % COL_G.length]}">${esc(r.p.name.charAt(0).toUpperCase())}</i><span>${esc(r.p.name)}</span><b>${fc(r.c)}</b></div>`).join("")}</div>
+      <div class="fm-chi">${P.map(r => `<div><i style="--c:${COL_G[r.i % COL_G.length]}">${esc(r.p.name.charAt(0).toUpperCase())}</i><span>${esc(r.p.name)} ha pagato</span><b>${fc(r.c)}</b></div>`).join("")}</div>
       <div class="fm-frase">${frase}</div>
     </div>
     <div class="fm-azioni">
-      <button data-d="nuovaSpesa" class="prima">${ic('<path d="M12 5v14M5 12h14"/>', "Spesa")}</button>
+      <button data-d="nuovaSpesa" class="prima">${ic('<path d="M12 5v14M5 12h14"/>', "Aggiungi")}</button>
       <button data-d="riepilogo">${ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', "Riepilogo")}</button>
-      <button data-d="nuovoRimb">${ic('<path d="M7 7h13l-4-4M17 17H4l4 4"/>', "Rimborso")}</button>
-      <button data-d="impGruppo">${ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', "Opzioni")}</button>
+      <button data-d="nuovoRimb">${ic('<path d="M7 7h13l-4-4M17 17H4l4 4"/>', "Pareggia")}</button>
+      <button data-d="impGruppo">${ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', "Impostazioni")}</button>
     </div>
-    ${L.length ? `<div class="fm-lista">${L.map(e => { const r = calcola(g, e), c = e.type === "rimborso" ? {c: "#ffd166", i: ICO_RIMB} : cat(e.cat);
+    ${L.length ? `<h2><span>${main ? "Spese di " + nomeMese(k).replace(/ \d{4}$/, "").toLowerCase() : "Spese"}</span><span>${L.length}</span></h2><div class="fm-lista">${L.map(e => { const r = calcola(g, e), c = e.type === "rimborso" ? {c: "#ffd166", i: ICO_RIMB} : cat(e.cat);
         const chi = e.type === "rimborso" ? `${esc(nome(g, e.from))} → ${esc(nome(g, e.to))}` : Object.keys(r.pag).map(id => esc(nome(g, id))).join(", ");
         return `<button class="fm-voce${e.type === "rimborso" ? " rimb" : ""}" data-d="apriVoce" data-a="${e.id}"><span class="fm-ic" style="--c:${c.c}">${svg(c.i)}</span>
-          <span class="fm-testo"><b>${esc(e.type === "rimborso" ? "Rimborso" : e.desc)}</b><small>${chi} · ${fmtD(e.date).replace(/ \d{4}$/, "")}</small></span><span class="fm-imp">${fc(r.tot)}</span></button>`; }).join("")}</div>`
-      : `<div class="fm-vuoto"><b>Tutto pulito ✨</b><span>${main ? "Nessuna spesa in questo mese." : "Nessuna spesa."} Tocca “Spesa” per aggiungerne una.</span></div>`}
+          <span class="fm-testo"><b>${esc(e.type === "rimborso" ? "Soldi restituiti" : e.desc)}</b><small>${chi} · ${fmtD(e.date).replace(/ \d{4}$/, "")}</small></span><span class="fm-imp">${fc(r.tot)}</span></button>`; }).join("")}</div>`
+      : `<div class="fm-vuoto"><b>Tutto pulito ✨</b><span>${main ? "Nessuna spesa in questo mese." : "Nessuna spesa."} Tocca “Aggiungi” per inserirne una.</span></div>`}
     <div style="height:24px" aria-hidden="true"></div>`;
 }
 function formRiepilogo(){
   const g = getG(ui.g) || getG(GID), main = g.id === GID, tutto = pagatoNel(g, () => true);
-  A.sheet(main ? "Riepilogo" : esc(g.name), `${main ? cartaMese(g) + cartaTotale(g) : `<div class="carta dv-totale"><div class="dv-tot-riga" style="border:0;padding:0"><span>Totale</span><b>${fc(tutto.tot)}</b></div>${righePagato(g, tutto)}</div>`}
-    <div class="affianca"><button class="btn vuoto piccolo" data-d="nuovoRimb">Registra un rimborso</button><button class="btn vuoto piccolo" data-d="pdf">Esporta PDF</button></div>
+  const k = ui.mese || meseOra(), filtro = main ? (e => meseDi(e.date) === k) : (() => true);
+  A.sheet(main ? "Riepilogo" : esc(g.name), `${main ? cartaMese(g) : `<div class="carta dv-totale"><div class="dv-tot-riga" style="border:0;padding:0"><span>Speso in tutto</span><b>${fc(tutto.tot)}</b></div>${righePagato(g, tutto)}</div>`}
+    <div class="carta" style="padding:14px 16px;font-size:15px;line-height:1.4"><span>${pareggio(g, filtro)}</span></div>
+    ${elencoChi(g, filtro)}
+    ${main ? cartaTotale(g) : ""}
+    <div class="affianca"><button class="btn vuoto piccolo" data-d="nuovoRimb">Pareggia i conti</button><button class="btn vuoto piccolo" data-d="pdf">Esporta PDF</button></div>
     ${statoSync()}`, f => lega(f));
 }
 function cartaMese(g){
   const k = ui.mese || meseOra(), x = pagatoNel(g, e => meseDi(e.date) === k);
   return `<div class="carta dv-totale"><div class="dv-mese-nav"><button class="dv-link" data-d="mese" data-a="-1" aria-label="Mese prima">‹</button><span>${nomeMese(k)}</span><button class="dv-link" data-d="mese" data-a="1" aria-label="Mese dopo"${k >= meseOra() ? " disabled" : ""}>›</button></div>
-    <div class="dv-tot-riga"><span>Spese del mese</span><b>${fc(x.tot)}</b></div>${righePagato(g, x)}</div>`;
+    <div class="dv-tot-riga"><span>Speso in famiglia</span><b>${fc(x.tot)}</b></div>${righePagato(g, x)}</div>`;
 }
 function totaliDalReset(g){
   const R = D.meta.azzerato ? D.meta.azzerato.ts : 0, dopo = e => !R || (e.ts ? e.ts > R : parse(e.date).getTime() + 864e5 > R);
@@ -685,7 +705,7 @@ function cartaTotale(g){
   const mesi = [...new Set(spese(g).filter(dopo).map(e => meseDi(e.date)))].sort().reverse();
   const righe = mesi.map(k => { const x = pagatoNel(g, e => dopo(e) && meseDi(e.date) === k);
     return `<button type="button" class="dv-mese-riga" data-d="vaiMese" data-a="${k}"><span><b>${nomeMese(k)}</b><small>${g.people.map(p => `${esc(p.name)} ${fc(x.pag[p.id] || 0)}`).join(" · ")}</small></span><b>${fc(x.tot)}</b></button>`; }).join("");
-  return `<div class="carta dv-totale"><div class="dv-carico-t"><span>Totale ${R ? "dal " + new Date(R).toLocaleDateString("it-IT", {day: "numeric", month: "long"}) : "da sempre"}</span>${FAM ? "" : `<button class="dv-link" data-d="azzera">Azzera</button>`}</div>
+  return `<div class="carta dv-totale"><div class="dv-carico-t"><span>Tutti i mesi${R ? " (dal " + new Date(R).toLocaleDateString("it-IT", {day: "numeric", month: "long"}) + ")" : ""}</span>${FAM ? "" : `<button class="dv-link" data-d="azzera">Azzera</button>`}</div>
     ${righe ? `<div class="dv-mesi">${righe}</div>` : `<span class="tenue">Nessuna spesa.</span>`}
     <div class="dv-tot-riga"><span>Totale</span><b>${fc(t.tot)}</b></div>${righePagato(g, t)}</div>`;
 }
@@ -849,7 +869,7 @@ function formSpesa(g, e){
     <div id="pUno" ${multi ? "hidden" : ""}><select id="sPag" class="dv-input">${g.people.map(p => `<option value="${p.id}"${p.id === singolo ? " selected" : ""}>${tu(p)}</option>`).join("")}</select></div>
     <div id="pPiu" ${multi ? "" : "hidden"}><div class="lista">${g.people.map(p => `<div class="voce dv-riga"><span class="corpo"><b class="taglia">${esc(p.name)}</b></span>
       <input class="dv-num" data-pp="${p.id}" inputmode="decimal" placeholder="0,00" value="${numTxt(pagMap[p.id])}"></div>`).join("")}</div><div class="dv-stato" id="pStato"></div></div>
-    <h2><span>Per chi</span><span><button type="button" class="dv-link" id="sTutti">Tutti</button> · <button type="button" class="dv-link" id="sNessuno">Nessuno</button></span></h2>
+    <h2><span>${FAMIL ? "Divisa tra" : "Per chi"}</span><span><button type="button" class="dv-link" id="sTutti">Tutti</button> · <button type="button" class="dv-link" id="sNessuno">Nessuno</button></span></h2>
     <div class="segmenti dv-seg4">${modi.map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${st.split.mode === k}">${t}</button>`).join("")}</div>
     <div class="lista">${g.people.map(p => `<label class="voce dv-riga"><input type="checkbox" class="dv-chk" data-ck="${p.id}" ${p.id in sel ? "checked" : ""}>
       <span class="corpo"><b class="taglia">${esc(p.name)}</b><small data-qt="${p.id}"></small></span>
@@ -958,10 +978,11 @@ function semplificaFormSpesa(f, g, nuova){ // famiglia: importo grande, chi ha p
   const cat = campo(q("#sCat")); pag.after(cat);
   const data = campo(q("#sData")); cat.after(data);
   const det = document.createElement("details"); det.className = "fm-altro";
-  det.innerHTML = `<summary>Altre opzioni <small>divisione, più pagatori, valuta${q("#sGrp") ? ", gruppo" : ""}</small></summary><div class="fm-altro-in"></div>`;
+  det.innerHTML = `<summary>Dividi in modo diverso <small>di base è metà per uno</small></summary><div class="fm-altro-in"></div>`;
   const dentro = det.querySelector(".fm-altro-in");
   const salva = q("#sSalva"); salva.before(det);
   [val, q("#sCambioBox")].forEach(x => x && dentro.append(x));
+  if (val && q("#sVal").value === g.currency) val.hidden = true; // in famiglia si usa l'euro: la valuta resta nascosta
   if (grid && !grid.children.length) grid.remove();
   // tutto ciò che sta tra "Chi ha pagato" (vecchio) e il pulsante Salva va dentro
   let n = [...fm.children].find(x => x.tagName === "H2"); const fine = det;
@@ -974,7 +995,7 @@ function formRimborso(g, e){
   const nuovo = !e, me = io(g) || g.people[0];
   const st = e || {from: me.id, to: (g.people.find(p => p.id !== me.id) || me).id, amount: "", date: oggi(), note: ""};
   const opz = s => g.people.map(p => `<option value="${p.id}"${p.id === s ? " selected" : ""}>${tu(p)}</option>`).join("");
-  A.sheet(nuovo ? "Nuovo rimborso" : "Modifica rimborso", `<span class="tenue">Soldi dati da una persona a un'altra per pareggiare i conti.</span>
+  A.sheet(nuovo ? (FAMIL ? "Pareggia i conti" : "Nuovo rimborso") : "Modifica rimborso", `<span class="tenue">${FAMIL ? "Quando uno dà dei soldi all'altro per essere pari." : "Soldi dati da una persona a un'altra per pareggiare i conti."}</span>
     <div class="griglia2"><div class="campo"><label>Chi ha dato</label><select id="rDa">${opz(st.from)}</select></div><div class="campo"><label>A chi</label><select id="rA">${opz(st.to)}</select></div></div>
     <div class="griglia2"><div class="campo"><label>Importo (${g.currency})</label><input id="rImp" inputmode="decimal" placeholder="0,00" value="${numTxt(st.amount)}"></div>
       <div class="campo"><label>Data</label><input type="date" id="rData" value="${st.date}"></div></div>

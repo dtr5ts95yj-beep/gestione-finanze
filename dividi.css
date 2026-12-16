@@ -97,7 +97,8 @@ textarea.dv-input{font-family:ui-monospace,Menlo,monospace;font-size:14px;resize
 .fm-mese button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:1}
 .fm-mese button:disabled{opacity:.25}
 .fm-mese span{flex:1;text-align:center}
-.fm-cifra{font-size:clamp(40px,13vw,56px);font-weight:900;letter-spacing:-.03em;text-align:center;margin:10px 0 14px;line-height:1}
+.fm-etich{text-align:center;font-size:14px;font-weight:600;color:var(--tenue);margin-top:10px}
+.fm-cifra{font-size:clamp(40px,13vw,56px);font-weight:900;letter-spacing:-.03em;text-align:center;margin:4px 0 14px;line-height:1}
 .fm-chi{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
 .fm-chi>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:18px;background:rgba(255,255,255,.12)}
 .fm-chi i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#2a1155;background:var(--c)}
