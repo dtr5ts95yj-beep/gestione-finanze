@@ -59,6 +59,9 @@ const cat = k => { const x = D && D.meta.cats.find(c => c.id === k); return x ? 
 const svg = (p, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24">${p}</svg>`;
 const ICO_RIMB = '<path d="M7 7h13l-4-4M17 17H4l4 4"/>';
 const COL_G = ["#ff6fb5","#b44dff","#7cc4ff","#6ee7b7","#ffb36b","#ffd166","#7c5cff","#ff8a8a","#5eead4","#c9b6ff"];
+const COL_P = ["#4da3ff","#ff6fb5","#ffd166","#6ee7b7","#ffb36b","#c9b6ff"]; // famiglia: un colore per persona (Andrea blu, Alessia rosa)
+const colP = (g, id) => { const k = g.people.findIndex(p => p.id === id); return COL_P[(k < 0 ? 0 : k) % COL_P.length]; };
+const pallino = c => `<i class="fm-dot" style="--c:${c}"></i>`;
 const inizialeColore = (s, k) => `<span class="dv-av" style="--c:${COL_G[k % COL_G.length]}">${esc((s || "?").trim().charAt(0).toUpperCase())}</span>`;
 
 /* ---------- archivio (IndexedDB) ---------- */
@@ -628,7 +631,7 @@ function righePagato(g, x){
   const L = g.people.map(p => ({p, c: x.pag[p.id] || 0})).sort((a, b) => b.c - a.c);
   const max = L[0], sec = L[1];
   const verdetto = !x.tot ? "Nessuna spesa" : !sec || max.c === sec.c ? "Avete pagato uguale" : `<b>${esc(max.p.name)}</b> ha pagato ${fc(max.c - sec.c)} più di ${esc(sec.p.name)}`;
-  return `<div class="dv-carico-mesi">${L.map(r => `<span>${esc(r.p.name)} ha pagato</span><span>${fc(r.c)}</span>`).join("")}</div>
+  return `<div class="dv-carico-mesi">${L.map(r => `<span>${FAMIL ? pallino(colP(g, r.p.id)) : ""}${esc(r.p.name)} ha pagato</span><span>${fc(r.c)}</span>`).join("")}</div>
     <div class="dv-verdetto">${verdetto}</div>`;
 }
 function pareggio(g, filtro){ // chi deve dare quanto a chi, per essere pari (spese divise + rimborsi del periodo)
@@ -638,13 +641,13 @@ function pareggio(g, filtro){ // chi deve dare quanto a chi, per essere pari (sp
     for (const [k, c] of Object.entries(r.quote)) b[k] = (b[k] || 0) - c; });
   const L = g.people.map(p => ({p, v: b[p.id] || 0})).sort((x, y) => x.v - y.v);
   if (L.length < 2 || Math.abs(L[0].v) < 1) return "Siete pari 👍";
-  if (L.length === 2) return `Per essere pari, <b>${esc(L[0].p.name)}</b> dà <b>${fc(-L[0].v)}</b> ${/^[aeiouAEIOU]/.test(L[1].p.name) ? "ad" : "a"} ${esc(L[1].p.name)}`;
+  if (L.length === 2) return `Per essere pari, ${pallino(colP(g, L[0].p.id))}<b>${esc(L[0].p.name)}</b> dà <b>${fc(-L[0].v)}</b> ${/^[aeiouAEIOU]/.test(L[1].p.name) ? "ad" : "a"} ${pallino(colP(g, L[1].p.id))}${esc(L[1].p.name)}`;
   return L.filter(r => r.v <= -1).map(r => `${esc(r.p.name)} deve ${fc(-r.v)}`).join(" · ");
 }
 function elencoChi(g, filtro){ // per ognuno: le spese che ha pagato lui
   const S = spese(g).filter(filtro).sort((a, b) => b.date.localeCompare(a.date));
   return g.people.map(p => { const mie = S.map(e => ({e, c: calcola(g, e).pag[p.id] || 0})).filter(x => x.c > 0), tot = mie.reduce((t, x) => t + x.c, 0);
-    return `<h2><span>Ha pagato ${esc(p.name)}</span><span>${fc(tot)}</span></h2>${mie.length ? `<div class="lista">${mie.map(x => `<div class="voce"><span class="corpo"><b>${esc(x.e.desc)}</b><small>${fmtD(x.e.date).replace(/ \d{4}$/, "")}</small></span><span class="imp">${fc(x.c)}</span></div>`).join("")}</div>` : `<span class="tenue">Niente in questo periodo.</span>`}`; }).join("");
+    return `<h2><span>${pallino(colP(g, p.id))}Ha pagato ${esc(p.name)}</span><span>${fc(tot)}</span></h2>${mie.length ? `<div class="lista">${mie.map(x => `<div class="voce fm-col" style="--p:${colP(g, p.id)}"><span class="corpo"><b>${esc(x.e.desc)}</b><small>${fmtD(x.e.date).replace(/ \d{4}$/, "")}</small></span><span class="imp">${fc(x.c)}</span></div>`).join("")}</div>` : `<span class="tenue">Niente in questo periodo.</span>`}`; }).join("");
 }
 /* ---------- Spese familiari: una schermata sola, semplice ---------- */
 function vFamiglia(g){ // stile pulito: un riquadro grande col mese, i pulsanti a portata di dito, l'elenco
@@ -654,7 +657,7 @@ function vFamiglia(g){ // stile pulito: un riquadro grande col mese, i pulsanti 
   const cand = g.people.filter(p => !(FAM && p.id === (g.owner || OWNER)));
   const x = pagatoNel(g, e => !main || meseDi(e.date) === k);
   const P = g.people.map((p, i) => ({p, i, c: x.pag[p.id] || 0})), ord = [...P].sort((a, b) => b.c - a.c);
-  const frase = !x.tot ? "Ancora nessuna spesa" : ord.length < 2 || ord[0].c === ord[1].c ? "Avete pagato uguale 👍" : `Ha pagato di più ${esc(ord[0].p.name)}`;
+  const frase = !x.tot ? "Ancora nessuna spesa" : ord.length < 2 || ord[0].c === ord[1].c ? "Avete pagato uguale 👍" : `Ha pagato di più <span style="color:${colP(g, ord[0].p.id)}">${esc(ord[0].p.name)}</span>`;
   const ic = (d, t) => `<svg class="ico" viewBox="0 0 24 24">${d}</svg><span>${t}</span>`;
   return `<div class="fm-top"><h1 class="dv-fam-tit">Spese familiari</h1>${D.meta.sync ? `<button class="fm-sync${D.meta.sync.err ? " ko" : ""}" data-d="sincronizza" aria-label="Aggiorna">${D.meta.sync.err ? "⚠︎" : "☁︎"}</button>` : ""}</div>
     ${D.meta.sync && D.meta.sync.err ? `<div class="dv-sync ko"><span>⚠︎ ${esc(D.meta.sync.err)}</span></div>` : ""}
@@ -665,7 +668,7 @@ function vFamiglia(g){ // stile pulito: un riquadro grande col mese, i pulsanti 
       ${main ? `<div class="fm-mese"><button data-d="mese" data-a="-1" aria-label="Mese prima">‹</button><span>${nomeMese(k)}</span><button data-d="mese" data-a="1" aria-label="Mese dopo"${k >= meseOra() ? " disabled" : ""}>›</button></div>` : `<div class="fm-mese"><span>${esc(g.name)}</span><button data-d="impGruppo" aria-label="Rinomina">✎</button></div>`}
       <div class="fm-etich">${main ? "Speso in famiglia" : "Speso in tutto"}</div>
       <div class="fm-cifra">${fc(x.tot)}</div>
-      <div class="fm-chi">${P.map(r => `<div><i style="--c:${COL_G[r.i % COL_G.length]}">${esc(r.p.name.charAt(0).toUpperCase())}</i><span>${esc(r.p.name)} ha pagato</span><b>${fc(r.c)}</b></div>`).join("")}</div>
+      <div class="fm-chi">${P.map(r => `<div style="--c:${colP(g, r.p.id)}"><i style="--c:${colP(g, r.p.id)}">${esc(r.p.name.charAt(0).toUpperCase())}</i><span>${esc(r.p.name)} ha pagato</span><b>${fc(r.c)}</b></div>`).join("")}</div>
       <div class="fm-frase">${frase}</div>
     </div>
     <div class="fm-azioni">
@@ -676,8 +679,9 @@ function vFamiglia(g){ // stile pulito: un riquadro grande col mese, i pulsanti 
     </div>
     ${L.length ? `<h2><span>${main ? "Spese di " + nomeMese(k).replace(/ \d{4}$/, "").toLowerCase() : "Spese"}</span><span>${L.length}</span></h2><div class="fm-lista">${L.map(e => { const r = calcola(g, e), c = e.type === "rimborso" ? {c: "#ffd166", i: ICO_RIMB} : cat(e.cat);
         const chi = e.type === "rimborso" ? `${esc(nome(g, e.from))} → ${esc(nome(g, e.to))}` : Object.keys(r.pag).map(id => esc(nome(g, id))).join(", ");
-        return `<button class="fm-voce${e.type === "rimborso" ? " rimb" : ""}" data-d="apriVoce" data-a="${e.id}"><span class="fm-ic" style="--c:${c.c}">${svg(c.i)}</span>
-          <span class="fm-testo"><b>${esc(e.type === "rimborso" ? "Soldi restituiti" : e.desc)}</b><small>${chi} · ${fmtD(e.date).replace(/ \d{4}$/, "")}</small></span><span class="fm-imp">${fc(r.tot)}</span></button>`; }).join("")}</div>`
+        const chiPaga = e.type === "rimborso" ? e.from : Object.keys(r.pag)[0], multi = e.type !== "rimborso" && Object.keys(r.pag).length > 1;
+        return `<button class="fm-voce fm-col${e.type === "rimborso" ? " rimb" : ""}" style="--p:${multi ? "var(--tenue)" : colP(g, chiPaga)}" data-d="apriVoce" data-a="${e.id}"><span class="fm-ic" style="--c:${c.c}">${svg(c.i)}</span>
+          <span class="fm-testo"><b>${esc(e.type === "rimborso" ? "Soldi restituiti" : e.desc)}</b><small>${multi ? "" : pallino(colP(g, chiPaga))}${chi} · ${fmtD(e.date).replace(/ \d{4}$/, "")}</small></span><span class="fm-imp">${fc(r.tot)}</span></button>`; }).join("")}</div>`
       : `<div class="fm-vuoto"><b>Tutto pulito ✨</b><span>${main ? "Nessuna spesa in questo mese." : "Nessuna spesa."} Tocca “Aggiungi” per inserirne una.</span></div>`}
     <div style="height:24px" aria-hidden="true"></div>`;
 }
@@ -971,7 +975,7 @@ function semplificaFormSpesa(f, g, nuova){ // famiglia: importo grande, chi ha p
   imp.after(desc);
   const me = io(g) || g.people[0], sel = q("#sPag");
   const pag = document.createElement("div"); pag.className = "campo";
-  pag.innerHTML = `<label>Chi ha pagato</label><div class="fm-pag">${g.people.map(p => `<button type="button" data-qp="${p.id}" class="${p.id === sel.value ? "on" : ""}">${esc(p.name)}</button>`).join("")}</div>`;
+  pag.innerHTML = `<label>Chi ha pagato</label><div class="fm-pag">${g.people.map(p => `<button type="button" data-qp="${p.id}" class="${p.id === sel.value ? "on" : ""}" style="--c:${colP(g, p.id)}">${pallino(colP(g, p.id))}${esc(p.name)}</button>`).join("")}</div>`;
   desc.after(pag);
   pag.querySelectorAll("[data-qp]").forEach(b => b.onclick = () => { const m1 = q('[data-m="1"]'); if (m1.getAttribute("aria-pressed") !== "true") m1.click();
     sel.value = b.dataset.qp; sel.dispatchEvent(new Event("change", {bubbles: true})); pag.querySelectorAll("[data-qp]").forEach(x => x.classList.toggle("on", x === b)); });
