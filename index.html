@@ -225,7 +225,7 @@ body.intro main>*:nth-child(2){animation-delay:.08s}body.intro main>*:nth-child(
 "use strict";
 {
 const KEY = "gestione-rate-v2";
-const VERSIONE = "48";
+const VERSIONE = "49";
 
 /* ---------- utilità ---------- */
 const $ = s => document.querySelector(s);
@@ -920,7 +920,7 @@ function openDebtForm(edit){
     <div class="campo"><label>Creditore / canale</label><input id="fCh" placeholder="Es. PayPal, Cofidis, Findomestic"></div>
     ${pickerHtml("soldi", null)}
     <div id="pPiano" class="azioni"><div class="griglia2"><div class="campo"><label>Importo rata</label><input type="number" step="0.01" id="fAmt"></div>
-    <div class="campo"><label>Numero di rate</label><input type="number" min="1" id="fCount"></div></div>
+    <div class="campo"><label>Numero di rate</label><input type="number" min="1" id="fCount" placeholder="vuoto = abbonamento"></div></div>
     <div class="griglia2"><div class="campo"><label>Prima scadenza</label><input type="date" id="fFirst" value="${todayIso()}"></div>
     <div class="campo"><label>Ultima rata diversa</label><input type="number" step="0.01" id="fLast" placeholder="facoltativa"></div></div>
     <div class="campo"><label>Rate già pagate</label><input type="number" min="0" id="fPaid" value="0"></div>
@@ -948,7 +948,14 @@ function openDebtForm(edit){
       const color = COLORI[S.debts.length % COLORI.length]; let nd;
       if (tipo === "piano"){
         const a = +q("#fAmt").value, c = parseInt(q("#fCount").value), fi = q("#fFirst").value, p = Math.max(0, parseInt(q("#fPaid").value) || 0);
-        if (!(a > 0) || !(c > 0) || !fi) return avviso("Compila importo, numero di rate e prima scadenza");
+        if (a > 0 && !(c > 0)){ // senza numero di rate = abbonamento senza fine
+          const dy = fi ? +fi.slice(8, 10) : new Date().getDate();
+          nd = {id: uid(), type:"piano", endless:true, amount: r2(a), day: dy, name, color, icon: st.icon, photo: st.photo, channel: q("#fCh").value.trim(), notes: q("#fNotes").value.trim(), daily:false, archived:false, created: todayIso(),
+            installments: fi && fi >= todayIso() ? [{id: uid(), due: fi, amount: r2(a), status:"da pagare", paidOn:null}] : [], payments: []};
+          extend(nd);
+          S.debts.push(nd); save(); go("debiti"); close(); return avviso("Salvato come abbonamento, senza fine");
+        }
+        if (!(a > 0) || !fi) return avviso("Compila importo e prima scadenza");
         nd = debtPiano({name, color, icon: st.icon, photo: st.photo, channel: q("#fCh").value.trim(), notes: q("#fNotes").value.trim(), first: fi, count: c, amount: a, lastAmount: q("#fLast").value, paid: Math.min(p, c)});
       } else if (tipo === "spesa"){
         const a = r2(+q("#sAmt").value), du = q("#sDue").value; if (!(a > 0) || !du) return avviso("Scrivi importo e data");
