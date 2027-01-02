@@ -132,3 +132,6 @@ html[data-tema="chiaro"] .fm-azioni button:not(.prima),html[data-tema="chiaro"] 
 .fm-chi>div{border:2px solid color-mix(in srgb,var(--c) 70%,transparent);background:color-mix(in srgb,var(--c) 16%,rgba(255,255,255,.06))}
 .fm-col{border-left:4px solid var(--p)!important}
 .fm-pag button.on{background:color-mix(in srgb,var(--c) 30%,var(--scheda))!important;border-color:var(--c)!important;box-shadow:0 0 0 1px var(--c) inset;color:var(--testo)!important}
+.fm-mese-nome{cursor:pointer;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.1)}
+.fm-mese-nome small{font-size:11px;opacity:.8}
+.dv-mese-riga.on{border-color:var(--accento,#ff9bd2)!important}

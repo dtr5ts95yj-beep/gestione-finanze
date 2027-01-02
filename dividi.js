@@ -119,7 +119,10 @@ const pronto = (async () => {
   ridisegna();
   sincronizza(false);
 })();
-document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizza(false); });
+let ultimoMese = (d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"))(new Date());
+document.addEventListener("visibilitychange", () => { if (document.hidden) return;
+  if (FAMIL && ultimoMese !== meseOra()){ ultimoMese = meseOra(); ui.mese = null; try { ridisegna(); } catch (e) {} } // è cambiato il mese: si riparte dal mese nuovo
+  sincronizza(false); });
 window.addEventListener("online", () => sincronizza(false));
 setInterval(() => { if (!document.hidden) sincronizza(false); }, 60000);
 
@@ -329,7 +332,9 @@ function lega(root){
   if (fA) fA.onchange = () => { ui.fA = fA.value; ridisegna(); };
 }
 const AZ = {
-  vaiMese: k => { ui.mese = k; A.close(); ridisegna(); window.scrollTo(0, 0); },
+  vaiMese: k => { ui.mese = k === meseOra() ? null : k; A.close(); ridisegna(); window.scrollTo(0, 0); },
+  scegliMese: () => formMesi(),
+  anno: y => formAnno(+y),
   riepilogo: () => formRiepilogo(),
   apriF: id => { ui.g = id; ridisegna(); window.scrollTo(0, 0); },
   apri: id => { ui.g = id; ui.tab = "spese"; ui.fP = ""; ui.fT = "tutto"; ridisegna(); window.scrollTo(0, 0); },
@@ -665,7 +670,7 @@ function vFamiglia(g){ // stile pulito: un riquadro grande col mese, i pulsanti 
     <div class="fm-seg">${gruppi.map(y => `<button type="button" class="${y.id === g.id ? "on" : ""}" data-d="apriF" data-a="${y.id}">${y.id === GID ? "Mensili" : esc(y.name)}</button>`).join("")}<button type="button" class="fm-piu" data-d="nuovoGruppo" aria-label="Nuovo gruppo">＋ Gruppo</button></div>
     ${g.people.length && !io(g) ? `<div class="carta avviso-carta"><b>Chi sei tu?</b><div class="dv-chips">${cand.map(p => `<button type="button" class="chip-g" data-d="sonoIo" data-a="${p.id}">${esc(p.name)}</button>`).join("")}</div></div>` : ""}
     <div class="fm-hero">
-      ${main ? `<div class="fm-mese"><button data-d="mese" data-a="-1" aria-label="Mese prima">‹</button><span>${nomeMese(k)}</span><button data-d="mese" data-a="1" aria-label="Mese dopo"${k >= meseOra() ? " disabled" : ""}>›</button></div>` : `<div class="fm-mese"><span>${esc(g.name)}</span><button data-d="impGruppo" aria-label="Rinomina">✎</button></div>`}
+      ${main ? `<div class="fm-mese"><button data-d="mese" data-a="-1" aria-label="Mese prima">‹</button><span role="button" data-d="scegliMese" class="fm-mese-nome">${nomeMese(k)} <small>▾</small></span><button data-d="mese" data-a="1" aria-label="Mese dopo"${k >= meseOra() ? " disabled" : ""}>›</button></div>` : `<div class="fm-mese"><span>${esc(g.name)}</span><button data-d="impGruppo" aria-label="Rinomina">✎</button></div>`}
       <div class="fm-etich">${main ? "Speso in famiglia" : "Speso in tutto"}</div>
       <div class="fm-cifra">${fc(x.tot)}</div>
       <div class="fm-chi">${P.map(r => `<div style="--c:${colP(g, r.p.id)}"><i style="--c:${colP(g, r.p.id)}">${esc(r.p.name.charAt(0).toUpperCase())}</i><span>${esc(r.p.name)} ha pagato</span><b>${fc(r.c)}</b></div>`).join("")}</div>
@@ -692,6 +697,7 @@ function formRiepilogo(){
     <div class="carta" style="padding:14px 16px;font-size:15px;line-height:1.4"><span>${pareggio(g, filtro)}</span></div>
     ${elencoChi(g, filtro)}
     ${main ? cartaTotale(g) : ""}
+    ${main ? `<button class="btn vuoto" data-d="anno" data-a="${k.slice(0, 4)}">Riepilogo dell'anno ${k.slice(0, 4)}</button>` : ""}
     <div class="affianca"><button class="btn vuoto piccolo" data-d="nuovoRimb">Pareggia i conti</button><button class="btn vuoto piccolo" data-d="pdf">Esporta PDF</button></div>
     ${statoSync()}`, f => lega(f));
 }
@@ -703,6 +709,28 @@ function cartaMese(g){
 function totaliDalReset(g){
   const R = D.meta.azzerato ? D.meta.azzerato.ts : 0, dopo = e => !R || (e.ts ? e.ts > R : parse(e.date).getTime() + 864e5 > R);
   return {...pagatoNel(g, dopo), R};
+}
+function mesiDi(g){ // tutti i mesi con spese, più quello di adesso
+  return [...new Set([meseOra(), ...spese(g).map(e => meseDi(e.date))])].filter(k => k <= meseOra()).sort().reverse();
+}
+const rigaMese = (g, k) => { const x = pagatoNel(g, e => meseDi(e.date) === k);
+  return `<button type="button" class="dv-mese-riga${k === (ui.mese || meseOra()) ? " on" : ""}" data-d="vaiMese" data-a="${k}"><span><b>${nomeMese(k).replace(/ \d{4}$/, "")}${k === meseOra() ? " · adesso" : ""}</b><small>${g.people.map(p => `${pallino(colP(g, p.id))}${esc(p.name)} ${fc(x.pag[p.id] || 0)}`).join(" &nbsp; ")}</small></span><b>${fc(x.tot)}</b></button>`; };
+function formMesi(){
+  const g = getG(GID); if (!g) return;
+  const anni = {}; mesiDi(g).forEach(k => (anni[k.slice(0, 4)] ||= []).push(k));
+  A.sheet("Scegli il mese", Object.keys(anni).sort().reverse().map(y => { const x = pagatoNel(g, e => e.date.slice(0, 4) === y);
+    return `<h2><span>${y}</span><span>${fc(x.tot)}</span></h2><div class="dv-mesi">${anni[y].map(k => rigaMese(g, k)).join("")}</div>
+      <button class="btn vuoto piccolo" data-d="anno" data-a="${y}">Riepilogo dell'anno ${y}</button>`; }).join(""), f => lega(f), "Tocca un mese per vederlo");
+}
+function formAnno(y){
+  const g = getG(GID); if (!g) return;
+  const filtro = e => e.date.slice(0, 4) === String(y), x = pagatoNel(g, filtro), mesi = mesiDi(g).filter(k => k.slice(0, 4) === String(y));
+  const nMesi = mesi.filter(k => pagatoNel(g, e => meseDi(e.date) === k).tot > 0).length;
+  A.sheet("Anno " + y, `<div class="carta dv-totale"><div class="dv-mese-nav"><button class="dv-link" data-d="anno" data-a="${y - 1}" aria-label="Anno prima">‹</button><span>${y}</span><button class="dv-link" data-d="anno" data-a="${y + 1}" aria-label="Anno dopo"${y >= +meseOra().slice(0, 4) ? " disabled" : ""}>›</button></div>
+      <div class="dv-tot-riga"><span>Speso in famiglia</span><b>${fc(x.tot)}</b></div>${righePagato(g, x)}
+      ${nMesi ? `<div class="dv-tot-riga" style="border:0;padding-top:0"><span>In media al mese</span><b>${fc(Math.round(x.tot / nMesi))}</b></div>` : ""}</div>
+    <div class="carta" style="padding:14px 16px;font-size:15px;line-height:1.4"><span>${pareggio(g, filtro)}</span></div>
+    <h2><span>Mese per mese</span></h2>${mesi.length ? `<div class="dv-mesi">${mesi.map(k => rigaMese(g, k)).join("")}</div>` : `<span class="tenue">Nessuna spesa in quest'anno.</span>`}`, f => lega(f), "Tutto l'anno in un colpo d'occhio");
 }
 function cartaTotale(g){
   const t = totaliDalReset(g), R = t.R, dopo = e => !R || (e.ts ? e.ts > R : parse(e.date).getTime() + 864e5 > R);
